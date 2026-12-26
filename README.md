@@ -1,0 +1,52 @@
+<h1 align="center">ROAMSA</h1>
+<p align="center"><b>A world that never stops living.</b></p>
+<p align="center">An open-source, open-world life game set on a small living planet.<br>Bright, chunky, expressive. Made by people from everywhere.</p>
+
+![Central City at golden hour](docs/images/city.jpg)
+
+ROAMSA drops you into a city that has its own day. Shops open, trains loop overhead, people walk to work and
+drift home under the lanterns. Nobody hands you a mission. You get a scooter, some coins and a street to explore.
+
+The first milestone is **Central City**: one compact district, built properly, before the planet grows.
+
+## Play it
+
+1. Install [Godot 4.8](https://godotengine.org/download) (the standard build, not .NET). It is one small download with no account.
+2. Clone this repository.
+3. In Godot choose **Import**, open `game/project.godot`, and press **F5**.
+
+| Action | Keyboard and mouse | Gamepad |
+|---|---|---|
+| Move | `W` `A` `S` `D` | Left stick |
+| Look | Mouse | Right stick |
+| Sprint | `Shift` | Left stick press |
+| Jump | `Space` | A / Cross |
+| Interact, ride, get off | `E` | X / Square |
+| Wardrobe | `Tab` | Y / Triangle |
+| Wave | `G` | D-pad up |
+| Pause | `Esc` | Start |
+
+## Help build it
+
+You do not need to be a programmer. Citizens, dialogue, shop items and prices are plain text files.
+
+| I like… | Start here |
+|---|---|
+| Writing, names, small stories | [Add a citizen](CONTRIBUTING.md#add-a-citizen) |
+| Fashion and colour | [Add a shop item](CONTRIBUTING.md#add-a-shop-item) |
+| 3D art | [Art bible](docs/ART_BIBLE.md) |
+| Code | [Architecture](docs/ARCHITECTURE.md) |
+| Breaking things | [Testing](docs/TESTING.md) |
+| Big ideas | [Vision](docs/VISION.md) and [Roadmap](docs/ROADMAP.md) |
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) first. It takes about five minutes.
+
+## Where things stand
+
+[DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) lists what works, what does not, and what is next. It is kept honest:
+a feature is only "done" when someone has run it.
+
+## Licence
+
+Code is [MIT](LICENSE). Art, audio and writing are [CC BY 4.0](LICENSE-ASSETS.md). Fonts keep their own open licences.
+The name ROAMSA and its logo identify this project, so please rename a fork that you release as a separate game.

@@ -1,0 +1,14 @@
+name: Idea
+description: Suggest something for the world
+labels: [idea]
+body:
+  - type: textarea
+    attributes: { label: The idea, description: "Describe the moment a player would have, then how it might work." }
+    validations: { required: true }
+  - type: dropdown
+    attributes:
+      label: Which promise does it serve?
+      options: [The world has its own day, No mandatory story, Beautiful from any pavement, Runs on an ordinary laptop]
+    validations: { required: true }
+  - type: checkboxes
+    attributes: { label: Help, options: [{ label: I would like to build this }] }

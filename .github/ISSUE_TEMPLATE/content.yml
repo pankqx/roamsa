@@ -1,0 +1,7 @@
+name: Add a citizen, item or place
+description: Content ideas that need no code
+labels: [content, good first issue]
+body:
+  - type: textarea
+    attributes: { label: Tell us about them, description: "Name, job, look, daily routine, two to four lines of dialogue. Or an item with colours and a price." }
+    validations: { required: true }

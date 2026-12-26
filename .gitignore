@@ -1,0 +1,6 @@
+.godot/
+*.blend1
+__pycache__/
+build/
+*.import.tmp
+.DS_Store

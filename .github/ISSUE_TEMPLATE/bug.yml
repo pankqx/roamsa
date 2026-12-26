@@ -1,0 +1,13 @@
+name: Bug
+description: Something is broken or looks wrong
+labels: [bug]
+body:
+  - type: textarea
+    attributes: { label: What happened?, description: "What you did, what you expected, what you got. A clip helps a lot." }
+    validations: { required: true }
+  - type: input
+    attributes: { label: Version or commit }
+    validations: { required: true }
+  - type: input
+    attributes: { label: Computer, placeholder: "Ubuntu 26.04, GTX 1650, 16 GB" }
+    validations: { required: true }
