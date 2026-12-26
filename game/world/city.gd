@@ -152,6 +152,7 @@ func _add_sea() -> void:
 		var still := material.duplicate() as ShaderMaterial
 		still.set_shader_parameter("wave_height", 0.02)
 		still.set_shader_parameter("foam_width", 0.12)
+		still.set_shader_parameter("pattern_size", 0.9)
 		still.set_shader_parameter("deep", Color("#2aa7b8"))
 		disc.material_override = still
 		disc.position = pool[0]

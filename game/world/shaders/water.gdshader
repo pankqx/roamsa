@@ -1,12 +1,14 @@
 shader_type spatial;
 render_mode world_vertex_coords, ambient_light_disabled, specular_disabled, cull_back;
 #include "planet.gdshaderinc"
+#include "print.gdshaderinc"
 
 uniform sampler2D depth_texture : hint_depth_texture, filter_nearest;
 uniform vec3 shallow : source_color = vec3(0.30, 0.86, 0.82);
 uniform vec3 deep : source_color = vec3(0.04, 0.38, 0.62);
 uniform float wave_height = 0.16;
 uniform float foam_width = 1.1;
+uniform float pattern_size = 1.7;
 
 varying vec3 flat_pos;
 varying float night;
@@ -50,6 +52,17 @@ void fragment() {
 	vec3 water = mix(shallow, deep, smoothstep(0.3, 7.0, thickness)) * mix(1.0, 0.16, night);
 	water *= 0.45 + 0.75 * dot(sky_horizon, vec3(0.333));
 	vec3 color = mix(water, sky, 0.10 + fresnel * 0.62);
+	// Printed waves: rows of scales with a pale crest and rings inside, riding on the swell.
+	float size = pattern_size * exp2(floor(log2(max(length(VERTEX), 10.0) / 22.0)));
+	vec2 q = p / size + vec2(sin(TIME * 0.35 + p.y * 0.2) * 0.12, TIME * 0.05) + vec2(a - 0.5, b - 0.5) * 0.30;
+	vec2 cell = scales(q);
+	float e = (fwidth(q.x) + fwidth(q.y)) * 0.8 + 0.01;
+	float crest = 1.0 - smoothstep(0.08, 0.08 + e, cell.x);
+	float rings = 1.0 - smoothstep(0.025, 0.025 + e, abs(cell.x - 0.30));
+	rings = max(rings, 1.0 - smoothstep(0.025, 0.025 + e, abs(cell.x - 0.52)));
+	float show = 1.0 - smoothstep(0.16, 0.50, e);
+	color *= mix(1.0, mix(0.86, 1.12, cell.y), show);
+	color = mix(color, mix(shallow * 1.25 + 0.15, sky_horizon, 0.4) * mix(1.0, 0.30, night), (crest * 0.55 + rings * 0.26) * show);
 	// Sparkles towards the sun, drawn as chunky cells to match the toy look.
 	float glint = pow(max(dot(r, normalize(sun_direction + vec3(0.0, 0.02, 0.0))), 0.0), 90.0);
 	color += vec3(1.0, 0.86, 0.6) * smoothstep(0.35, 0.6, glint + ripple * 0.35 * step(0.03, glint)) * smoothstep(-0.05, 0.05, sun_direction.y);

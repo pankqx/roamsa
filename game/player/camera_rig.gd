@@ -25,6 +25,7 @@ func _ready() -> void:
 	camera.near = 0.12
 	camera.far = 4000.0
 	add_child(camera)
+	Ink.on(camera)
 	_probe.radius = 0.22
 
 

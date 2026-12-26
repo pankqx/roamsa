@@ -177,6 +177,7 @@ func test_catalog_is_complete() -> void:
 		check(item["slot"] in Wardrobe.SLOTS, id + " has a known slot")
 		check(Avatar.has_mesh(item["mesh"]), id + " uses a mesh that exists")
 		check(String(item["mesh"]).begins_with({"accessory": "acc"}.get(item["slot"], item["slot"])), id + " is in the right slot")
+		check(String(item.get("print", "")) in Avatar.PRINTS, id + " uses a print that exists")
 		check(int(item["price"]) >= 0 and (int(item["price"]) > 0 or item.get("starter", false)), id + " has a fair price")
 		check((item["colors"] as Array).all(func(c: String) -> bool: return c.is_empty() or hex.search(c) != null), id + " has valid colours")
 	for slot: String in Wardrobe.START:

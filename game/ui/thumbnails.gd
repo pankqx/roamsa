@@ -41,7 +41,7 @@ func _shoot(job: Array) -> void:
 		_stage.view.size = Vector2i(SIZE, SIZE)
 		_stage.position = Vector2(-4000, 0)
 		add_child(_stage)
-	var look := {"skin": "#d9c7b4", "eyes": "#6a628f", "hair_color": "#6b4a36", item["slot"]: {"mesh": item["mesh"], "colors": item["colors"]}}
+	var look := {"skin": "#d9c7b4", "eyes": "#6a628f", "hair_color": "#6b4a36", item["slot"]: {"mesh": item["mesh"], "colors": item["colors"], "print": item.get("print", "")}}
 	if item["slot"] in ["top", "accessory"]:
 		look["bottom"] = {"mesh": "bottom_jeans", "colors": ["#cfc3b4", "#cfc3b4", "#cfc3b4"]}
 	if item["slot"] in ["bottom", "accessory"]:

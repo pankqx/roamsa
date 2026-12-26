@@ -21,7 +21,8 @@ vec3 planet_wrap(vec3 world, inout vec3 normal, out vec3 up) {
 	vec3 forward = dir * c - vec3(0.0, s, 0.0);
 	float along = dot(normal, dir);
 	normal = (normal - dir * along - vec3(0.0, normal.y, 0.0)) + forward * along + up * normal.y;
-	float height = planet_radius + world.y;
+	// On the far side of the tiny planet everything meets in one point, so flatten it there.
+	float height = planet_radius + world.y * (1.0 - smoothstep(2.0, 2.7, angle));
 	return vec3(planet_origin.x, -planet_radius, planet_origin.z) + up * height;
 }
 
@@ -59,9 +60,9 @@ vec3 vertex_paint(vec3 color, bool output_is_srgb) {
 
 // Light in the shade: sky from above, warm bounce from below. Generous on purpose, this world has no black shadows.
 vec3 toy_ambient(float normal_y, float night) {
-	float level = dot(sky_horizon, vec3(0.35, 0.40, 0.25));
-	vec3 sky = mix(mix(sky_horizon, sky_top, 0.25), vec3(level), 0.38);
-	vec3 bounce = vec3(0.98, 0.84, 0.76) * level * 0.78;
-	vec3 ambient = mix(bounce, sky, normal_y * 0.5 + 0.5) * 0.86;
-	return ambient + vec3(0.075, 0.080, 0.17) * night;
+	float level = dot(sky_horizon, vec3(0.30, 0.42, 0.28));
+	vec3 sky = mix(mix(sky_horizon, sky_top, 0.22), vec3(level), 0.60);
+	vec3 bounce = vec3(1.02, 0.82, 0.86) * level * 0.76;
+	vec3 ambient = mix(bounce, sky, normal_y * 0.5 + 0.5) * vec3(0.84, 0.81, 0.92);
+	return ambient + vec3(0.080, 0.078, 0.18) * night;
 }

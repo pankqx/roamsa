@@ -104,6 +104,7 @@ func _build_world() -> void:
 	_menu_camera.far = 4000.0
 	_menu_camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	add_child(_menu_camera)
+	Ink.on(_menu_camera)
 	Events.quality_changed.connect(_apply_quality)
 	_reset_positions()
 	_apply_quality(Settings.quality)

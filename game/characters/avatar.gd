@@ -3,10 +3,12 @@ extends Node3D
 ## A person, assembled from separate wearable meshes on one skeleton. Faces -Z like every Godot character.
 ##
 ## The look is plain data: { "skin": "#..", "eyes": "#..", "hair_color": "#..",
-##   "hair"|"top"|"bottom"|"shoes"|"accessory": { "mesh": "top_tee", "colors": ["#..", "#..", "#.."] } }
+##   "hair"|"top"|"bottom"|"shoes"|"accessory": { "mesh": "top_tee", "colors": ["#..", "#..", "#.."], "print": "buti" } }
 
 const SOURCE := "res://assets/models/people.glb"
 const SHADER: Shader = preload("res://characters/avatar.gdshader")
+## Textile prints, in the order avatar.gdshader numbers them.
+const PRINTS: Array[String] = ["", "buti", "stripes", "ikat", "checks", "leheriya"]
 const SLOTS: Array[String] = ["hair", "top", "bottom", "shoes", "accessory"]
 ## Metres covered by one cycle of each clip. Must match tools/blender/motion.py.
 const STRIDE := {"walk": 1.30, "run": 2.45, "sprint": 3.25}
@@ -101,6 +103,7 @@ func dress(new_look: Dictionary) -> void:
 			colors = [hair.to_html(false), colors[1] if colors.size() > 1 else "#e4002b", colors[2] if colors.size() > 2 else "#ffb703"]
 			if mesh_name == "hair_wrap" and part.get("colors", []).size() > 0:
 				colors = part["colors"]
+		(_materials[slot] as ShaderMaterial).set_shader_parameter("print_id", maxi(0, PRINTS.find(String(part.get("print", "")))))
 		for i in 3:
 			var value := Color(String(colors[i])) if i < colors.size() else Color.WHITE
 			(_materials[slot] as ShaderMaterial).set_shader_parameter("tint_%d" % (i + 1), value)

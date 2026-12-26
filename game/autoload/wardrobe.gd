@@ -72,7 +72,7 @@ func look(overrides := {}) -> Dictionary:
 		var id := String(overrides.get(slot, _worn.get(slot, "")))
 		var item := Catalog.item(id)
 		if not item.is_empty():
-			result[slot] = {"mesh": item["mesh"], "colors": item.get("colors", [])}
+			result[slot] = {"mesh": item["mesh"], "colors": item.get("colors", []), "print": item.get("print", "")}
 	return result
 
 

@@ -51,27 +51,27 @@ def armature():
 # ---- lofting with weights ------------------------------------------------
 def loft(m, rings, color, slot=0, shine=0, segs=16, caps=(True, True), grad=.05, side=None):
     """rings: (centre, rx, rz, weights[, power[, basis]]). basis = (u, w) axes of the ring, default X and Z."""
-    vs, fs, wt = [], [], []
-    for ring in rings:
+    vs, fs, wt, uv = [], [], [], []; col = segs + 1; run = 0; girth = sum((q[1] + q[2]) / 2 for q in rings) / len(rings) * math.tau * 100
+    for n_, ring in enumerate(rings):
+        run += (V(ring[0]) - V(rings[n_ - 1][0])).length * 100 if n_ else 0
         c, rx, rz, w = ring[:4]; pw = ring[4] if len(ring) > 4 and ring[4] else 2.0
         u, q = ring[5] if len(ring) > 5 else (V((1, 0, 0)), V((0, 0, 1)))
-        for i in range(segs):
-            a = math.tau * i / segs; sa, ca = math.sin(a), math.cos(a); e = 2 / pw
+        for i in range(col):      # starts at the back, where a garment has its seam
+            a = math.tau * (i % segs) / segs + math.pi; sa, ca = math.sin(a), math.cos(a); e = 2 / pw; uv.append((girth * i / segs, run))
             p = V(c) + u * math.copysign(abs(sa) ** e, sa) * rx + q * math.copysign(abs(ca) ** e, ca) * rz
             vs.append(tuple(p)); wt.append(w)
     n = len(rings)
     for j in range(n - 1):
         for i in range(segs):
-            k = (i + 1) % segs
-            fs.append([j * segs + i, j * segs + k, (j + 1) * segs + k, (j + 1) * segs + i])
+            fs.append([j * col + i, j * col + i + 1, (j + 1) * col + i + 1, (j + 1) * col + i])
     if caps[0]: fs.append(list(range(segs))[::-1])
-    if caps[1]: fs.append([(n - 1) * segs + i for i in range(segs)])
+    if caps[1]: fs.append([(n - 1) * col + i for i in range(segs)])
     # orientation check: make faces point outwards
     c0, c1 = V(rings[0][0]), V(rings[-1][0]); f = fs[len(fs) // 3]
     nrm = (V(vs[f[1]]) - V(vs[f[0]])).cross(V(vs[f[2]]) - V(vs[f[0]]))
     mid = sum((V(vs[i]) for i in f), V()) / len(f); jn = (len(fs) // 3) // segs
     out = mid - (V(rings[min(jn, n - 1)][0]) + V(rings[min(jn + 1, n - 1)][0])) / 2
-    r = m.add(vs, fs, color, kind=slot, par=shine, grad=grad, flip=nrm.dot(out) < 0)
+    r = m.add(vs, fs, color, kind=slot, par=shine, grad=grad, flip=nrm.dot(out) < 0, uv2=uv)
     for i, idx in enumerate(r): m.wts[idx] = wt[i]
     return r
 
@@ -89,6 +89,10 @@ def along(path, radii, weights, flat=1.0, power=2.0, up=None):
         r = radii[i]; r = r if isinstance(r, tuple) else (r, r * flat)
         out.append((p, r[0], r[1], weights[i] if isinstance(weights, list) else weights, power, (u, q)))
     return out
+
+
+def garment(name):
+    m = Model(name); m.cloth = []; return m
 
 
 def rigid(m, bone):
@@ -148,7 +152,7 @@ def on_face(x, y, off=0.0):
 
 
 def body():
-    m = Model("body"); W_ = {"head": 1.0}
+    m = garment("body"); W_ = {"head": 1.0}
     # head, with painted blush
     vs = [head_point(d) for d in sphere_dirs(36, 26)]
 
@@ -243,7 +247,7 @@ def brows(m):
         idx = loft(m, along(pts, rad, {"head": 1.0}, up=(0, 0, 1)), W, slot=HAIR, segs=8, grad=0)
         up, dn = m.shapes.setdefault("brow_up", {}), m.shapes.setdefault("brow_down", {})
         for i, q in enumerate(idx):
-            t = (i // 8) / 6
+            t = (i // 9) / 6
             up[q] = (0, .022, -.004); dn[q] = (-s * .004, -.020 * (1 - t) - .002, .004 * (1 - t))
 
 
@@ -383,7 +387,7 @@ def emblem(m, y, z, s=1.0, slot=C):
 
 
 def top_hoodie():
-    m = Model("top_hoodie")
+    m = garment("top_hoodie")
     torso(m, [(.800, .150, .112), (.812, .166, .126), (.850, .172, .131), (.93, .172, .130), (1.02, .166, .126), (1.10, .174, .124), (1.165, .166, .112), (1.21, .120, .092), (1.238, .086, .078)])
     torso(m, [(.782, .148, .108), (.790, .158, .118), (.826, .160, .121), (.838, .150, .112)], slot=B)
     for s, k in SIDES:
@@ -409,7 +413,7 @@ def top_hoodie():
 
 
 def top_tee():
-    m = Model("top_tee")
+    m = garment("top_tee")
     torso(m, [(.812, .152, .112), (.820, .164, .122)] + FIT[1:])
     for s, k in SIDES: sleeve(m, s, k, .78, [.054, .076, .073, .071, .070], cuff=(.0715, B))
     pts = [(math.sin(math.tau * i / 20) * .076, 1.232 + .010 * (1 - math.cos(math.tau * i / 20)) / 2, math.cos(math.tau * i / 20) * .068) for i in range(21)]
@@ -419,7 +423,7 @@ def top_tee():
 
 
 def top_jacket():
-    m = Model("top_jacket")
+    m = garment("top_jacket")
     torso(m, [(.812, .146, .106), (.90, .150, .110), (1.0, .148, .110), (1.13, .156, .106), (1.19, .130, .090), (1.225, .082, .070)], slot=B)     # inner tee
     # open shell: an arc that skips the front
     n = 25; a0, a1 = math.radians(24), math.radians(336)
@@ -455,24 +459,24 @@ def top_jacket():
 
 
 def top_kurta():
-    m = Model("top_kurta"); segs = 28; R = []
+    m = garment("top_kurta"); segs = 28; R = []
     for y, rx, rz in [(.50, .206, .168), (.51, .216, .176), (.60, .209, .168), (.70, .200, .156), (.80, .182, .136)]:
         R.append((y, rx, rz))
-    vs, f, wt = [], [], []; rows = R + FIT[1:]
+    vs, f, wt, uv = [], [], [], []; rows = R + FIT[1:]; col = segs + 1
     for y, rx, rz in rows:
-        for i in range(segs):
-            a = math.tau * i / segs; e = 2 / 2.3; sa, ca = math.sin(a), math.cos(a)
-            x = math.copysign(abs(sa) ** e, sa) * rx; vs.append((x, y, math.copysign(abs(ca) ** e, ca) * rz))
+        for i in range(col):
+            a = math.tau * (i % segs) / segs + math.pi; e = 2 / 2.3; sa, ca = math.sin(a), math.cos(a)
+            x = math.copysign(abs(sa) ** e, sa) * rx; vs.append((x, y, math.copysign(abs(ca) ** e, ca) * rz)); uv.append((104 * i / segs, y * 100))
             if y < .80:
                 q = min(1, (.80 - y) / .22) * .72; l = .5 + .5 * max(-1, min(1, x / .09)); wt.append({"hips": 1 - q, "thigh.L": q * l, "thigh.R": q * (1 - l)})
             elif y < .92: wt.append({"hips": .7, "spine": .3})
             elif y < 1.08: wt.append({"spine": .6, "chest": .4})
             else: wt.append({"chest": 1.0})
     for j in range(len(rows) - 1):
-        for i in range(segs): k = (i + 1) % segs; f.append([j * segs + i, j * segs + k, (j + 1) * segs + k, (j + 1) * segs + i])
-    f.append([(len(rows) - 1) * segs + i for i in range(segs)]); f.append(list(range(segs))[::-1])
+        for i in range(segs): f.append([j * col + i, j * col + i + 1, (j + 1) * col + i + 1, (j + 1) * col + i])
+    f.append([(len(rows) - 1) * col + i for i in range(segs)]); f.append(list(range(segs))[::-1])
     cols = lambda p: W
-    idx = m.add(vs, f, cols, kind=A, grad=.05)
+    idx = m.add(vs, f, cols, kind=A, grad=.05, uv2=uv)
     for i, q in enumerate(idx): m.wts[q] = wt[i]
     pts = [(vs[i][0] * 1.012, .524, vs[i][2] * 1.012) for i in range(segs)] + [(vs[0][0] * 1.012, .524, vs[0][2] * 1.012)]
     loft(m, along(pts, [(.006, .016)] * (segs + 1), [wt[i % segs] for i in range(segs + 1)], up=(0, 1, 0)), W, slot=C, segs=6, grad=0)
@@ -495,7 +499,7 @@ def trouser(m, s, k, ts, radii, slot=A, **kw):
 
 
 def bottom_jeans():
-    m = Model("bottom_jeans"); seat(m)
+    m = garment("bottom_jeans"); seat(m)
     for s, k in SIDES:
         trouser(m, s, k, [-.06, .12, .35, .65, .9, 1.0, 1.1, 1.4, 1.75, 1.86], [.070, .087, .084, .076, .072, .071, .071, .069, .067, .067])
         trouser(m, s, k, [1.77, 1.79, 1.95, 1.97], [.068, .077, .077, .066], slot=B)
@@ -506,7 +510,7 @@ def bottom_jeans():
 
 
 def bottom_joggers():
-    m = Model("bottom_joggers"); seat(m)
+    m = garment("bottom_joggers"); seat(m)
     for s, k in SIDES:
         trouser(m, s, k, [-.06, .12, .35, .65, .9, 1.0, 1.1, 1.4, 1.68, 1.82, 1.86], [.070, .089, .088, .082, .077, .075, .074, .070, .062, .054, .046])
         trouser(m, s, k, [1.80, 1.82, 1.94, 1.96], [.044, .047, .046, .040], slot=B)
@@ -517,7 +521,7 @@ def bottom_joggers():
 
 
 def bottom_shorts():
-    m = Model("bottom_shorts"); seat(m, r=1.02)
+    m = garment("bottom_shorts"); seat(m, r=1.02)
     for s, k in SIDES:
         trouser(m, s, k, [-.06, .12, .35, .6, .82], [.072, .091, .092, .091, .092])
         trouser(m, s, k, [.76, .78, .86, .88], [.090, .096, .096, .086], slot=B)
@@ -525,19 +529,20 @@ def bottom_shorts():
 
 
 def bottom_skirt():
-    m = Model("bottom_skirt"); seat(m); n = 32; vs, f, wt = [], [], []
+    m = garment("bottom_skirt"); seat(m); n = 32; vs, f, wt = [], [], []
     rows = [(.90, .146, .110, 0), (.80, .176, .142, .003), (.68, .212, .180, .009), (.56, .240, .212, .014), (.55, .232, .204, .014)]
+    col = n + 1; uv = []
     for y, rx, rz, pl in rows:
-        for i in range(n):
-            a = math.tau * i / n; r = 1 + (pl / rx) * (1 if i % 2 else -1); x = math.sin(a) * rx * r; vs.append((x, y, math.cos(a) * rz * r))
+        for i in range(col):
+            a = math.tau * (i % n) / n + math.pi; g = 1 + (pl / rx) * (1 if i % 2 else -1); x = math.sin(a) * rx * g; vs.append((x, y, math.cos(a) * rz * g)); uv.append((117 * i / n, y * 100))
             q = min(1, max(0, (.86 - y) / .25)) * .7; l = .5 + .5 * max(-1, min(1, x / .10)); wt.append({"hips": 1 - q, "thigh.L": q * l, "thigh.R": q * (1 - l)})
     for j in range(len(rows) - 1):
-        for i in range(n): k = (i + 1) % n; f.append([j * n + i, (j + 1) * n + i, (j + 1) * n + k, j * n + k])
-    f.append([(len(rows) - 1) * n + i for i in range(n)][::-1])
-    idx = m.add(vs, f, W, kind=A, grad=.06)
+        for i in range(n): f.append([j * col + i, (j + 1) * col + i, (j + 1) * col + i + 1, j * col + i + 1])
+    f.append([(len(rows) - 1) * col + i for i in range(n)][::-1])
+    idx = m.add(vs, f, W, kind=A, grad=.06, uv2=uv)
     for i, q in enumerate(idx): m.wts[q] = wt[i]
-    pts = [vs[3 * n + i] for i in range(n)] + [vs[3 * n]]
-    loft(m, along([(x * 1.01, .572, z * 1.01) for x, y, z in pts], [(.006, .012)] * (n + 1), [wt[3 * n + i % n] for i in range(n + 1)], up=(0, 1, 0)), W, slot=B, segs=6, grad=0)
+    pts = [vs[3 * col + i] for i in range(n)] + [vs[3 * col]]
+    loft(m, along([(x * 1.01, .572, z * 1.01) for x, y, z in pts], [(.006, .012)] * (n + 1), [wt[3 * col + i % n] for i in range(n + 1)], up=(0, 1, 0)), W, slot=B, segs=6, grad=0)
     return m
 
 
@@ -571,15 +576,15 @@ def shoe(m, s, k, high=False, runner=False):
 
 
 def shoes_sneaker():
-    m = Model("shoes_sneaker"); [shoe(m, s, k) for s, k in SIDES]; return m
+    m = garment("shoes_sneaker"); [shoe(m, s, k) for s, k in SIDES]; return m
 
 
 def shoes_hightop():
-    m = Model("shoes_hightop"); [shoe(m, s, k, high=True) for s, k in SIDES]; return m
+    m = garment("shoes_hightop"); [shoe(m, s, k, high=True) for s, k in SIDES]; return m
 
 
 def shoes_runner():
-    m = Model("shoes_runner"); [shoe(m, s, k, runner=True) for s, k in SIDES]; return m
+    m = garment("shoes_runner"); [shoe(m, s, k, runner=True) for s, k in SIDES]; return m
 
 
 # ---- hair ------------------------------------------------------------------------
@@ -630,7 +635,7 @@ def sph(a, h, r=1.0):
 
 
 def hair_quiff():
-    m = Model("hair_quiff"); scalp(m, off=.018, front=1.640, side=1.52, back=1.36)
+    m = garment("hair_quiff"); scalp(m, off=.018, front=1.640, side=1.52, back=1.36)
     # swept up and to the side, like it has seen some wind
     for a, h0, lift, back, r in [(-46, 1.60, .055, .02, .050), (-28, 1.645, .105, .00, .060), (-8, 1.655, .135, -.01, .066), (14, 1.652, .130, -.01, .064), (34, 1.632, .095, .00, .058), (52, 1.59, .045, .02, .046)]:
         p = sph(a, h0, .97); q = sph(a, h0 + .035, 1.18) + V((0, lift * .45, .022)); e = sph(a * .6 + 20, 1.715, 1.10) + V((.035, lift, -.045 + back))
@@ -643,7 +648,7 @@ def hair_quiff():
 
 
 def hair_crop():
-    m = Model("hair_crop"); scalp(m, off=.013, front=1.630, side=1.515, back=1.36, tone=lambda p: mix((.62, .62, .62), W, max(0, min(1, (p[1] - 1.50) / .12))))
+    m = garment("hair_crop"); scalp(m, off=.013, front=1.630, side=1.515, back=1.36, tone=lambda p: mix((.62, .62, .62), W, max(0, min(1, (p[1] - 1.50) / .12))))
     for j, h in enumerate((1.665, 1.70, 1.728)):
         for i in range(9 - j * 2):
             a = -72 + 144 * i / max(1, 8 - j * 2); p = sph(a, h, 1.0); e = sph(a * .9, h - .012, 1.16) + V((0, .010, .012))
@@ -652,7 +657,7 @@ def hair_crop():
 
 
 def hair_curls():
-    m = Model("hair_curls"); scalp(m, off=.02, front=1.63, side=1.50, back=1.34)
+    m = garment("hair_curls"); scalp(m, off=.02, front=1.63, side=1.50, back=1.34)
     import random; rnd = random.Random(4); k = 0
     with rigid(m, "head"):
         for h, n, r, out in [(1.40, 7, .046, 1.10), (1.47, 9, .054, 1.15), (1.55, 11, .060, 1.18), (1.63, 13, .062, 1.17), (1.70, 9, .062, 1.16), (1.745, 4, .062, 1.12)]:
@@ -675,7 +680,7 @@ def fringe(m, part=1):
 
 
 def hair_long():
-    m = Model("hair_long"); scalp(m, off=.018, front=1.655, side=1.50, back=1.30); fringe(m, -1); ws = strands(0)
+    m = garment("hair_long"); scalp(m, off=.018, front=1.655, side=1.50, back=1.30); fringe(m, -1); ws = strands(0)
     for a in (84, 108, 132, 156, 180, 204, 228, 252, 276):
         s = sph(a, 1.68, 1.02); b = V((math.sin(math.radians(a)) * .21, 0, math.cos(math.radians(a)) * .17 - .05))
         side = abs(math.sin(math.radians(a)))
@@ -684,7 +689,7 @@ def hair_long():
 
 
 def hair_bun():
-    m = Model("hair_bun"); scalp(m, off=.018, front=1.655, side=1.505, back=1.33); fringe(m, 1)
+    m = garment("hair_bun"); scalp(m, off=.018, front=1.655, side=1.505, back=1.33); fringe(m, 1)
     for a in range(95, 266, 24): lock(m, [sph(a, 1.40, 1.02), sph(a, 1.52, 1.14), sph(180 + (a - 180) * .5, 1.67, 1.13), V((0, 1.735, -.10))], .044, flat=.4)
     with rigid(m, "head"):
         m.blob((0, 1.790, -.105), (.090, .080, .085), W, seed=3, rough=.12, sub=3, kind=1, par=.35, grad=.12)
@@ -696,7 +701,7 @@ def hair_bun():
 
 
 def hair_braid():
-    m = Model("hair_braid"); scalp(m, off=.018, front=1.655, side=1.505, back=1.32); fringe(m, 1)
+    m = garment("hair_braid"); scalp(m, off=.018, front=1.655, side=1.505, back=1.32); fringe(m, 1)
     for a in range(95, 266, 24): lock(m, [sph(a, 1.62, 1.02), sph(a, 1.56, 1.13), sph(180 + (a - 180) * .5, 1.46, 1.12), V((0, 1.40, -.205))], .044, flat=.4)
     n = 9
     for i in range(n):
@@ -715,7 +720,7 @@ def hair_braid():
 
 
 def hair_bob():
-    m = Model("hair_bob"); scalp(m, off=.018, front=1.655, side=1.49, back=1.31)
+    m = garment("hair_bob"); scalp(m, off=.018, front=1.655, side=1.49, back=1.31)
     for a in range(66, 295, 19):
         e = V((math.sin(math.radians(a)) * .222, 1.345, math.cos(math.radians(a)) * .195 - .012)); inn = e * 1; inn.x *= .90; inn.z *= .90; inn.y -= .038
         lock(m, [sph(a, 1.71, 1.02), sph(a, 1.60, 1.25), e + V((0, .07, 0)), e, inn], .058, flat=.45, taper=.55)
@@ -726,7 +731,7 @@ def hair_bob():
 
 def hair_wrap():
     """A wrapped turban."""
-    m = Model("hair_wrap"); scalp(m, off=.012, front=1.62, side=1.50, back=1.36, slot=1)
+    m = garment("hair_wrap"); scalp(m, off=.012, front=1.62, side=1.50, back=1.36, slot=1)
     for i in range(5):
         for s in (1, -1):
             h = 1.585 + .036 * i; r = 1.19 - .035 * i; pts = []
@@ -741,7 +746,7 @@ def hair_wrap():
 
 # ---- accessories --------------------------------------------------------------------
 def acc_glasses():
-    m = Model("acc_glasses")
+    m = garment("acc_glasses")
     with rigid(m, "head"):
         for s in (1, -1):
             c = on_face(s * .080, 1.505); c.z += .032
@@ -754,7 +759,7 @@ def acc_glasses():
 
 
 def acc_headphones():
-    m = Model("acc_headphones")
+    m = garment("acc_headphones")
     with rigid(m, "head"):
         m.tube([(math.sin(a) * .247, 1.485 + math.cos(a) * .300, -.012) for a in [math.radians(-92 + 184 * i / 20) for i in range(21)]], .0165, W, kind=1, par=.3, segs=10, grad=0)
         for s in (1, -1):
@@ -764,7 +769,7 @@ def acc_headphones():
 
 
 def acc_backpack():
-    m = Model("acc_backpack")
+    m = garment("acc_backpack")
     with rigid(m, {"chest": .75, "spine": .25}):
         m.box((0, .885, -.196), (.225, .300, .115), W, bevel=.046, seg=4, kind=1, par=.1, grad=.05)
         m.box((0, .905, -.268), (.165, .125, .050), W, bevel=.020, seg=3, kind=2, par=.1, grad=.03)
@@ -778,7 +783,7 @@ def acc_backpack():
 
 
 def acc_cap():
-    m = Model("acc_cap")
+    m = garment("acc_cap")
     with rigid(m, "head"):
         with m.push((0, 1.596, -.006), rx=-9):
             vs = [(.236, -.010), (.240, .02), (.234, .07), (.205, .13), (.140, .175), (.05, .195), (0, .197)]

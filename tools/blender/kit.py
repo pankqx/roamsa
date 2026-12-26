@@ -42,6 +42,7 @@ class Model:
     def __init__(self, name):
         self.name = name
         self.v, self.f, self.col, self.kind, self.par, self.wts = [], [], [], [], [], []
+        self.cloth = None     # set to [] to record garment coordinates (UV2, centimetres)
         self.stack = [Matrix.Identity(4)]
         self.skin = None      # current skin function: pos -> {bone: weight}
         self.shapes = {}      # shape key name -> {vertex index: offset}
@@ -60,7 +61,7 @@ class Model:
     def __exit__(self, *a): self.pop()
 
     # ---- core ------------------------------------------------------------
-    def add(self, verts, faces, color, kind=MATTE, par=0.0, grad=0.10, flip=False):
+    def add(self, verts, faces, color, kind=MATTE, par=0.0, grad=0.10, flip=False, uv2=None):
         """color/par may be a value or a function of the local vertex position."""
         m = self.stack[-1]
         if m.to_3x3().determinant() < 0: flip = not flip
@@ -68,7 +69,9 @@ class Model:
         ys = [p[1] for p in verts]
         lo, hi = min(ys), max(ys)
         span = max(hi - lo, 1e-6)
-        for p in verts:
+        for n_, p in enumerate(verts):
+            if self.cloth is not None:
+                q = m @ Vector(p); self.cloth.append(uv2[n_] if uv2 else (math.atan2(q.x, q.z) * math.hypot(q.x, q.z) * 100, q.y * 100))
             c = color(p) if callable(color) else color
             t = (p[1] - lo) / span
             if grad: c = shade(c, 1 - grad + 2 * grad * t * 0.8)
@@ -257,14 +260,16 @@ class Model:
             n = Vector((0, 0, 0)); o = self.v[f[0]]
             for i in range(1, len(f) - 1): n += (self.v[f[i]] - o).cross(self.v[f[i + 1]] - o)
             a = n.length; fa.append(a); fn.append(n / a if a > 1e-12 else Vector((0, 1, 0)))
+        # Garments have a seam with doubled points, so match those by position to keep them smooth.
+        key = (lambda v: tuple(round(c, 5) for c in self.v[v])) if self.cloth is not None else (lambda v: v)
         by = {}
         for i, f in enumerate(self.f):
-            for v in f: by.setdefault(v, []).append(i)
+            for v in f: by.setdefault(key(v), []).append(i)
         c = math.cos(math.radians(limit)); out = []
         for i, f in enumerate(self.f):
             for v in f:
                 n = Vector((0, 0, 0))
-                for j in by[v]:
+                for j in by[key(v)]:
                     if fn[i].dot(fn[j]) > c: n += fn[j] * fa[j]
                 out.append(n.normalized() if n.length > 1e-12 else fn[i])
         return out
@@ -307,6 +312,8 @@ class Model:
         ca.data.foreach_set("color", np.hstack([lin, np.array(occ)[:, None]]).astype('f').ravel())
         # glTF flips V, so store 1 - v
         uv.data.foreach_set("uv", np.stack([np.array(self.kind, float)[li], 1 - np.array(self.par, float)[li]], 1).astype('f').ravel())
+        if self.cloth is not None:
+            uv2 = me.uv_layers.new(name="Cloth"); a = np.array(self.cloth, float)[li]; uv2.data.foreach_set("uv", np.stack([a[:, 0], 1 - a[:, 1]], 1).astype('f').ravel()); me.uv_layers.active = uv
         me.polygons.foreach_set("use_smooth", [True] * len(me.polygons))
         me.normals_split_custom_set([z(q) for q in n])
         me.color_attributes.active_color = ca

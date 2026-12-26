@@ -27,6 +27,7 @@ func _init(interactive := true) -> void:
 	_root.add_child(avatar)
 	_camera = Camera3D.new()
 	_root.add_child(_camera)
+	Ink.on(_camera, 1.1)
 	frame(Vector3(0, 0.98, 0), 5.0)
 	for light_info: Array in [[Vector3(-35, 35, 0), 0.75, "#fff2dc"], [Vector3(-10, -140, 0), 0.5, "#8fd8ff"]]:
 		var light := DirectionalLight3D.new()

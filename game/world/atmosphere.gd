@@ -4,8 +4,8 @@ extends Node3D
 
 ## hour, sky top, sky horizon, light colour, light energy, cloud light, cloud shade
 const KEYS := [
-	[0.0, "#121a55", "#343a80", "#8fa4ff", 0.42, "#3a4384", "#1b2050"],
-	[4.8, "#131a52", "#4a4a96", "#8fa4ff", 0.38, "#4c549c", "#232a62"],
+	[0.0, "#1c1f66", "#4b4596", "#a8b0ff", 0.46, "#5650a4", "#2c2b72"],
+	[4.8, "#1d2368", "#6a569e", "#a8b0ff", 0.40, "#7466b0", "#34337c"],
 	[6.0, "#3a62b8", "#ffb08a", "#ffb27a", 0.36, "#ffd0b0", "#8c7fb4"],
 	[7.2, "#3b8fe0", "#ffe0b8", "#ffd9a0", 0.62, "#fff3e0", "#a9b6da"],
 	[10.0, "#2479dc", "#a3d3f0", "#fff0d2", 0.58, "#ffffff", "#b6cbe8"],
@@ -13,8 +13,8 @@ const KEYS := [
 	[16.6, "#3c84d8", "#ffe2b0", "#ffd694", 0.64, "#fff2d6", "#b2b4d4"],
 	[17.9, "#4f68bd", "#ffb070", "#ff9c55", 0.62, "#ffc58c", "#9a78a8"],
 	[18.7, "#4a50a0", "#f3a3a0", "#ff9c86", 0.32, "#ffc4b4", "#7d6aa6"],
-	[19.8, "#161c5c", "#5a4f9e", "#8fa4ff", 0.34, "#5a5aa4", "#2a2f6e"],
-	[24.0, "#121a55", "#343a80", "#8fa4ff", 0.42, "#3a4384", "#1b2050"],
+	[19.8, "#20256e", "#7a559e", "#a8b0ff", 0.38, "#7d63ac", "#38357e"],
+	[24.0, "#1c1f66", "#4b4596", "#a8b0ff", 0.46, "#5650a4", "#2c2b72"],
 ]
 const MOON := Vector3(-0.42, 0.72, 0.55)
 
@@ -141,6 +141,9 @@ func refresh() -> void:
 	_sky.set_shader_parameter("stars", (1.0 - smoothstep(-0.22, 0.0, direction.y)) * (1.0 - gloom))
 	_sky.set_shader_parameter("space", space)
 	_sky.set_shader_parameter("moon_direction", MOON if by_moon else Vector3(0.5, 0.45, -0.7))
+	var after_dark := 0.0 if fixed_sun != Vector3.ZERO else 1.0 - smoothstep(-0.10, 0.10, direction.y)
+	get_tree().call_group("ink", "set_night", after_dark)
+	get_tree().call_group("ink", "set_reach", 900.0 if space > 0.5 else 260.0)
 	_rain.emitting = GameClock.rain > 0.05 and space < 0.5
 	_rain.amount_ratio = clampf(GameClock.rain, 0.05, 1.0)
 

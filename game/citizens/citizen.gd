@@ -47,7 +47,7 @@ static func _look(ids: Dictionary) -> Dictionary:
 	for slot in Wardrobe.SLOTS:
 		var item := Catalog.item(String(ids.get(slot, "")))
 		if not item.is_empty():
-			result[slot] = {"mesh": item["mesh"], "colors": item["colors"]}
+			result[slot] = {"mesh": item["mesh"], "colors": item["colors"], "print": item.get("print", "")}
 	return result
 
 

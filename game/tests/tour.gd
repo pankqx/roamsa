@@ -32,6 +32,7 @@ func _ready() -> void:
 	camera.near = 0.15
 	camera.far = 4000.0
 	add_child(camera)
+	Ink.on(camera)
 	camera.current = true
 	for shot: String in wanted:
 		var info: Array = SHOTS[shot]
