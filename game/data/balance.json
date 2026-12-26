@@ -1,0 +1,51 @@
+{
+  "player": {
+    "walk_speed": 1.9,
+    "run_speed": 4.6,
+    "sprint_speed": 7.4,
+    "acceleration": 26.0,
+    "deceleration": 30.0,
+    "air_control": 0.35,
+    "jump_velocity": 6.0,
+    "gravity_up": 14.5,
+    "gravity_down": 24.0,
+    "coyote_time": 0.12,
+    "jump_buffer": 0.14,
+    "turn_speed": 13.0
+  },
+  "economy": {
+    "starting_sols": 1200,
+    "fuel_price_per_litre": 12
+  },
+  "scooter": {
+    "top_speed": 15.5,
+    "reverse_speed": 3.5,
+    "acceleration": 7.5,
+    "brake": 15.0,
+    "tank_litres": 6.0,
+    "litres_per_km": 1.6,
+    "empty_speed": 2.6,
+    "grip": 14.0,
+    "turn_slow": 2.7,
+    "turn_fast": 1.05
+  },
+  "car": {
+    "top_speed": 23.0,
+    "reverse_speed": 5.0,
+    "acceleration": 9.5,
+    "brake": 20.0,
+    "tank_litres": 28.0,
+    "litres_per_km": 3.0,
+    "empty_speed": 2.4,
+    "grip": 4.6,
+    "turn_slow": 2.1,
+    "turn_fast": 0.95
+  },
+  "world": {
+    "real_minutes_per_day": 24.0,
+    "citizens_low": 18,
+    "citizens_medium": 34,
+    "citizens_high": 50,
+    "citizens_ultra": 70
+  }
+}

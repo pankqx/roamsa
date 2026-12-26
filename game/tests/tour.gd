@@ -1,0 +1,63 @@
+extends Node3D
+## Photographs the city from fixed spots, so a visual change can be compared before and after.
+##   godot --path game res://tests/tour.tscn -- out_dir [shot names]
+
+const SHOTS := {
+	"avenue": [Vector3(0.0, 2.6, 62), Vector3(0, 5.5, 0), 9.0, "clear", 62.0],
+	"plaza": [Vector3(20, 3.2, 22), Vector3(-6, 7.0, -14), 16.8, "clear", 64.0],
+	"market": [Vector3(36, 2.4, 30), Vector3(48, 3.4, 58), 19.3, "clear", 64.0],
+	"gate": [Vector3(3, 2.2, -62), Vector3(0, 17, -112), 17.6, "clear", 66.0],
+	"shop": [Vector3(48, 2.3, 2), Vector3(48, 3.4, 18), 11.0, "clear", 60.0],
+	"beach": [Vector3(-30, 3.0, 96), Vector3(8, 6, 150), 18.1, "clear", 62.0],
+	"night": [Vector3(12, 2.6, 40), Vector3(-2, 8, -20), 21.5, "clear", 66.0],
+	"rain": [Vector3(0, 2.4, 50), Vector3(3, 5, 0), 14.0, "rain", 62.0],
+	"above": [Vector3(70, 62, 105), Vector3(-6, 0, -12), 10.0, "clear", 58.0],
+	"flat": [Vector3(-45.5, 10.0, -18.6), Vector3(-51.5, 8.7, -10), 9.5, "clear", 74.0],
+	"lobby": [Vector3(56, 2.4, -14.5), Vector3(48, 3.0, -28), 13.0, "clear", 72.0],
+	"store": [Vector3(53, 2.6, 13.0), Vector3(45, 1.6, 23), 13.0, "clear", 74.0],
+	"zenith": [Vector3(34, 2.6, 2.5), Vector3(54, 15, -26), 15.0, "clear", 68.0],
+	"park": [Vector3(-24, 2.6, 24), Vector3(-42, 4.4, 40), 16.9, "clear", 64.0],
+	"tiny": [Vector3(60, 60, 200), Vector3(0, -62, 0), 17.0, "clear", 50.0],
+}
+
+
+func _ready() -> void:
+	var args := OS.get_cmdline_user_args()
+	var wanted: Array = args.slice(1) if args.size() > 1 else SHOTS.keys()
+	var city := City.new()
+	add_child(city)
+	var air := Atmosphere.new()
+	add_child(air)
+	var camera := Camera3D.new()
+	camera.near = 0.15
+	camera.far = 4000.0
+	add_child(camera)
+	camera.current = true
+	for shot: String in wanted:
+		var info: Array = SHOTS[shot]
+		camera.position = info[0]
+		camera.look_at(info[1])
+		camera.fov = info[4]
+		GameClock.hour = info[2]
+		GameClock.set_weather(info[3], true)
+		Planet.set_origin(info[0])
+		Planet.set_radius(Planet.PLAY_RADIUS)
+		air.space = 0.0
+		air.fixed_sun = Vector3.ZERO
+		if shot == "tiny":
+			Planet.set_origin(Vector3.ZERO)
+			Planet.set_radius(Planet.TINY_RADIUS)
+			city.set_bend_margin(900.0)
+			air.space = 1.0
+			air.fixed_sun = Vector3(-0.55, 0.45, 0.7)
+			air.environment.fog_enabled = false
+			air.sun.directional_shadow_max_distance = 420.0
+		else:
+			city.set_bend_margin(24.0)
+			air.environment.fog_enabled = true
+			air.sun.directional_shadow_max_distance = 170.0
+		for i in 5:
+			await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png("%s/%s.png" % [args[0], shot])
+		print(shot, " draws ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " tris ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
+	get_tree().quit()

@@ -1,0 +1,441 @@
+extends Node
+## Headless tests. Exit code 0 means everything passed.
+##   godot --headless --path game res://tests/run_tests.tscn
+
+## A script error stops a function halfway but not the game, so count them as failures.
+class ErrorCounter:
+	extends Logger
+	var errors: Array[String] = []
+
+	func _log_error(_function: String, file: String, line: int, code: String, rationale: String, _editor: bool, type: int, _backtraces: Array[ScriptBacktrace]) -> void:
+		if type == Logger.ERROR_TYPE_SCRIPT or type == Logger.ERROR_TYPE_SHADER:
+			errors.append("%s:%d %s %s" % [file, line, code, rationale])
+
+
+var _errors := ErrorCounter.new()
+var _passed := 0
+var _failed := 0
+
+
+func _ready() -> void:
+	OS.add_logger(_errors)
+	SaveSystem.path = "user://test_save.json"
+	for method: Dictionary in get_method_list():
+		if String(method["name"]).begins_with("test_"):
+			_fresh()
+			@warning_ignore("redundant_await")
+			await call(method["name"])
+	check(_errors.errors.is_empty(), "no script errors: " + "; ".join(_errors.errors))
+	_clean()
+	print("\n%d passed, %d failed" % [_passed, _failed])
+	get_tree().quit(1 if _failed > 0 else 0)
+
+
+func check(condition: bool, what: String) -> void:
+	if condition:
+		_passed += 1
+	else:
+		_failed += 1
+		printerr("FAILED: " + what)
+
+
+func _clean() -> void:
+	for suffix: String in ["", ".bak", ".tmp"]:
+		if FileAccess.file_exists(SaveSystem.path + suffix):
+			DirAccess.remove_absolute(SaveSystem.path + suffix)
+
+
+func _fresh() -> void:
+	_clean()
+	SaveSystem.forget_loaded_world()
+	Ledger.start_new()
+	Wardrobe.start_new()
+	GameClock.hour = 8.5
+	GameClock.day = 1
+
+
+func _write(text: String, suffix := "") -> void:
+	var file := FileAccess.open(SaveSystem.path + suffix, FileAccess.WRITE)
+	file.store_string(text)
+	file.close()
+
+
+# ---- money and ownership ------------------------------------------------------
+
+func test_buying_moves_money_and_goods_together() -> void:
+	var before := Ledger.balance()
+	check(Ledger.purchase("tee_sea") == Ledger.OK, "an affordable item can be bought")
+	check(Ledger.balance() == before - int(Catalog.item("tee_sea")["price"]), "the price is taken once")
+	check(Wardrobe.owns("tee_sea"), "the item arrives")
+
+
+func test_buying_twice_is_refused_and_free() -> void:
+	Ledger.purchase("tee_sea")
+	var before := Ledger.balance()
+	check(Ledger.purchase("tee_sea") == Ledger.ALREADY_OWNED, "a second purchase is refused")
+	check(Ledger.balance() == before, "a refused purchase costs nothing")
+
+
+func test_cannot_spend_more_than_you_have() -> void:
+	Ledger.pay(Ledger.balance() - 10, "test")
+	check(Ledger.purchase("jacket_race") == Ledger.NOT_ENOUGH, "too expensive is refused")
+	check(Ledger.balance() == 10 and not Wardrobe.owns("jacket_race"), "nothing changes on refusal")
+
+
+func test_bad_amounts_are_refused() -> void:
+	var before := Ledger.balance()
+	check(Ledger.pay(-500, "cheat") == Ledger.INVALID_AMOUNT, "a negative payment cannot create money")
+	check(Ledger.earn(-5, "cheat") == Ledger.INVALID_AMOUNT, "negative earnings are refused")
+	check(Ledger.earn(0, "nothing") == Ledger.INVALID_AMOUNT, "zero earnings are refused")
+	check(Ledger.earn(Ledger.MAX_BALANCE, "overflow") == Ledger.INVALID_AMOUNT, "the balance cannot overflow")
+	check(Ledger.purchase("no_such_item") == Ledger.UNKNOWN_ITEM, "unknown items are refused")
+	check(Ledger.balance() == before, "the balance never moved")
+
+
+func test_every_transaction_is_recorded() -> void:
+	Ledger.purchase("tee_sea")
+	Ledger.earn(50, "Tip")
+	var log := Ledger.history()
+	check(log.size() == 2 and int(log[1]["change"]) == 50 and int(log[1]["balance"]) == Ledger.balance(), "the log matches the balance")
+	log.clear()
+	check(Ledger.history().size() == 2, "callers cannot edit the log")
+
+
+func test_can_only_wear_what_you_own() -> void:
+	check(not Wardrobe.equip("top", "jacket_race"), "an unowned item cannot be worn")
+	check(not Wardrobe.equip("shoes", "tee_sun"), "a top cannot go on your feet")
+	check(not Wardrobe.equip("top", ""), "a top cannot be removed")
+	check(Wardrobe.equip("accessory", "glasses_ink") and Wardrobe.equip("accessory", ""), "accessories go on and off")
+	check(not Wardrobe.set_body("skin", "#00ff00"), "only offered body colours are accepted")
+
+
+# ---- saving ------------------------------------------------------------------------
+
+func test_save_and_load_round_trip() -> void:
+	Ledger.purchase("kurta_peacock")
+	Wardrobe.equip("top", "kurta_peacock")
+	Wardrobe.set_body("skin", Wardrobe.SKINS[7])
+	GameClock.hour = 19.25
+	GameClock.day = 4
+	var sols := Ledger.balance()
+	check(SaveSystem.save_game(), "saving works")
+	_scramble()
+	check(SaveSystem.load_game(), "loading works")
+	check(Ledger.balance() == sols, "sols survive")
+	check(Wardrobe.worn("top") == "kurta_peacock" and Wardrobe.body("skin") == Wardrobe.SKINS[7], "the outfit survives")
+	check(absf(GameClock.hour - 19.25) < 0.01 and GameClock.day == 4, "the time survives")
+
+
+func _scramble() -> void:
+	Ledger.start_new()
+	Wardrobe.start_new()
+	GameClock.hour = 1.0
+	GameClock.day = 1
+
+
+func test_damaged_save_uses_the_backup() -> void:
+	Ledger.pay(200, "test")
+	SaveSystem.save_game()
+	SaveSystem.save_game()
+	_write("{ this is not json")
+	Ledger.start_new()
+	check(SaveSystem.load_game(), "the backup loads")
+	check(Ledger.balance() == 1000, "the backup has the right balance")
+
+
+func test_no_save_is_not_a_crash() -> void:
+	check(not SaveSystem.has_save(), "no save is reported as no save")
+	check(not SaveSystem.load_game(), "loading nothing fails politely")
+	_write("")
+	check(not SaveSystem.load_game(), "an empty file fails politely")
+	_write("[1, 2, 3]")
+	check(not SaveSystem.load_game(), "the wrong shape fails politely")
+
+
+func test_hostile_values_fall_back() -> void:
+	_write(JSON.stringify({"version": 1, "ledger": {"balance": -900, "log": "x"}, "clock": {"hour": 99, "day": "tuesday", "weather": "lava"},
+		"wardrobe": {"owned": ["nope", 5, "tee_sea"], "worn": {"top": "jacket_race", "hair": 3}, "body": {"skin": "javascript"}}, "world": 7}))
+	check(SaveSystem.load_game(), "a strange save still loads")
+	check(Ledger.balance() == 0, "a negative balance becomes zero")
+	check(GameClock.hour < 24.0 and GameClock.day == 1 and GameClock.weather == "clear", "time and weather fall back")
+	check(Wardrobe.owns("tee_sea") and not Wardrobe.owns("nope"), "only real items are kept")
+	check(Wardrobe.worn("top") == Wardrobe.START["top"], "an unowned outfit is not worn")
+
+
+func test_newer_saves_are_left_alone() -> void:
+	_write(JSON.stringify({"version": 999}))
+	check(not SaveSystem.load_game(), "a save from a newer version is not guessed at")
+
+
+# ---- content -------------------------------------------------------------------------
+
+func test_catalog_is_complete() -> void:
+	check(Catalog.items.size() > 30, "there is a catalogue")
+	var hex := RegEx.create_from_string("^#[0-9a-fA-F]{6}$")
+	for item: Dictionary in Catalog.items.values():
+		var id := String(item["id"])
+		check(item["slot"] in Wardrobe.SLOTS, id + " has a known slot")
+		check(Avatar.has_mesh(item["mesh"]), id + " uses a mesh that exists")
+		check(String(item["mesh"]).begins_with({"accessory": "acc"}.get(item["slot"], item["slot"])), id + " is in the right slot")
+		check(int(item["price"]) >= 0 and (int(item["price"]) > 0 or item.get("starter", false)), id + " has a fair price")
+		check((item["colors"] as Array).all(func(c: String) -> bool: return c.is_empty() or hex.search(c) != null), id + " has valid colours")
+	for slot: String in Wardrobe.START:
+		var id := String(Wardrobe.START[slot])
+		check(id.is_empty() or Wardrobe.owns(id), "a new player owns their starting " + slot)
+
+
+func test_citizens_are_complete() -> void:
+	var seen := {}
+	for person: Dictionary in Catalog.citizens:
+		var id := String(person["id"])
+		check(not seen.has(id), id + " is unique")
+		seen[id] = true
+		for slot in Wardrobe.SLOTS:
+			var item_id := String(person["look"].get(slot, ""))
+			check((item_id.is_empty() and slot == "accessory") or Catalog.item(item_id).get("slot", "") == slot, "%s wears a real %s" % [id, slot])
+		check((person["day"] as Array).size() > 0, id + " has a day")
+		for step: Array in person["day"]:
+			check(Catalog.places.has(step[1]), "%s goes to a real place: %s" % [id, step[1]])
+			check(float(step[0]) >= 0.0 and float(step[0]) < 24.0, id + " keeps real hours")
+		for line: String in person["lines"]:
+			check(line.length() <= 90, id + " keeps it short")
+
+
+func test_city_layout_is_complete() -> void:
+	for entry: Array in Catalog.city["buildings"]:
+		check(ResourceLoader.exists(City.MODELS % entry[0]), "building exists: " + String(entry[0]))
+	for model: String in Catalog.city["props"]:
+		check(ResourceLoader.exists(City.MODELS % model), "prop exists: " + model)
+	var nodes := Catalog.nodes.size()
+	for link: Array in Catalog.links:
+		check(int(link[0]) < nodes and int(link[1]) < nodes, "walkway links point at real nodes")
+	for place: String in Catalog.places:
+		check((Catalog.places[place] as Array).all(func(n: float) -> bool: return int(n) < nodes), place + " points at real nodes")
+
+
+func test_planet_wrap_keeps_the_player_still() -> void:
+	Planet.set_origin(Vector3(12, 0, -40))
+	Planet.set_radius(Planet.PLAY_RADIUS)
+	check(Planet.wrap(Vector3(12, 1.7, -40)).is_equal_approx(Vector3(12, 1.7, -40)), "nothing moves at the origin")
+	check(Planet.wrap(Vector3(13, 0, -40)).distance_to(Vector3(13, 0, -40)) < 0.01, "a step away is still where physics says")
+	check(Planet.wrap(Vector3(162, 0, -40)).y < -10.0, "the far end of the street dips")
+	Planet.set_origin(Vector3.ZERO)
+
+
+# ---- the real game, played by script ------------------------------------------------------
+
+var _main: Node3D
+
+
+func _start_world() -> void:
+	if _main:
+		return
+	Engine.time_scale = 1.0
+	_main = (load("res://main.tscn") as PackedScene).instantiate()
+	add_child(_main)
+	while _main.state != _main.State.MENU:
+		await get_tree().process_frame
+	Ledger.start_new()
+	Wardrobe.start_new()
+	_main._begin_play(false)
+	await _wait(0.3)
+
+
+func _wait(seconds: float) -> void:
+	for i in int(seconds * Engine.physics_ticks_per_second):
+		await get_tree().physics_frame
+
+
+func _put(at: Vector3, yaw := 0.0) -> void:
+	var player: Player = _main.player
+	if player.mode == Player.Mode.RIDING:
+		player.vehicle.pace = 0.0
+		player.vehicle.leave()
+	elif player.mode == Player.Mode.SEATED:
+		player.stand_up()
+	player.place(at, yaw)
+	_main.rig.yaw = yaw
+	_main.rig.snap()
+	await _wait(0.2)
+
+
+func _press(actions: Array, seconds: float) -> void:
+	for a: String in actions:
+		Input.action_press(a)
+	await _wait(seconds)
+	for a: String in actions:
+		Input.action_release(a)
+
+
+func test_world_every_walkway_has_ground() -> void:
+	await _start_world()
+	var space: PhysicsDirectSpaceState3D = _main.get_world_3d().direct_space_state
+	var bad := 0
+	for i in Catalog.nodes.size():
+		var n: Array = Catalog.nodes[i]
+		var at := Vector3(n[0], n[1], n[2])
+		var ray := PhysicsRayQueryParameters3D.create(at + Vector3(0, 1.5, 0), at - Vector3(0, 1.0, 0), 1)
+		var hit := space.intersect_ray(ray)
+		if hit.is_empty() or absf(hit["position"].y - at.y) > 0.35:
+			bad += 1
+			printerr("  no floor at walkway node %d %s" % [i, at])
+	check(bad == 0, "every walkway node stands on something (%d bad)" % bad)
+
+
+func test_world_open_buildings_can_be_entered() -> void:
+	await _start_world()
+	await _put(Vector3(48, 0.3, 8.5), PI)
+	await _press(["move_forward"], 3.2)
+	check(_main.player.global_position.z > 19.0, "walk into Loom & Lane as far as the counter")
+	check(_main.player.target != null and _main.player.target.text() == "Browse clothes", "the counter offers clothes")
+	await _put(Vector3(51, 0.3, -7.5), 0.0)
+	await _press(["move_forward"], 3.4)
+	check(_main.player.global_position.z < -19.0, "walk into Zenith House as far as reception")
+	await _put(CityLife.FLAT_DOOR, PI)
+	check(_main.player.global_position.y > 7.5, "the flat has a floor")
+	await _press(["move_forward"], 2.4)
+	check(_main.player.global_position.y > 7.5 and _main.player.global_position.z > -17.0, "walk through the flat")
+	await _put(Vector3(-50, 7.99, -11.0), PI)
+	await _press(["move_forward", "sprint"], 2.0)
+	check(_main.player.global_position.y > 7.5, "the balcony rail holds")
+
+
+func test_world_running_and_jumping() -> void:
+	await _start_world()
+	await _put(Vector3(0, 0.3, 70), 0.0)
+	await _press(["move_forward"], 2.0)
+	check(absf(_main.player.speed() - Catalog.balance("player/run_speed")) < 0.3 or _main.player.global_position.z < 62.0, "running covers ground")
+	var floor_y: float = _main.player.global_position.y
+	Input.action_press("jump")
+	var peak := floor_y
+	for i in 45:
+		await get_tree().physics_frame
+		peak = maxf(peak, _main.player.global_position.y)
+	Input.action_release("jump")
+	check(peak - floor_y > 1.0 and peak - floor_y < 1.6, "a held jump is about 1.25 m, got %.2f" % (peak - floor_y))
+	await _wait(0.6)
+	check(_main.player.is_on_floor(), "and comes back down")
+
+
+func test_world_scooter_ride_and_fuel() -> void:
+	await _start_world()
+	var scooter: Scooter = _main.scooter
+	scooter.global_position = Vector3(-3, 0.2, 72)
+	scooter.rotation.y = 0.0
+	scooter.fuel = 3.0
+	await _put(Vector3(-4.0, 0.3, 72), 0.0)
+	scooter.enter(_main.player)
+	check(_main.player.mode == Player.Mode.RIDING, "getting on works")
+	await _press(["move_forward"], 2.0)
+	check(scooter.pace > 8.0 and scooter.global_position.z < 64.0, "the scooter goes forwards")
+	check(scooter.fuel < 3.0, "riding uses fuel")
+	await _press(["move_back"], 1.6)
+	scooter.pace = 0.0
+	scooter.leave()
+	check(_main.player.mode == Player.Mode.FOOT and _main.player.avatar.get_parent() == _main.player, "getting off works")
+	scooter.global_position = CityLife.PUMPS + Vector3(0, 0.2, 1.5)
+	await _put(CityLife.PUMPS + Vector3(1.0, 0.2, 2.5))
+	var sols := Ledger.balance()
+	_main.life._refuel(_main.player)
+	check(absf(scooter.fuel - scooter.tank) < 0.01 and Ledger.balance() < sols, "fuel is filled and paid for")
+	scooter.fuel = 0.0
+	Ledger.pay(Ledger.balance(), "test")
+	_main.life._refuel(_main.player)
+	check(scooter.fuel == 0.0 and Ledger.balance() == 0, "no sols means no fuel and no debt")
+	Ledger.earn(500, "test")
+
+
+func test_world_cars_can_be_driven_and_stop_at_walls() -> void:
+	await _start_world()
+	var car: CityCar = _main.life.get_children().filter(func(n: Node) -> bool: return n is CityCar)[0]
+	await _put(car.global_position + Vector3(-1.8, 0.2, 0))
+	car.enter(_main.player)
+	await _press(["move_forward"], 1.2)
+	check(car.pace > 5.0, "the car drives")
+	car.global_position = Vector3(51, 0.2, 4.0)
+	car.rotation.y = PI
+	car.pace = 18.0
+	await _press(["move_forward"], 2.0)
+	check(car.global_position.z < 14.0, "the shop front stops a car")
+	car.pace = 0.0
+	car.leave()
+	check(_main.player.mode == Player.Mode.FOOT and _main.player.avatar.visible, "getting out works, even beside a wall")
+	car.global_position = Vector3(-5, 0.1, -47)
+
+
+func test_world_traffic_stops_for_people() -> void:
+	await _start_world()
+	await _put(Vector3(-3.0, 0.1, -58), 0.0)
+	var closest := INF
+	for i in 60 * 14:
+		await get_tree().physics_frame
+		for lane: Traffic.Lane in _main.traffic._lanes:
+			for car: Traffic.Car in lane.cars:
+				var local: Vector3 = car.body.to_local(_main.player.global_position)
+				if absf(local.x) < car.width * 0.5 and absf(local.z) < car.length * 0.5 + 0.3:
+					closest = 0.0
+	check(closest > 0.0, "standing in the road is safe")
+	for lane: Traffic.Lane in _main.traffic._lanes:
+		for i in lane.cars.size():
+			var car: Traffic.Car = lane.cars[i]
+			var next: Traffic.Car = lane.cars[(i + 1) % lane.cars.size()]
+			var gap := fposmod(next.at - car.at, lane.length) - (car.length + next.length) * 0.5
+			check(gap > 0.0, "cars do not drive through each other")
+
+
+func test_world_citizens_get_on_with_their_day() -> void:
+	await _start_world()
+	await _put(Vector3(0, 0.3, 20))
+	GameClock.hour = 8.9
+	_main.crowd.settle_all()
+	var before := {}
+	for person: Citizen in _main.crowd.people:
+		person._rest = 0.0
+		before[person] = person.global_position
+	GameClock.hour = 9.2
+	await _wait(12.0)
+	var moved := 0
+	for person: Citizen in _main.crowd.people:
+		if person.global_position.distance_to(before[person]) > 4.0:
+			moved += 1
+		check(absf(person.global_position.x) < 120.0 and person.global_position.z < 170.0 and person.global_position.y > -0.5, String(person.name) + " stays on the map")
+	check(moved > _main.crowd.people.size() * 0.5, "most people are out and about (%d of %d)" % [moved, _main.crowd.people.size()])
+
+
+func test_world_delivery_pays_once() -> void:
+	await _start_world()
+	await _put(Vector3(9.6, 0.3, -43.5))
+	_main.life._take_parcel(_main.player)
+	check(not _main.life.goal().is_empty(), "a parcel sets a goal")
+	var sols := Ledger.balance()
+	_main.life._deliver(_main.player)
+	check(Ledger.balance() > sols and _main.life.goal().is_empty(), "delivering pays and clears the goal")
+
+
+func test_world_sea_sends_you_back() -> void:
+	await _start_world()
+	await _put(Vector3(-48, 0.3, 112), PI)
+	await _press(["move_forward", "sprint"], 9.0)
+	check(_main.player.global_position.y > -2.0 and _main.player.global_position.z < 145.0, "nobody walks into the deep")
+
+
+func test_world_save_and_continue() -> void:
+	await _start_world()
+	await _put(Vector3(44, 0.3, 41), 1.0)
+	_main.scooter.fuel = 2.5
+	check(SaveSystem.save_game(), "the world saves")
+	await _put(Vector3(0, 0.3, 60))
+	_main.scooter.fuel = 5.0
+	check(SaveSystem.load_game(), "the world loads")
+	check(_main.player.global_position.distance_to(Vector3(44, 0.2, 41)) < 0.6, "you wake up where you left")
+	check(absf(_main.scooter.fuel - 2.5) < 0.01, "the scooter remembers its fuel")
+
+
+func test_world_script_cost() -> void:
+	await _start_world()
+	await _put(Vector3(0, 0.3, 20))
+	var total := 0.0
+	for i in 120:
+		await get_tree().process_frame
+		total += Performance.get_monitor(Performance.TIME_PROCESS) + Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS)
+	print("  script and physics time per frame: %.2f ms with %d people" % [total / 120.0 * 1000.0, _main.crowd.people.size()])
