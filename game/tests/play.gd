@@ -156,7 +156,7 @@ func play_people() -> void:
 	GameClock.hour = 16.8
 	main.crowd.settle_all()
 	var p: Node3D = main.crowd.people[0]
-	await go(p.global_position + Vector3(0, 0.1, 1.5), 0.0)
+	await go(p.global_position + Vector3(0.3, 0.1, -1.7), PI + 0.5)
 	await seconds(0.5)
 	await tap("interact")
 	await seconds(0.8)

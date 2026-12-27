@@ -17,6 +17,7 @@ const SHOTS := {
 	"store": [Vector3(53, 2.6, 13.0), Vector3(45, 1.6, 23), 13.0, "clear", 74.0],
 	"zenith": [Vector3(34, 2.6, 2.5), Vector3(54, 15, -26), 15.0, "clear", 68.0],
 	"park": [Vector3(-24, 2.6, 24), Vector3(-42, 4.4, 40), 16.9, "clear", 64.0],
+	"road": [Vector3(-31.5, 2.2, -7.4), Vector3(0, 3.6, -4), 16.49, "clear", 70.0],
 	"tiny": [Vector3(60, 60, 200), Vector3(0, -62, 0), 17.0, "clear", 50.0],
 }
 
@@ -28,6 +29,9 @@ func _ready() -> void:
 	add_child(city)
 	var air := Atmosphere.new()
 	add_child(air)
+	var profile := OS.get_environment("QUALITY") if OS.has_environment("QUALITY") else "high"
+	air.set_quality(profile)
+	var shadow_reach := air.sun.directional_shadow_max_distance
 	var camera := Camera3D.new()
 	camera.near = 0.15
 	camera.far = 4000.0
@@ -56,7 +60,7 @@ func _ready() -> void:
 		else:
 			city.set_bend_margin(24.0)
 			air.environment.fog_enabled = true
-			air.sun.directional_shadow_max_distance = 170.0
+			air.sun.directional_shadow_max_distance = shadow_reach
 		for i in 5:
 			await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png("%s/%s.png" % [args[0], shot])

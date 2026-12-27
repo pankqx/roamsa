@@ -6,7 +6,7 @@ extends Node3D
 const KEYS := [
 	[0.0, "#1c1a5c", "#4a3f8f", "#a8b0ff", 0.46, "#5b4fa2", "#2c2870"],
 	[4.8, "#241f66", "#7a559a", "#b4b0ff", 0.40, "#8a68b0", "#3a3180"],
-	[6.0, "#4d4a9c", "#ff9d78", "#ff9c5e", 0.50, "#ffc09a", "#8a68a8"],
+	[6.0, "#5558b0", "#ffb79a", "#ffa870", 0.55, "#ffe0c8", "#a884be"],
 	[7.4, "#4a86cf", "#ffd3a6", "#ffc98a", 0.80, "#fff0da", "#b9a6cc"],
 	[10.0, "#2f7fd2", "#a9d6ee", "#fff0d2", 0.80, "#ffffff", "#b0b9de"],
 	[14.0, "#2f7fd2", "#aed8ee", "#fff0d2", 0.80, "#ffffff", "#b0b9de"],
@@ -69,8 +69,8 @@ func _ready() -> void:
 	sun.directional_shadow_split_2 = 0.20
 	sun.directional_shadow_split_3 = 0.48
 	sun.directional_shadow_blend_splits = true
-	sun.shadow_bias = 0.08
-	sun.shadow_normal_bias = 2.6
+	sun.shadow_bias = 0.16
+	sun.shadow_normal_bias = 4.0
 	sun.shadow_blur = 1.2
 	add_child(sun)
 
@@ -153,7 +153,12 @@ func set_quality(profile: String) -> void:
 	var distances := {"low": 70.0, "medium": 130.0, "high": 170.0, "ultra": 240.0}
 	RenderingServer.directional_shadow_atlas_set_size(sizes[profile], true)
 	sun.directional_shadow_max_distance = distances[profile]
-	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if profile in ["low", "medium"] else DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+	var simple := profile in ["low", "medium"]
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if simple else DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+	sun.directional_shadow_split_1 = 0.20 if simple else 0.07
+	# Coarser shadow maps need more room between a surface and its own shadow.
+	sun.shadow_bias = 0.22 if simple else 0.10
+	sun.shadow_normal_bias = 5.0 if simple else 3.0
 	environment.glow_enabled = profile != "low"
 
 
