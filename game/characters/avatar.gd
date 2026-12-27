@@ -2,14 +2,16 @@ class_name Avatar
 extends Node3D
 ## A person, assembled from separate wearable meshes on one skeleton. Faces -Z like every Godot character.
 ##
-## The look is plain data: { "skin": "#..", "eyes": "#..", "hair_color": "#..",
-##   "hair"|"top"|"bottom"|"shoes"|"accessory": { "mesh": "top_tee", "colors": ["#..", "#..", "#.."], "print": "buti" } }
+## The look is plain data: { "skin": "#..", "eyes": "#..", "hair_color": "#..", "face": "soft|even|strong",
+##   "hair"|"beard"|"top"|"bottom"|"shoes"|"accessory": { "mesh": "top_tee", "colors": ["#..", "#..", "#.."], "print": "buti" } }
 
 const SOURCE := "res://assets/models/people.glb"
 const SHADER: Shader = preload("res://characters/avatar.gdshader")
 ## Textile prints, in the order avatar.gdshader numbers them.
 const PRINTS: Array[String] = ["", "buti", "stripes", "ikat", "checks", "leheriya"]
-const SLOTS: Array[String] = ["hair", "top", "bottom", "shoes", "accessory"]
+const SLOTS: Array[String] = ["hair", "beard", "top", "bottom", "shoes", "accessory"]
+## How far each face shape goes towards the "strong" morph.
+const FACES := {"soft": 0.0, "even": 0.5, "strong": 1.0}
 ## Metres covered by one cycle of each clip. Must match tools/blender/motion.py.
 const STRIDE := {"walk": 1.46, "run": 2.75, "sprint": 3.65}
 const GAIT_SPEEDS := {"walk": 1.9, "run": 4.6, "sprint": 7.4}
@@ -98,6 +100,12 @@ func dress(new_look: Dictionary) -> void:
 			continue
 		_add_part(slot, mesh_name)
 		var colors: Array = part.get("colors", [])
+		if slot == "beard":
+			var whiskers := Color(String(look.get("hair_color", "#2b1a14")))
+			if mesh_name == "beard_stubble":
+				whiskers = whiskers.lerp(Color(String(look.get("skin", "#c98a5e"))), 0.52)
+			colors = [whiskers.to_html(false)]
+			(_materials[slot] as ShaderMaterial).set_shader_parameter("is_hair", mesh_name != "beard_stubble")
 		if slot == "hair":
 			(_materials[slot] as ShaderMaterial).set_shader_parameter("is_hair", mesh_name != "hair_wrap")
 			var hair := Color(String(look.get("hair_color", "#2b1a14")))
@@ -108,6 +116,10 @@ func dress(new_look: Dictionary) -> void:
 		for i in 3:
 			var value := Color(String(colors[i])) if i < colors.size() else Color.WHITE
 			(_materials[slot] as ShaderMaterial).set_shader_parameter("tint_%d" % (i + 1), value)
+	var strong: float = FACES.get(String(look.get("face", "soft")), 0.0)
+	for slot: String in ["body", "beard"]:
+		if _parts.has(slot):
+			(_parts[slot] as MeshInstance3D).set("blend_shapes/strong", strong)
 
 
 func _add_part(slot: String, mesh_name: String) -> void:

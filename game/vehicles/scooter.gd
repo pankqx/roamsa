@@ -60,7 +60,7 @@ func _build() -> void:
 	_bars.add_child(_wheels[0])
 	_wheels[0].position = FRONT - _bars.position
 	_tilt.add_child(_wheels[1])
-	seat.position = Vector3(0, 0.045, 0.06)
+	seat.position = Vector3(0, 0.045, 0.18)
 	_tilt.add_child(seat)
 
 

@@ -43,7 +43,7 @@ func setup(data: Dictionary, owner_crowd: Crowd) -> void:
 
 
 static func _look(ids: Dictionary) -> Dictionary:
-	var result := {"skin": ids["skin"], "eyes": ids.get("eyes", "#3b2415"), "hair_color": ids["hair_color"]}
+	var result := {"skin": ids["skin"], "eyes": ids.get("eyes", "#3b2415"), "hair_color": ids["hair_color"], "face": ids.get("face", "soft")}
 	for slot in Wardrobe.SLOTS:
 		var item := Catalog.item(String(ids.get(slot, "")))
 		if not item.is_empty():
@@ -70,6 +70,29 @@ func settle() -> void:
 	_rest = randf_range(0.0, 14.0)
 	avatar.rotation.y = _heading
 	_choose_activity()
+	reset_physics_interpolation()
+
+
+func named() -> bool:
+	return not String(info["name"]).is_empty()
+
+
+## Step into the street at `from`, already on the way to `to`.
+func appear(from: Vector3, to: Vector3) -> void:
+	global_position = from + _scatter()
+	_path = crowd.route(from, crowd.nearest(to))
+	_step = mini(1, _path.size() - 1)
+	if _path.size() < 2:
+		_doing = Doing.RESTING
+		_rest = randf_range(4.0, 12.0)
+		_choose_activity()
+	else:
+		var way := _path[1] - _path[0]
+		_heading = atan2(-way.x, -way.z)
+		_speed = _pace
+		_doing = Doing.WALKING
+		avatar.set_state("ground")
+	avatar.rotation.y = _heading
 	reset_physics_interpolation()
 
 

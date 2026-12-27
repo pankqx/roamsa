@@ -93,8 +93,8 @@ void fragment() {
 	ALBEDO = paint * mix(0.86, 1.0, ao);
 	// Shade is violet, with one darker wash on the side that faces away from the sun.
 	float away = dot(n_ws, normalize(sun_direction)) + (value_noise(cloth * 0.16) - 0.5) * 0.16;
-	vec3 shade_wash = mix(vec3(0.60, 0.47, 0.72), vec3(0.88, 0.74, 0.95), smoothstep(-0.42, -0.36, away));
-	shade_wash = mix(shade_wash, vec3(0.92, 0.90, 1.0), night * 0.6);
+	vec3 shade_wash = mix(vec3(0.78, 0.60, 0.86), vec3(1.06, 0.90, 1.10), smoothstep(-0.42, -0.36, away));
+	shade_wash = mix(shade_wash, vec3(1.02, 1.00, 1.08), night * 0.6);
 	// A clean band of light along the edge.
 	float rim_shape = smoothstep(0.60, 0.66, 1.0 - facing) * smoothstep(-0.25, 0.25, n_ws.y + 0.35);
 	// People stay readable at night: a small lift that scenery does not get.
@@ -115,8 +115,10 @@ void light() {
 		vec3 h = normalize(VIEW + LIGHT);
 		float glint = pow(max(dot(NORMAL, h), 0.0), mix(14.0, 60.0, shine));
 		if (is_hair) {
-			glint *= 0.35 + 0.65 * step(0.5, value_noise(vec2(cloth.x * 1.6, cloth.y * 0.05)));
+			// Streaks in the hair's own colour, broken up strand by strand.
+			glint *= 0.45 + 0.55 * step(0.45, value_noise(vec2(cloth.x * 3.4, cloth.y * 0.05)));
 		}
-		SPECULAR_LIGHT += smoothstep(0.42, 0.50, glint) * shine * clamp(ATTENUATION, 0.0, 1.0) * LIGHT_COLOR * 0.16;
+		vec3 gloss = is_hair ? ALBEDO * 3.2 + vec3(0.035, 0.022, 0.040) : vec3(1.0);
+		SPECULAR_LIGHT += smoothstep(0.42, 0.50, glint) * shine * clamp(ATTENUATION, 0.0, 1.0) * LIGHT_COLOR * gloss * (is_hair ? 0.42 : 0.16);
 	}
 }

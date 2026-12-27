@@ -7,7 +7,7 @@ Walk, run and sprint solve the legs with IK from a foot path, so planted feet do
 import math
 import bpy
 from mathutils import Matrix, Vector
-from people import J, D
+from people import J, D, joint
 
 PI, TAU = math.pi, math.tau
 C = Matrix(((1, 0, 0), (0, 0, -1), (0, 1, 0)))
@@ -50,6 +50,30 @@ def leg_ik(pose, k, s, z, y, pitch, hip_y, pelvis=0, spread=0, toe=0):
     a = math.atan2(z, dy) + lead
     pose["thigh" + k] = R(-math.degrees(a) - pelvis, 0, s * spread); pose["shin" + k] = R(math.degrees(knee))
     pose["foot" + k] = R(pitch + math.degrees(a) - math.degrees(knee), 0, -s * spread); pose["toe" + k] = R(-toe)
+
+
+_reached = {}
+
+
+def reach(pose, k, s, target, elbow_out=20):
+    """Put the palm on `target` (x to the side, y up, z forward, metres) by trying arm angles and keeping the best. Solved once for each target."""
+    key = (k, tuple(target), elbow_out)
+    if key not in _reached:
+        at = joint("hips")[1]; turn = pose.get("hips", R()); last = at
+        for bone in ("spine", "chest", "shoulder" + k, "arm" + k):
+            here = joint(bone)[1]; at = at + turn @ (here - last); last = here; turn = turn @ (pose.get(bone, R()) if bone != "arm" + k else R())
+        d = Vector((D.x * s, D.y, 0)); goal = Vector((target[0] * s, target[1], target[2]))
+        def miss(a):
+            upper = turn @ (R(-a[0], 0, 0) @ R(0, 0, -s * a[1])); fore = upper @ bend(s, a[2]); palm = at + upper @ (d * .275) + fore @ (d * .315)
+            return (palm - goal).length + .0004 * abs(a[1] - elbow_out) + .00005 * abs(a[2] - 25)
+        best, step = [70, elbow_out, 25], 24
+        while step > .2:
+            tries = [[best[j] + (q * step if j == i else 0) for j in range(3)] for i in range(3) for q in (1, -1)]; tries = [t for t in tries if 4 <= t[2] <= 140]; new = min(tries, key=miss)
+            if miss(new) < miss(best): best = new
+            else: step *= .6
+        _reached[key] = best
+        if miss(best) > .03: print("reach: %s misses by %.0f mm" % (k, miss(best) * 1000))
+    a = _reached[key]; pose["arm" + k] = R(-a[0], 0, 0) @ R(0, 0, -s * a[1]); pose["forearm" + k] = bend(s, a[2])
 
 
 def gait(p, kind):
@@ -132,10 +156,10 @@ def seated(pose, hip=-.36, knee_z=.36, foot_y=.10):
 
 def ride(p):
     """Hands on the bars. The scooter supplies the motion."""
-    b = sin(TAU * p); pose = {"_hips": (0, 0, 0), "hips": R(-4), "spine": R(11 + .5 * b), "chest": R(9), "neck": R(-8), "head": R(-9)}
+    b = sin(TAU * p); pose = {"_hips": (0, 0, 0), "hips": R(-2), "spine": R(14 + .5 * b), "chest": R(15), "neck": R(-11), "head": R(-15)}
     for k, s in SIDES:
-        leg_ik(pose, k, s, .36, HIP_Y - .535, 2, HIP_Y, -4, spread=5)
-        pose["arm" + k] = R(-70, 0, 0) @ R(0, 0, -s * 24); pose["forearm" + k] = bend(s, 18); pose["hand" + k] = bend(s, -20); pose["fingers" + k] = curl(s, 70)
+        leg_ik(pose, k, s, .36, HIP_Y - .535, 2, HIP_Y, -2, spread=5)
+        pose["shoulder" + k] = R(0, -20 * s, 0); reach(pose, k, s, (.325, 1.010, .600)); pose["hand" + k] = bend(s, -16); pose["fingers" + k] = curl(s, 70)
     return pose
 
 

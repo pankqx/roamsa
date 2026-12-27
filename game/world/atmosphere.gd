@@ -11,8 +11,8 @@ const KEYS := [
 	[10.0, "#2f7fd2", "#a9d6ee", "#fff0d2", 0.80, "#ffffff", "#b0b9de"],
 	[14.0, "#2f7fd2", "#aed8ee", "#fff0d2", 0.80, "#ffffff", "#b0b9de"],
 	[16.4, "#4a78c4", "#ffd2a0", "#ffcf8c", 0.84, "#fff0d2", "#b79cc4"],
-	[17.8, "#54459a", "#ff9a5a", "#ff9148", 0.86, "#ffc084", "#a0609c"],
-	[18.7, "#43378e", "#f58a72", "#ff8658", 0.40, "#ffae8c", "#7a4a92"],
+	[17.8, "#54459a", "#ffab6c", "#ff9a52", 0.90, "#ffd09a", "#a0609c"],
+	[18.7, "#43378e", "#ee8a8c", "#ff8658", 0.50, "#ffb49c", "#7a4a92"],
 	[19.8, "#262069", "#8a4f98", "#b0a8ff", 0.38, "#9560ac", "#3e3280"],
 	[24.0, "#1c1a5c", "#4a3f8f", "#a8b0ff", 0.46, "#5b4fa2", "#2c2870"],
 ]
@@ -118,11 +118,11 @@ func refresh() -> void:
 	var energy := lerpf(a[4], b[4], t) * lerpf(1.0, 0.42, gloom)
 
 	var direction := sun_vector(hour) if fixed_sun == Vector3.ZERO else fixed_sun.normalized()
-	var by_moon := direction.y < -0.02 and fixed_sun == Vector3.ZERO
-	var light_from := MOON.normalized() if by_moon else Vector3(direction.x, maxf(direction.y, 0.10), direction.z).normalized()
+	var by_moon := direction.y < -0.09 and fixed_sun == Vector3.ZERO
+	var light_from := MOON.normalized() if by_moon else Vector3(direction.x, maxf(direction.y, 0.20), direction.z).normalized()
 	# Fade through zero while the sun and moon swap places, so shadows never jump.
 	if fixed_sun == Vector3.ZERO:
-		energy *= smoothstep(0.0, 0.10, absf(direction.y + 0.02))
+		energy *= smoothstep(0.0, 0.10, absf(direction.y + 0.09))
 	sun.look_at_from_position(light_from * 100.0, Vector3.ZERO, Vector3.UP if absf(light_from.y) < 0.99 else Vector3.RIGHT)
 	sun.light_color = light
 	sun.light_energy = energy

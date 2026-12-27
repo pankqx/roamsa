@@ -4,7 +4,7 @@ extends Node
 
 const SIZE := 192
 const FRAMES := {
-	"hair": [Vector3(0, 1.54, 0), 1.75], "top": [Vector3(0, 0.98, 0), 1.72], "bottom": [Vector3(0, 0.52, 0), 2.1],
+	"hair": [Vector3(0, 1.54, 0), 1.75], "beard": [Vector3(0, 1.48, 0), 1.35], "top": [Vector3(0, 0.98, 0), 1.72], "bottom": [Vector3(0, 0.52, 0), 2.1],
 	"shoes": [Vector3(0.0, 0.12, 0), 1.25], "accessory": [Vector3(0, 1.50, 0), 1.75],
 }
 
@@ -41,10 +41,10 @@ func _shoot(job: Array) -> void:
 		_stage.view.size = Vector2i(SIZE, SIZE)
 		_stage.position = Vector2(-4000, 0)
 		add_child(_stage)
-	var look := {"skin": "#d9c7b4", "eyes": "#6a628f", "hair_color": "#6b4a36", item["slot"]: {"mesh": item["mesh"], "colors": item["colors"], "print": item.get("print", "")}}
+	var look := {"skin": "#d9c7b4", "eyes": "#6a628f", "hair_color": "#6b4a36", "face": "strong" if item["slot"] == "beard" else "soft", item["slot"]: {"mesh": item["mesh"], "colors": item["colors"], "print": item.get("print", "")}}
 	if item["slot"] in ["top", "accessory"]:
 		look["bottom"] = {"mesh": "bottom_jeans", "colors": ["#cfc3b4", "#cfc3b4", "#cfc3b4"]}
-	if item["slot"] in ["bottom", "accessory"]:
+	if item["slot"] in ["bottom", "accessory", "beard"]:
 		look["top"] = {"mesh": "top_tee", "colors": ["#e6dccf", "#e6dccf", "#e6dccf"]}
 	_stage.avatar.dress(look)
 	_stage.yaw = PI + 0.6 if item["mesh"] == "acc_backpack" else (0.9 if item["slot"] == "shoes" else 0.45)

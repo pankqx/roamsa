@@ -4,12 +4,13 @@ extends Node3D
 ##   godot --path game res://tests/studio.tscn -- model name out.png [distance] [yaw]
 
 const LOOKS := [
-	{"skin": "#c98a5e", "eyes": "#5b3a1e", "hair_color": "#2a1712", "hair": {"mesh": "hair_quiff"}, "top": {"mesh": "top_hoodie", "colors": ["#ff5d3b", "#1f2f6b", "#fff1dc"], "print": "buti"}, "bottom": {"mesh": "bottom_joggers", "colors": ["#26377f", "#1b2a49", "#ffd166"]}, "shoes": {"mesh": "shoes_hightop", "colors": ["#ffd166", "#ffffff", "#ff5d3b"]}},
+	{"skin": "#c98a5e", "eyes": "#5b3a1e", "hair_color": "#2a1712", "face": "strong", "beard": {"mesh": "beard_stubble"}, "hair": {"mesh": "hair_quiff"}, "top": {"mesh": "top_hoodie", "colors": ["#ff5d3b", "#1f2f6b", "#fff1dc"], "print": "buti"}, "bottom": {"mesh": "bottom_joggers", "colors": ["#26377f", "#1b2a49", "#ffd166"]}, "shoes": {"mesh": "shoes_hightop", "colors": ["#ffd166", "#ffffff", "#ff5d3b"]}},
 	{"skin": "#8a5533", "eyes": "#2c1a10", "hair_color": "#1c1016", "hair": {"mesh": "hair_curls"}, "top": {"mesh": "top_jacket", "colors": ["#6a5acd", "#fff1dc", "#ffb703"]}, "bottom": {"mesh": "bottom_skirt", "colors": ["#f25f7a", "#ffd166", "#ffffff"], "print": "leheriya"}, "shoes": {"mesh": "shoes_sneaker", "colors": ["#ffffff", "#ffd1dc", "#6a5acd"]}, "accessory": {"mesh": "acc_headphones", "colors": ["#3fc1c0", "#ffffff", "#ffb703"]}},
 	{"skin": "#a8693f", "eyes": "#3b2415", "hair_color": "#1b0f12", "hair": {"mesh": "hair_braid", "colors": ["", "#e4002b", "#fff"]}, "top": {"mesh": "top_kurta", "colors": ["#00a676", "#ffd166", "#ffb703"], "print": "ikat"}, "bottom": {"mesh": "bottom_joggers", "colors": ["#fff1dc", "#ffb703", "#ffb703"]}, "shoes": {"mesh": "shoes_runner", "colors": ["#ffb703", "#ffffff", "#00a676"]}},
 	{"skin": "#f0c19a", "eyes": "#2f6f8f", "hair_color": "#d0672f", "hair": {"mesh": "hair_bun", "colors": ["", "#3fc1c0", "#ffffff"]}, "top": {"mesh": "top_tee", "colors": ["#3fc1c0", "#fff1dc", "#ffd166"], "print": "stripes"}, "bottom": {"mesh": "bottom_shorts", "colors": ["#ffb703", "#ffffff", "#1b2a49"]}, "shoes": {"mesh": "shoes_hightop", "colors": ["#e4002b", "#ffffff", "#ffffff"]}, "accessory": {"mesh": "acc_backpack", "colors": ["#6a5acd", "#f25f7a", "#ffd166"]}},
-	{"skin": "#6b3f26", "eyes": "#24140c", "hair_color": "#120b10", "hair": {"mesh": "hair_crop"}, "top": {"mesh": "top_tee", "colors": ["#ffd166", "#e4002b", "#e4002b"], "print": "checks"}, "bottom": {"mesh": "bottom_jeans", "colors": ["#3d5fa8", "#9db9e8", "#c98a3a"]}, "shoes": {"mesh": "shoes_sneaker", "colors": ["#e4002b", "#ffffff", "#ffffff"]}, "accessory": {"mesh": "acc_glasses", "colors": ["#1b2a49"]}},
-	{"skin": "#b9794a", "eyes": "#3a2413", "hair_color": "#24140f", "hair": {"mesh": "hair_wrap", "colors": ["#f25f7a", "#ffb703", "#fff1dc"]}, "top": {"mesh": "top_kurta", "colors": ["#fff1dc", "#ffb703", "#6a5acd"], "print": "buti"}, "bottom": {"mesh": "bottom_jeans", "colors": ["#2f3e6e", "#8fa6dd", "#ffd166"]}, "shoes": {"mesh": "shoes_runner", "colors": ["#6a5acd", "#ffffff", "#ffb703"]}},
+	{"skin": "#6b3f26", "eyes": "#24140c", "hair_color": "#120b10", "face": "strong", "beard": {"mesh": "beard_goatee"}, "hair": {"mesh": "hair_crop"}, "top": {"mesh": "top_tee", "colors": ["#ffd166", "#e4002b", "#e4002b"], "print": "checks"}, "bottom": {"mesh": "bottom_jeans", "colors": ["#3d5fa8", "#9db9e8", "#c98a3a"]}, "shoes": {"mesh": "shoes_sneaker", "colors": ["#e4002b", "#ffffff", "#ffffff"]}, "accessory": {"mesh": "acc_glasses", "colors": ["#1b2a49"]}},
+	{"skin": "#b9794a", "eyes": "#3a2413", "hair_color": "#24140f", "face": "strong", "beard": {"mesh": "beard_full"}, "hair": {"mesh": "hair_wrap", "colors": ["#f25f7a", "#ffb703", "#fff1dc"]}, "top": {"mesh": "top_kurta", "colors": ["#fff1dc", "#ffb703", "#6a5acd"], "print": "buti"}, "bottom": {"mesh": "bottom_jeans", "colors": ["#2f3e6e", "#8fa6dd", "#ffd166"]}, "shoes": {"mesh": "shoes_runner", "colors": ["#6a5acd", "#ffffff", "#ffb703"]}},
+	{"skin": "#b9794a", "eyes": "#3a2413", "hair_color": "#1c1016", "face": "strong", "beard": {"mesh": "beard_moustache"}, "hair": {"mesh": "hair_quiff"}, "top": {"mesh": "top_jacket", "colors": ["#b3352c", "#fff1dc", "#ffb703"]}, "bottom": {"mesh": "bottom_jeans", "colors": ["#2f3e6e", "#8fa6dd", "#ffd166"]}, "shoes": {"mesh": "shoes_hightop", "colors": ["#1b2a49", "#ffffff", "#ffb703"]}},
 ]
 
 
@@ -26,7 +27,7 @@ func _ready() -> void:
 	sun.light_energy = 1.25
 	sun.light_color = Color("#fff0d6")
 	sun.shadow_enabled = true
-	sun.directional_shadow_max_distance = 60.0
+	sun.directional_shadow_max_distance = 9.0
 	sun.shadow_blur = 1.5
 	add_child(sun)
 	RenderingServer.global_shader_parameter_set("sun_direction", sun.global_basis.z)

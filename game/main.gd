@@ -210,6 +210,9 @@ func _continue() -> void:
 func _play_opening() -> void:
 	state = State.OPENING
 	_show(null)
+	if _hud:
+		_hud.queue_free()
+		_hud = null
 	crowd.settle_all()
 	var opening := Opening.new()
 	opening.main = self

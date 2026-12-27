@@ -7,7 +7,7 @@ signal confirmed
 
 enum Kind { CREATE, WARDROBE, SHOP }
 
-const TABS := [["body", "Body"], ["hair", "Hair"], ["top", "Tops"], ["bottom", "Bottoms"], ["shoes", "Shoes"], ["accessory", "Extras"]]
+const TABS := [["body", "Body"], ["hair", "Hair"], ["beard", "Beard"], ["top", "Tops"], ["bottom", "Bottoms"], ["shoes", "Shoes"], ["accessory", "Extras"]]
 
 var kind := Kind.CREATE
 
@@ -64,7 +64,7 @@ func _ready() -> void:
 	_tabs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(_tabs)
 	for tab: Array in TABS:
-		if tab[0] == "body" and kind == Kind.SHOP:
+		if tab[0] in ["body", "beard"] and kind == Kind.SHOP:
 			continue
 		var b := Ui.button(tab[1], _open_tab.bind(tab[0]))
 		b.name = tab[0]
@@ -127,17 +127,18 @@ func _open_tab(tab: String) -> void:
 			b.add_theme_stylebox_override(state, Ui.box(Ui.GOLD if b.name == tab else Ui.CREAM, 18, 12, 6, Ui.GOLD.darkened(0.25) if b.name == tab else Ui.SAND.darkened(0.18)))
 	for child in _grid.get_children():
 		child.queue_free()
-	var focus: Array = {"hair": [Vector3(0, 1.50, 0), 2.9], "shoes": [Vector3(0, 0.45, 0), 3.4], "accessory": [Vector3(0, 1.32, 0), 3.6]}.get(tab, [Vector3(0, 0.98, 0), 5.0])
+	var focus: Array = {"hair": [Vector3(0, 1.50, 0), 2.9], "beard": [Vector3(0, 1.50, 0), 2.3], "body": [Vector3(0, 1.44, 0), 2.9], "shoes": [Vector3(0, 0.45, 0), 3.4], "accessory": [Vector3(0, 1.32, 0), 3.6]}.get(tab, [Vector3(0, 0.98, 0), 5.0])
 	_stage.frame(focus[0], focus[1])
 	if tab == "body":
 		_grid.columns = 1
+		_faces()
 		_swatches("Skin", "skin", Wardrobe.SKINS)
 		_swatches("Eyes", "eyes", Wardrobe.EYES)
 		_swatches("Hair colour", "hair_color", Wardrobe.HAIR_COLORS)
 		return
 	_grid.columns = 4
-	if tab == "accessory" and kind != Kind.SHOP:
-		_grid.add_child(_card({"id": "", "name": "Nothing", "slot": "accessory", "colors": []}))
+	if tab in Wardrobe.OPTIONAL and kind != Kind.SHOP:
+		_grid.add_child(_card({"id": "", "name": "Clean" if tab == "beard" else "Nothing", "slot": tab, "colors": []}))
 	var list := Catalog.items_in_slot(tab)
 	if kind == Kind.CREATE:
 		list = list.filter(func(item: Dictionary) -> bool: return item.get("starter", false))
@@ -145,6 +146,26 @@ func _open_tab(tab: String) -> void:
 		list = Wardrobe.owned_in_slot(tab)
 	for item: Dictionary in list:
 		_grid.add_child(_card(item))
+
+
+func _faces() -> void:
+	var group := Ui.column(8)
+	group.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	group.add_child(Ui.label("Face", 26, Ui.INK, true))
+	var line := Ui.row(10)
+	group.add_child(line)
+	for face in Wardrobe.FACES:
+		var chosen := Wardrobe.body("face") == face
+		var b := Ui.button(face.capitalize(), func() -> void:
+			Wardrobe.set_body("face", face)
+			_open_tab("body")
+			_refresh())
+		b.custom_minimum_size = Vector2(130, 52)
+		b.add_theme_font_size_override("font_size", 22)
+		if chosen:
+			b.add_theme_stylebox_override("normal", Ui.box(Ui.GOLD, 18, 12, 6, Ui.GOLD.darkened(0.25)))
+		line.add_child(b)
+	_grid.add_child(group)
 
 
 func _swatches(title: String, part: String, colors: Array[String]) -> void:
@@ -274,10 +295,11 @@ func _buy_now() -> void:
 func _shuffle() -> void:
 	for slot in Wardrobe.SLOTS:
 		var list := Wardrobe.owned_in_slot(slot)
-		if slot == "accessory" and randf() < 0.6:
+		if slot in Wardrobe.OPTIONAL and randf() < 0.6:
 			Wardrobe.equip(slot, "")
 		elif not list.is_empty():
 			Wardrobe.equip(slot, String(list.pick_random()["id"]))
+	Wardrobe.set_body("face", Wardrobe.FACES.pick_random())
 	Wardrobe.set_body("skin", Wardrobe.SKINS.pick_random())
 	Wardrobe.set_body("eyes", Wardrobe.EYES.pick_random())
 	Wardrobe.set_body("hair_color", Wardrobe.HAIR_COLORS.pick_random())

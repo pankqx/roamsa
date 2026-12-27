@@ -196,6 +196,28 @@ def sphere_faces(segs, rings):
     return fs
 
 
+def strong(p, brow=0.0):
+    """Where a point on the head moves to for a broad, heavy-jawed face. A smooth field, so eyes, brows, lips and beard all travel with the skin."""
+    X, Y = p.x / HR.x, (p.y - HC.y) / HR.y; a = abs(X); front = ramp(-.35, .25, (p.z - HC.z) / HR.z); d = V((0, 0, 0))
+    d.x += p.x * (.19 * math.exp(-((Y + .66) / .30) ** 2) + .05 * math.exp(-((Y + .10) / .30) ** 2)) * front            # jaw and cheekbones
+    d.y -= .012 * ramp(-.45, -.95, Y) * front; d.z += .010 * bump(X, Y, 0, -.86, .34, .16)                                  # longer, squarer chin
+    if front > 0:
+        d.z += (.009 * bump(a, Y, .34, .215, .32, .075) + .010 * bump(X, Y, 0, -.05, .10, .20)) * front                    # brow ridge, stronger nose bridge
+        d.x += p.x * .22 * bump(X, Y, 0, -.27, .22, .10) * front                                                            # wider nose
+        d.y -= (p.y - 1.3790) * .30 * bump(X, Y, 0, (1.3790 - HC.y) / HR.y, .42, .11) * front                              # thinner lips
+        d.y -= (p.y - EYE_Y) * .32 * bump(a, Y, EYE_X / HR.x, (EYE_Y - HC.y) / HR.y, .36, .11) * front                    # narrower eyes
+        d.y -= .0075 * bump(a, Y, .42, .235, .50, .085) * front                                                             # lower brows
+    if brow: d.y += (p.y - brow) * .55
+    return d
+
+
+def add_strong(m, idx=None):
+    sh = m.shapes.setdefault("strong", {})
+    for i in (idx if idx is not None else range(len(m.v))):
+        d = strong(V(m.v[i]))
+        if d.length > .0002: sh[i] = tuple(d)
+
+
 _face = None
 
 
@@ -225,9 +247,11 @@ def body():
         for q in (-1, 1):   # ears
             with m.push((q * .172, 1.480, -.012), ry=q * 22, rz=-q * 8, rx=-8):
                 m.ball((0, 0, 0), (.015, .048, .030), (1, .92, .90), segs=12, rings=8, kind=SKIN, par=.1, grad=0); m.ball((q * .009, .004, .004), (.008, .032, .018), (.72, .50, .50), segs=10, rings=6, kind=SKIN, par=0, grad=0)
-    eyes(m); brows(m); mouth(m)
-    m.fitted = True
+    eyes(m); brows(m); mouth(m); add_strong(m)
+    for i in m.brow_at: m.shapes["strong"][i] = tuple(strong(V(m.v[i]), m.brow_at[i]))
+    m.fitted = True; neck = len(m.v)
     loft(m, [((0, 1.355, -.012), .072, .062, {"chest": 1}), ((0, 1.415, -.010), .060, .056, {"chest": .6, "neck": .4}), ((0, 1.47, -.004), .055, .055, {"neck": 1}), ((0, 1.53, .002), .054, .058, {"neck": .5, "head": .5}), ((0, 1.575, .004), .052, .058, {"head": 1})], shade(W, .92), slot=SKIN, shine=.08, segs=18)
+    for i in range(neck, len(m.v)): x, y, z = m.v[i]; m.shapes["strong"][i] = (x * .17 / HEAD_K, 0, (z + .002) * .14 / HEAD_K)   # and a thicker neck
     m.fitted = False
     for q, k in ((1, ".L"), (-1, ".R")): arm(m, q, k); leg(m, q, k)
     # simple torso so cropped or open tops never show a hole
@@ -295,7 +319,7 @@ def eyes(m):
 
 
 def brows(m):
-    n = 13
+    n = 13; m.brow_at = {}
     for q in (1, -1):
         def grid(up, angle):
             g = []
@@ -304,6 +328,8 @@ def brows(m):
                     t = i / (n - 1); x = .026 + .108 * t; y = 1.5600 + .0140 * math.sin(min(1, t * 1.35) * 2.2) - .013 * ramp(.62, 1, t) + up + angle * (1 - t); th = .0185 * (1 - .80 * ramp(.35, 1, t)) * ramp(-.06, .10, t); g.append(on_face(q * x, y + th * (j / 2 - .5), .0022))
             return g
         rest = grid(0, 0); idx = patch(m, rest, n, 3, (.80, .80, .80), slot=HAIR, shine=.05); morph(m, "brow_up", idx, rest, grid(.012, .002)); morph(m, "brow_down", idx, rest, grid(-.005, -.010))
+        for i in range(n):
+            for j in range(3): m.brow_at[idx[j * n + i]] = rest[n + i].y
 
 
 def mouth(m):
@@ -636,9 +662,10 @@ def scalp(m, off=.016, front=1.625, back=1.33, side=1.49, tone=W, slot=1, ear=.1
         return side + (front - side) * max(0, f * 2 - 1) ** .6 if f > .5 else back + (side - back) * (f * 2) ** 1.4
     keep = []
     for d in dirs:
-        p = head_point(d, False); a = math.atan2(d[0], d[2]); h = line(a); t = max(0, min(1, (p.y - h) / .05))
-        n = (p - HC).normalized(); pts.append(tuple(p + n * (off * t ** .5 + .001))); keep.append(p.y > h - .012)
-    f = [q for q in sphere_faces(segs, rings) if all(keep[i] for i in q)]
+        p = head_point(d, False); a = math.atan2(d[0], d[2]); h = line(a); above = p.y > h
+        if not above and p.y > h - .09: p = sph(math.degrees(a), h, 1.0)   # points under the hairline slide up onto it, so the edge is smooth
+        t = max(0, min(1, (p.y - h) / .05)); n = (p - HC).normalized(); pts.append(tuple(p + n * (off * t ** .5 + .001))); keep.append(above)
+    f = [q for q in sphere_faces(segs, rings) if any(keep[i] for i in q)]
     used = sorted({i for q in f for i in q}); mp = {o: i for i, o in enumerate(used)}
     idx = m.add([pts[i] for i in used], [[mp[i] for i in q] for q in f], tone, kind=slot, par=.35, grad=.10)
     for i in idx: m.wts[i] = {"head": 1.0}
@@ -674,11 +701,14 @@ def sph(a, h, r=1.0):
 
 
 def hair_quiff():
-    """Swept back from the face in heavy strands, like it has seen some wind."""
+    """Swept up and back from the face in heavy strands, like it has seen some wind."""
     m = garment("hair_quiff"); scalp(m, off=.018, front=1.640, side=1.52, back=1.36); import random; rnd = random.Random(8)
-    for i in range(13):
-        a = -58 + 116 * i / 12; k = 1 - abs(a + 6) / 80; h = 1.640 - .055 * (abs(a) / 58) ** 2; lift = .040 + .050 * k + rnd.uniform(-.012, .012); side = .022 + rnd.uniform(-.015, .02)
-        p = sph(a, h - .010, .99); q = sph(a, h + .040, 1.13) + V((side * .4, lift * .8, .020)); e = sph(a * .75 + 9, 1.725, 1.08) + V((side, lift * .75, -.03)); f = sph(180 - a * .6, 1.700, 1.08) + V((side * .8, rnd.uniform(0, .015), 0)); lock(m, [p, q, e, f], rnd.uniform(.034, .044), flat=.55, n=12, taper=.85)
+    for row in range(3):
+        n_ = 11 - row * 2
+        for i in range(n_):
+            a = (-60 + 120 * i / (n_ - 1)) * (1 - .10 * row); k = max(0, 1 - abs(a - 8) / 78); h = 1.652 + .034 * row - .040 * (abs(a) / 60) ** 2; up = (.052 + .062 * k) * (1 - .10 * row) + rnd.uniform(-.010, .012); lean = .030 + rnd.uniform(-.012, .016)
+            p = sph(a, h, .995); q = sph(a, h + .012, 1.09) + V((lean * .2, up * .85, .012)); e = sph(a * .82 + 8, min(1.735, h + .05), 1.05) + V((lean, up * 1.05, -.045)); f = sph(180 - a * .55, 1.715, 1.04) + V((lean * 1.2, .012 + rnd.uniform(0, .018), .035 * (2 - row)))
+            lock(m, [p, q, e, f], rnd.uniform(.036, .046), flat=.62, n=12, taper=.80)
     for a in range(-160, 181, 22):
         if abs(a) > 64: lock(m, [sph(a, 1.69, 1.0), sph(a + rnd.uniform(-6, 6), 1.60, 1.13), sph(a, 1.47, 1.08), sph(a + rnd.uniform(-5, 5), 1.365 if abs(a) > 100 else 1.44, 1.03)], rnd.uniform(.032, .040), flat=.40)
     for q in (1, -1): lock(m, [sph(q * 70, 1.60, 1.0), sph(q * 76, 1.55, 1.08), sph(q * 76, 1.47, 1.04), sph(q * 73, 1.425, 1.01)], .020, flat=.5); lock(m, [sph(q * 28, 1.645, 1.02), sph(q * 34, 1.655, 1.17), sph(q * 46, 1.600, 1.14), sph(q * 50, 1.560, 1.07)], .017, flat=.5)
@@ -781,9 +811,56 @@ def hair_wrap():
                 a = 180 * j / 10; pts.append(sph(s * a, h + .055 * (1 - j / 10) * (1 - i * .1) - .045 * (j / 10), r))
             lock(m, pts[::2], .046, flat=.55, n=13, taper=.12, tone=shade(W, .90 + .025 * i), slot=2 if i % 5 == 4 else 1)
     with rigid(m, "head"):
-        m.ball((0, 1.755, 0), (.150, .055, .150), shade(W, .92), segs=20, rings=8, kind=1, grad=.06)
+        m.ball((0, 1.700, -.006), (.178, .110, .190), shade(W, .94), segs=22, rings=12, kind=1, grad=.10)
         m.ball(tuple(sph(0, 1.655, 1.28)), (.022, .028, .012), W, segs=10, rings=6, kind=3, par=.8, grad=0)
     return m
+
+
+# ---- facial hair --------------------------------------------------------------------
+def beard_line(a):
+    """Upper edge of a beard by angle in degrees: level with the lower lip in front, up past the mouth corners, then along the cheek to the ear."""
+    a = abs(a); return 1.340 + .030 * ramp(6, 24, a) + .034 * ramp(22, 40, a) + .100 * ramp(48, 86, a)
+
+
+def beard_sheet(m, thick, drop=0.0, wide=88, foot=1.262, line=beard_line, tone=W, seed=2, ragged=.004):
+    import random; rnd = random.Random(seed); n, rows = 45, 9; g = []; jag = [rnd.uniform(-1, 1) * ragged for _ in range(n)]
+    for j in range(rows):
+        t = j / (rows - 1)
+        for i in range(n):
+            a = -wide + 2 * wide * i / (n - 1); hi = line(a) + jag[i] * .6; lo = min(hi - .012, foot + .058 * ramp(30, 88, abs(a)) + jag[i]); h = hi + (lo - hi) * t; p = sph(a, h, 1.0)
+            if abs(a) < 60 and h > 1.29: f = on_face(p.x, h); p = V((p.x, h, max(p.z, f.z)))
+            k = math.sin(math.pi * min(1, .10 + t * .75)) ** .6; o = V((math.sin(math.radians(a)), 0, math.cos(math.radians(a)))); g.append(p + o * (.0020 + thick * k) + V((0, -drop * t ** 1.5 * math.cos(math.radians(a * .9)) ** 2, 0)))
+    patch(m, g, n, rows, tone, slot=1, shine=.12); return g
+
+
+def moustache(m, wide=.066, r=.0135, curl=0.0):
+    for q in (1, -1):
+        for j, (dy, k) in enumerate(((.0050, 1.0), (-.0010, .9))):
+            pts = [on_face(q * x, 1.4060 + dy - y, .0050) for x, y in ((.003, 0), (wide * .45, .004), (wide * .85, .016), (wide, .026))]
+            if curl: pts[-1] += V((q * .016, curl, .004)); pts[-2] += V((q * .004, -.004, .002))
+            lock(m, pts, r * k, flat=.60, n=10, segs=8, taper=.92)
+
+
+def beard_moustache():
+    m = garment("beard_moustache"); moustache(m, curl=.034); add_strong(m); return m
+
+
+def beard_goatee():
+    m = garment("beard_goatee"); moustache(m, wide=.058, r=.0095)
+    beard_sheet(m, .011, drop=.012, wide=24, line=lambda a: 1.338 + .058 * ramp(12, 24, abs(a)), foot=1.262); add_strong(m); return m
+
+
+def beard_stubble():
+    m = garment("beard_stubble"); beard_sheet(m, .0022, ragged=.003); n = 23
+    g = [on_face(-.062 + .124 * i / (n - 1), 1.4000 + .0130 * (1 - j) + .0030 * (1 - j) - .018 * abs(-1 + 2 * i / (n - 1)) ** 2.2, .0022) for j in range(3) for i in range(n)]
+    patch(m, g, n, 3, W, slot=1, shine=.02); add_strong(m); return m
+
+
+def beard_full():
+    m = garment("beard_full"); beard_sheet(m, .024, drop=.052, ragged=.005); moustache(m, wide=.070, r=.0150); import random; rnd = random.Random(5)
+    for i in range(17):   # locks give the lower edge a drawn outline
+        a = -70 + 140 * i / 16; c = math.cos(math.radians(a)); s = sph(a, 1.325 + .030 * ramp(30, 70, abs(a)), 1.09); e = sph(a, 1.262 + .050 * ramp(30, 80, abs(a)), 1.07) + V((0, -.054 * c * c + rnd.uniform(-.008, .006), .010 * c)); lock(m, [s, (s + e) * .5 + V((math.sin(math.radians(a)) * .012, 0, .012 * c)), e], rnd.uniform(.020, .027), flat=.55, n=8, segs=8)
+    add_strong(m); return m
 
 
 # ---- accessories --------------------------------------------------------------------
@@ -850,7 +927,7 @@ def acc_cap():
 
 
 PARTS = [body, top_hoodie, top_tee, top_jacket, top_kurta, bottom_jeans, bottom_joggers, bottom_shorts, bottom_skirt, shoes_sneaker, shoes_hightop, shoes_runner,
-         hair_quiff, hair_crop, hair_curls, hair_long, hair_bun, hair_braid, hair_bob, hair_wrap, acc_glasses, acc_headphones, acc_backpack, acc_cap]
+         hair_quiff, hair_crop, hair_curls, hair_long, hair_bun, hair_braid, hair_bob, hair_wrap, beard_moustache, beard_goatee, beard_stubble, beard_full, acc_glasses, acc_headphones, acc_backpack, acc_cap]
 
 
 def build(out):

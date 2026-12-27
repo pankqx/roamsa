@@ -48,7 +48,7 @@ def scooter():
     b = Model("scooter_bars")     # turns with the front wheel. Origin at the steering axis.
     b.tube([(0, .30, -.10), (0, .98, .06)], .035, CHROME, segs=8, kind=GLOSS, grad=0); b.ball((0, 1.02, .02), (.17, .115, .15), c, segs=16, rings=10, kind=GLOSS); b.cyl((0, 1.02, -.10), .001, .001, INK) if False else None
     with b.push((0, 1.02, -.115), rx=-90): b.cyl((0, 0, 0), .095, .045, CHROME, segs=16, bevel=.012, kind=GLOSS, grad=0); b.lathe((0, .04, 0), [(.08, 0), (.06, .02), (0, .03)], "#fff2c4", segs=16, kind=LAMP, grad=0)
-    for q in (-1, 1): b.tube([(q * .10, 1.02, .04), (q * .22, 1.06, .08), (q * .30, 1.045, .15)], .018, CHROME, segs=6, kind=GLOSS, grad=0); b.tube([(q * .28, 1.048, .13), (q * .37, 1.03, .20)], .027, INK, segs=8, grad=0); b.tube([(q * .20, 1.08, .06), (q * .27, 1.24, .04)], .009, CHROME, segs=5, grad=0); b.ball((q * .28, 1.28, .04), (.065, .05, .018), CHROME, segs=12, rings=7, kind=GLOSS, grad=0)
+    for q in (-1, 1): b.tube([(q * .10, 1.02, .04), (q * .22, 1.06, .12), (q * .30, 1.045, .21)], .018, CHROME, segs=6, kind=GLOSS, grad=0); b.tube([(q * .28, 1.048, .20), (q * .37, 1.03, .27)], .027, INK, segs=8, grad=0); b.tube([(q * .20, 1.08, .06), (q * .27, 1.24, .04)], .009, CHROME, segs=5, grad=0); b.ball((q * .28, 1.28, .04), (.065, .05, .018), CHROME, segs=12, rings=7, kind=GLOSS, grad=0)
     b.box((0, 1.115, .05), (.14, .03, .08), INK, bevel=.012, seg=1, grad=0); b.box((0, 1.14, .055), (.11, .008, .055), "#8ff0e0", bevel=0, kind=NEON, grad=0)
     b.tube([(-.07, .22, -.13), (-.05, .5, -.06)], .022, CHROME, segs=6, kind=GLOSS, grad=0)
     return [m, b, wheel("scooter_wheel", .225, .13)]

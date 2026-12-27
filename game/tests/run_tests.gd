@@ -193,7 +193,7 @@ func test_citizens_are_complete() -> void:
 		seen[id] = true
 		for slot in Wardrobe.SLOTS:
 			var item_id := String(person["look"].get(slot, ""))
-			check((item_id.is_empty() and slot == "accessory") or Catalog.item(item_id).get("slot", "") == slot, "%s wears a real %s" % [id, slot])
+			check((item_id.is_empty() and slot in Wardrobe.OPTIONAL) or Catalog.item(item_id).get("slot", "") == slot, "%s wears a real %s" % [id, slot])
 		check((person["day"] as Array).size() > 0, id + " has a day")
 		for step: Array in person["day"]:
 			check(Catalog.places.has(step[1]), "%s goes to a real place: %s" % [id, step[1]])
@@ -268,6 +268,19 @@ func _press(actions: Array, seconds: float) -> void:
 		Input.action_release(a)
 
 
+func test_world_streets_stay_busy() -> void:
+	await _start_world()
+	GameClock.hour = 12.0
+	await _put(Vector3(48, 0.4, 5), 0.0)
+	await _wait(30.0)
+	var near := 0
+	for person: Citizen in _main.crowd.people:
+		check(person.global_position.is_finite() and person.global_position.length() < 260.0, "%s is still in the city" % person.name)
+		if person.global_position.distance_to(_main.player.global_position) < 90.0:
+			near += 1
+	check(near >= 14, "there are people around the player, got %d" % near)
+
+
 func test_world_every_walkway_has_ground() -> void:
 	await _start_world()
 	var space: PhysicsDirectSpaceState3D = _main.get_world_3d().direct_space_state
@@ -318,6 +331,13 @@ func test_world_running_and_jumping() -> void:
 	check(_main.player.is_on_floor(), "and comes back down")
 
 
+## Traffic is random. Tests about driving should not depend on who is in the way.
+func _clear_traffic() -> void:
+	for body: Node in _main.traffic.get_children():
+		if body is AnimatableBody3D:
+			(body as AnimatableBody3D).collision_layer = 0
+
+
 func test_world_scooter_ride_and_fuel() -> void:
 	await _start_world()
 	var scooter: Scooter = _main.scooter
@@ -325,6 +345,7 @@ func test_world_scooter_ride_and_fuel() -> void:
 	scooter.rotation.y = 0.0
 	scooter.fuel = 3.0
 	await _put(Vector3(-4.0, 0.3, 72), 0.0)
+	_clear_traffic()
 	scooter.enter(_main.player)
 	check(_main.player.mode == Player.Mode.RIDING, "getting on works")
 	await _press(["move_forward"], 2.0)

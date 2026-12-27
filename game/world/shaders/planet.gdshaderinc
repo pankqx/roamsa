@@ -64,5 +64,8 @@ vec3 toy_ambient(float normal_y, float night) {
 	vec3 sky = mix(mix(sky_horizon, sky_top, 0.22), vec3(level), 0.60);
 	vec3 bounce = vec3(1.02, 0.82, 0.86) * level * 0.76;
 	vec3 ambient = mix(bounce, sky, normal_y * 0.5 + 0.5) * vec3(0.74, 0.65, 0.88);
+	// When the sky burns orange the shade turns violet, as a painter would lay it.
+	float burning = clamp((sky_horizon.r - sky_horizon.b) * 1.5, 0.0, 1.0);
+	ambient *= mix(vec3(1.0), vec3(0.92, 0.84, 1.42), burning);
 	return ambient + vec3(0.080, 0.078, 0.18) * night;
 }

@@ -80,6 +80,7 @@ func _next() -> void:
 	GameClock.hour = SHOTS[_shot][1]
 	get_tree().call_group("citizen", "settle")
 	get_tree().call_group("citizen", "set", "_rest", 0.5)
+	main.crowd.gather(SHOTS[_shot][3], SHOTS[_shot][5])
 
 
 func _process(delta: float) -> void:

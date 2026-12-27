@@ -1,12 +1,18 @@
 class_name Crowd
 extends Node3D
 ## Everyone who lives here: the people in data/citizens.json, plus passers-by to fill the streets.
+## Named people keep their own day. Passers-by are moved, out of sight, to wherever there is someone to see them.
+
+const TOO_FAR := 88.0
+const CHECK_EVERY := 0.6
 
 var player: Player
 var people: Array[Citizen] = []
 
 var _roads := AStar3D.new()
 var _nodes: Array[Vector3] = []
+var _check := 0.0
+var _turn := 0
 
 
 func _ready() -> void:
@@ -43,13 +49,64 @@ func settle_all() -> void:
 		person.settle()
 
 
+func _physics_process(delta: float) -> void:
+	_check -= delta
+	if _check > 0.0 or player == null or not player.controllable or people.is_empty():
+		return
+	_check = CHECK_EVERY
+	# One person each time: whoever has drifted too far away comes back into the neighbourhood.
+	for i in people.size():
+		_turn = (_turn + 1) % people.size()
+		var person := people[_turn]
+		if person.named() or person.global_position.distance_to(player.global_position) < TOO_FAR:
+			continue
+		if randf() < _bustle():
+			_bring(person, player.global_position, 34.0, 78.0, true)
+		return
+
+
+## How busy the streets are at this hour, 0 to 1.
+func _bustle() -> float:
+	var hour := GameClock.hour
+	return clampf(lerpf(0.18, 1.0, smoothstep(5.5, 9.0, hour)) * lerpf(1.0, 0.3, smoothstep(21.5, 24.0, hour)) * lerpf(1.0, 0.45, GameClock.rain), 0.0, 1.0)
+
+
+## Fill a view for the opening film: passers-by walk about in front of the camera.
+func gather(at: Vector3, towards: Vector3) -> void:
+	var ahead := Vector3(towards.x - at.x, 0, towards.z - at.z).normalized()
+	for person in people:
+		if not person.named() and randf() < _bustle():
+			_bring(person, at + ahead * 24.0, 0.0, 22.0, false)
+
+
+func _bring(person: Citizen, centre: Vector3, nearest: float, furthest: float, hidden: bool) -> void:
+	var camera := get_viewport().get_camera_3d()
+	var found: Array[int] = []
+	var others: Array[int] = []
+	for i in _nodes.size():
+		var away := _nodes[i].distance_to(centre)
+		if absf(_nodes[i].y - centre.y) > 6.0 or away > furthest:
+			continue
+		others.append(i)
+		if away < nearest:
+			continue
+		# Appear behind the player, or far enough up the street that nobody notices.
+		if hidden and camera and away < 58.0 and not camera.is_position_behind(_nodes[i]):
+			continue
+		found.append(i)
+	if not found.is_empty():
+		person.appear(_nodes[found.pick_random()], _nodes[others.pick_random()])
+
+
 func _stranger(index: int) -> Dictionary:
 	var look := {
 		"skin": Wardrobe.SKINS.pick_random(), "eyes": Wardrobe.EYES.pick_random(),
 		"hair_color": Wardrobe.HAIR_COLORS[randi() % (6 if randf() < 0.88 else Wardrobe.HAIR_COLORS.size())],
 	}
+	look["face"] = Wardrobe.FACES.pick_random()
 	for slot in Wardrobe.SLOTS:
-		if slot != "accessory" or randf() < 0.35:
+		var chance: float = {"accessory": 0.35, "beard": {"soft": 0.0, "even": 0.15, "strong": 0.65}[look["face"]]}.get(slot, 1.0)
+		if randf() < chance:
 			look[slot] = Catalog.items_in_slot(slot).pick_random()["id"]
 	var homes := ["home_west", "home_east", "home_north"]
 	var days := ["office", "shops", "market", "park", "garden", "court", "beach", "chai"]
@@ -64,6 +121,10 @@ func _stranger(index: int) -> Dictionary:
 func node_in(place: String) -> int:
 	var options: Array = Catalog.places.get(place, Catalog.places["plaza"])
 	return int(options.pick_random())
+
+
+func nearest(to: Vector3) -> int:
+	return _roads.get_closest_point(to)
 
 
 func position_of(node: int) -> Vector3:
