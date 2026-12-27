@@ -1,0 +1,75 @@
+name: Play in the browser
+
+# Builds the web version and puts it on GitHub Pages.
+# Needs Settings > Pages > Source: GitHub Actions. Until then it stops early and stays green.
+
+on:
+  push:
+    branches: [main]
+    paths: ["game/**", ".github/workflows/web.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+env:
+  GODOT: 4.8-stable
+  GODOT_TEMPLATES: 4.8.stable
+
+jobs:
+  ready:
+    runs-on: ubuntu-latest
+    outputs:
+      pages: ${{ steps.look.outputs.pages }}
+    steps:
+      - id: look
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh api "repos/$GITHUB_REPOSITORY/pages" >/dev/null 2>&1; then echo "pages=yes" >> "$GITHUB_OUTPUT"
+          else echo "pages=no" >> "$GITHUB_OUTPUT"; echo "::notice::GitHub Pages is off, so nothing was published. Turn it on in Settings > Pages > Source: GitHub Actions."; fi
+
+  publish:
+    needs: ready
+    if: needs.ready.outputs.pages == 'yes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache@v6
+        id: godot
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-web-${{ env.GODOT }}
+      - name: Get Godot and the web templates
+        if: steps.godot.outputs.cache-hit != 'true'
+        run: |
+          base="https://github.com/godotengine/godot/releases/download/$GODOT"
+          into=~/.local/share/godot/export_templates/$GODOT_TEMPLATES
+          mkdir -p ~/godot "$into"
+          curl -fsSL -o /tmp/godot.zip "$base/Godot_v${GODOT}_linux.x86_64.zip"
+          unzip -q /tmp/godot.zip -d ~/godot && mv ~/godot/Godot_v* ~/godot/godot
+          curl -fsSL -o /tmp/templates.tpz "$base/Godot_v${GODOT}_export_templates.tpz"
+          unzip -qj /tmp/templates.tpz "templates/web_nothreads_*" "templates/version.txt" -d "$into"
+      - name: Build
+        run: |
+          mkdir -p build/web
+          ~/godot/godot --headless --path game --import
+          ~/godot/godot --headless --path game --export-release Web ../build/web/index.html
+          test -s build/web/index.wasm && test -s build/web/index.pck
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: build/web
+      - id: deploy
+        uses: actions/deploy-pages@v5
