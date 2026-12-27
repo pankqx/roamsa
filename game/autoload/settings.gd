@@ -1,7 +1,7 @@
 extends Node
 ## Player options. Kept apart from the save so they survive a new game.
 
-const PATH := "user://settings.cfg"
+var path := "user://settings.cfg"
 const PROFILES: Array[String] = ["low", "medium", "high", "ultra"]
 
 var quality := "medium"
@@ -20,7 +20,7 @@ func _ready() -> void:
 			AudioServer.add_bus()
 			AudioServer.set_bus_name(AudioServer.bus_count - 1, bus)
 	var file := ConfigFile.new()
-	if file.load(PATH) == OK:
+	if file.load(path) == OK:
 		var saved := String(file.get_value("video", "quality", quality))
 		quality = saved if saved in PROFILES else quality
 		fullscreen = bool(file.get_value("video", "fullscreen", fullscreen))
@@ -57,4 +57,4 @@ func store() -> void:
 	file.set_value("controls", "camera_effects", camera_effects)
 	for bus: String in volume:
 		file.set_value("audio", bus, volume[bus])
-	file.save(PATH)
+	file.save(path)
