@@ -98,7 +98,8 @@ func _bring(person: Citizen, centre: Vector3, nearest: float, furthest: float, h
 		person.appear(_nodes[found.pick_random()], _nodes[others.pick_random()])
 
 
-func _stranger(index: int) -> Dictionary:
+## Someone nobody has met yet.
+static func random_look() -> Dictionary:
 	var look := {
 		"skin": Wardrobe.SKINS.pick_random(), "eyes": Wardrobe.EYES.pick_random(),
 		"hair_color": Wardrobe.HAIR_COLORS[randi() % (6 if randf() < 0.88 else Wardrobe.HAIR_COLORS.size())],
@@ -108,12 +109,16 @@ func _stranger(index: int) -> Dictionary:
 		var chance: float = {"accessory": 0.35, "beard": {"soft": 0.0, "even": 0.15, "strong": 0.65}[look["face"]]}.get(slot, 1.0)
 		if randf() < chance:
 			look[slot] = Catalog.items_in_slot(slot).pick_random()["id"]
+	return look
+
+
+func _stranger(index: int) -> Dictionary:
 	var homes := ["home_west", "home_east", "home_north"]
 	var days := ["office", "shops", "market", "park", "garden", "court", "beach", "chai"]
 	var evenings := ["plaza", "market", "cinema", "pier", "beach", "gate"]
 	var home: String = homes.pick_random()
 	return {
-		"id": "stranger_%d" % index, "name": "", "job": "", "look": look,
+		"id": "stranger_%d" % index, "name": "", "job": "", "look": random_look(),
 		"day": [[randf_range(5.5, 8.5), days.pick_random()], [randf_range(11.0, 13.5), days.pick_random()], [randf_range(15.0, 17.0), days.pick_random()], [randf_range(18.0, 19.5), evenings.pick_random()], [randf_range(22.0, 23.9), home if randf() < 0.7 else "plaza"]],
 	}
 

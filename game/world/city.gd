@@ -193,7 +193,7 @@ func _add_lamp_glow(lamps: Array) -> void:
 
 
 func _add_interior_lights() -> void:
-	for spot: Array in [[Vector3(48, 3.4, 18), 13.0, 0.9], [Vector3(-49, 9.9, -16.5), 13.0, 0.9], [Vector3(51, 4.6, -18), 15.0, 0.9]]:
+	for spot: Array in [[Vector3(48, 3.4, 18), 13.0, 0.9], [Vector3(-49, 9.9, -16.5), 13.0, 0.9], [Vector3(51, 4.6, -18), 15.0, 0.9], [Vector3(51, 46.3, -20.0), 15.0, 1.7]]:
 		var light := OmniLight3D.new()
 		light.position = spot[0]
 		light.omni_range = spot[1]

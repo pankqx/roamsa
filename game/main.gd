@@ -98,6 +98,7 @@ func _build_world() -> void:
 	world.add_child(life)
 	life.shop_requested.connect(_open_dresser.bind(Dresser.Kind.SHOP))
 	life.wardrobe_requested.connect(_open_dresser.bind(Dresser.Kind.WARDROBE))
+	life.shift_requested.connect(_open_shift)
 	life.fade_requested.connect(_through_dark)
 	_menu_camera = Camera3D.new()
 	_menu_camera.near = 0.5
@@ -306,6 +307,21 @@ func _open_dresser(kind: Dresser.Kind) -> void:
 		_hud.visible = true
 		_hand_over())
 	_show(dresser)
+
+
+func _open_shift() -> void:
+	if state != State.PLAYING or (_screen and is_instance_valid(_screen)):
+		return
+	_take_back()
+	_hud.visible = false
+	var shift := Shift.new()
+	shift.finished.connect(func(pay: int) -> void:
+		_show(null)
+		_hud.visible = true
+		_hand_over()
+		player.stand_up()
+		life.end_shift(pay))
+	_show(shift)
 
 
 func _pause() -> void:

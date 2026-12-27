@@ -7,6 +7,7 @@ var places := {}
 var nodes: Array = []
 var links: Array = []
 var city := {}
+var shift_rules: Array = []
 
 var _balance := {}
 
@@ -25,6 +26,7 @@ func reload() -> void:
 	nodes = walk.get("nodes", [])
 	links = walk.get("links", [])
 	city = read_json("res://data/central_city.json")
+	shift_rules = read_json("res://data/shifts.json").get("rules", [])
 	_balance = read_json("res://data/balance.json")
 
 

@@ -1,0 +1,12 @@
+{
+  "rules": [
+    {"id": "domes", "text": "Approve domes.", "yes": [{"roof": ["dome"]}]},
+    {"id": "teal_or_gold", "text": "Approve anything teal or gold.", "yes": [{"color": ["teal", "gold"]}]},
+    {"id": "tall", "text": "Approve four floors or more.", "yes": [{"floors": [4, 5]}]},
+    {"id": "small", "text": "Approve two floors. Nothing else.", "yes": [{"floors": [2]}]},
+    {"id": "flat_not_rose", "text": "Approve flat roofs, unless they are rose.", "yes": [{"roof": ["flat"]}], "no": [{"color": ["rose"]}]},
+    {"id": "violet_spires", "text": "Approve spires, and anything violet.", "yes": [{"roof": ["spire"]}, {"color": ["violet"]}]},
+    {"id": "no_teal", "text": "Approve everything that is not teal.", "yes": [{}], "no": [{"color": ["teal"]}]},
+    {"id": "low_domes", "text": "Approve domes of three floors or fewer.", "yes": [{"roof": ["dome"], "floors": [2, 3]}]}
+  ]
+}

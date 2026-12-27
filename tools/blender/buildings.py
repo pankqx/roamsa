@@ -562,6 +562,60 @@ def zenith():
     return m, s
 
 
+def zenith_office():
+    """Level 12 of Zenith House. Sits inside the second tier of the tower: the tower's glass faces outwards, so from in here you see the whole city."""
+    m = Model("zenith_office"); s = Solids(); X, Z, H = 7.6, 6.6, 2.66; frame, acc = "#f4f7fb", IRIS
+    m.box((0, 0, 0), (2 * X, .05, 2 * Z), "#c98d5b", bevel=0, grad=0); s.box((0, -.3, 0), (2 * X, .35, 2 * Z)); s.box((0, H, 0), (2 * X, .2, 2 * Z))
+    for i in range(19): m.box((-X + .4 + i * .8, .05, 0), (.03, .004, 2 * Z), "#a56f42", bevel=0, grad=0)
+    m.box((0, H - .04, 0), (2 * X, .04, 2 * Z), "#fff7ea", bevel=0, grad=0)
+    for q in (-1, 1): s.box((q * X, 0, 0), (.2, H, 2 * Z)); s.box((0, 0, q * Z), (2 * X, H, .2)); m.box((q * (X - .12), .05, 0), (.34, .42, 2 * Z), frame, bevel=.05, seg=1)
+    m.box((0, .05, Z - .12), (2 * X, .42, .34), frame, bevel=.05, seg=1)
+    # core with two lifts, a mural of the sunwheel and shelves
+    m.box((0, .05, -Z + .5), (2 * X, H - .09, 1.0), acc, bevel=.05, seg=1, grad=.05); s.box((0, 0, -Z + .5), (2 * X, H, 1.0)); f = -Z + 1.0
+    for q in (-1, 1):
+        m.box((q * 1.25, .05, f), (1.5, 2.25, .14), "#c9ced8", bevel=.04, seg=1); [m.box((q * 1.25 + k * .34, .07, f + .08), (.64, 2.1, .04), "#aeb7c9", bevel=.015, seg=1, kind=GLOSS) for k in (-1, 1)]
+    m.box((0, 1.05, f + .02), (.16, .30, .04), INK, bevel=.02, seg=1); m.ball((0, 1.24, f + .05), (.03, .03, .012), "#8ff0e0", segs=8, rings=5, kind=NEON, grad=0); m.text("12", (0, 1.95, f + .06), .52, "#ffe08a", depth=.05, font=FONT, kind=NEON, grad=0)
+    with m.push((4.75, 1.40, f + .03), rx=90):
+        m.cyl((0, 0, 0), .92, .05, MARI, segs=32, bevel=.02); m.cyl((0, .05, 0), .42, .04, CREAM, segs=24, bevel=.01)
+        for i in range(12):
+            a = math.tau * i / 12; m.box((math.sin(a) * .68, .04, math.cos(a) * .68), (.10, .04, .30), RED, bevel=.02, seg=1, ry=math.degrees(a)) if False else m.ball((math.sin(a) * .68, .06, math.cos(a) * .68), (.075, .03, .075), RED, segs=10, rings=5, grad=0)
+    for r in range(4):
+        m.box((-4.9, .55 + r * .52, f + .20), (3.2, .05, .36), WOOD, bevel=.015, seg=1); x = -6.4
+        while x < -3.5:
+            w = rnd.uniform(.05, .11); h = rnd.uniform(.26, .40)
+            if rnd.random() < .82: m.box((x + w / 2, .60 + r * .52, f + .20), (w * .92, h, .24), rnd.choice((RED, MARI, TEAL, ROSE, CREAM, SKY, INK)), bevel=.008, seg=1, grad=0)
+            x += w
+    for q in (-1, 1): m.box((-4.9 + q * 1.62, .05, f + .20), (.06, 2.2, .38), WOOD, bevel=.015, seg=1)
+    s.box((-4.9, 0, f + .2), (3.4, 2.2, .4))
+
+    def desk(x, z, ry, c, busy=True):
+        with m.push((x, .05, z), ry=ry):
+            m.box((0, .70, 0), (1.7, .06, .80), CREAM, bevel=.025, seg=2); [m.box((q * .74, 0, 0), (.06, .70, .66), WOOD, bevel=.02, seg=1) for q in (-1, 1)]; m.box((0, .30, -.34), (1.42, .40, .03), c, bevel=.01, seg=1)
+            m.box((0, .98, -.20), (.66, .40, .035), INK, bevel=.015, seg=1); m.box((0, 1.005, -.18), (.60, .34, .01), "#9ff0e6" if busy else "#ffd98a", bevel=0, kind=NEON, grad=0); m.box((0, .76, -.20), (.05, .24, .04), INK, bevel=0, grad=0); m.box((0, .76, -.19), (.24, .015, .16), INK, bevel=0, grad=0)
+            m.box((0, .765, .12), (.46, .018, .15), "#d9dcea", bevel=.006, seg=1, grad=0); m.cyl((.55, .76, .10), .045, .10, c, segs=12, bevel=.01); m.box((-.55, .762, .06), (.24, .03, .32), "#ffffff", bevel=.004, seg=1, grad=0); m.box((-.54, .79, .05), (.22, .02, .30), c, bevel=.004, seg=1, grad=0)
+            chair(0, .62, 180, c)
+        s.box((x, 0, z), (1.8, 1.0, .9) if ry % 180 == 0 else (.9, 1.0, 1.8))
+
+    def chair(x, z, ry, c):
+        with m.push((x, 0, z), ry=ry):
+            m.box((0, .44, 0), (.50, .09, .48), c, bevel=.04, seg=2); m.box((0, .58, -.24), (.46, .46, .07), c, bevel=.035, seg=2); m.cyl((0, .10, 0), .03, .34, INK, segs=8, grad=0)
+            for i in range(5): a = math.tau * i / 5; m.tube([(0, .10, 0), (math.sin(a) * .26, .04, math.cos(a) * .26)], .018, INK, segs=5, grad=0)
+    # six desks in two rows facing the west and east glass, and yours by the south window
+    for q, c in ((-1, TEAL), (1, ROSE)):
+        for i in range(3): desk(q * 5.6, -3.1 + i * 2.6, -q * 90, (c, MARI, SKY)[i], i != 1)
+    desk(0, 4.7, 180, RED); m.box((0, .86, 4.92), (.60, .10, .03), GOLD, bevel=.01, seg=1)
+    # the table where nothing gets decided
+    m.lathe((0, .055, .3), [(1.9, 0), (1.9, .010)], IRIS, segs=36, grad=0); m.lathe((0, .065, .3), [(1.6, 0), (1.6, .008)], ROSE, segs=36, grad=0); m.lathe((0, .073, .3), [(1.2, 0), (1.2, .008)], MARI, segs=36, grad=0)
+    m.cyl((0, .70, .3), .80, .06, CREAM, segs=30, bevel=.025); m.cyl((0, .05, .3), .10, .66, WOOD, segs=12); s.cyl((0, 0, .3), .85, .8)
+    for i in range(4): a = math.tau * (i + .5) / 4; chair(math.sin(a) * 1.15, .3 + math.cos(a) * 1.15, math.degrees(a) + 180, (TEAL, MARI, TEAL, MARI)[i])
+    m.box((.15, .77, .15), (.34, .18, .20), CORAL, bevel=.03, seg=1); [m.box((-.28 + k * .13, .77, .45), (.09, .12 + .07 * k, .09), (TEAL, MARI, ROSE)[k], bevel=.012, seg=1) for k in range(3)]   # a model of the next block
+    # tea corner, water, plants, lamps
+    m.box((6.6, .05, 5.5), (1.5, .95, .7), WOOD, bevel=.04); s.box((6.6, 0, 5.5), (1.5, 1.1, .7)); m.box((6.6, 1.0, 5.5), (1.6, .05, .8), CREAM, bevel=.02, seg=1); m.ball((6.3, 1.17, 5.5), (.15, .13, .15), RED, segs=14, rings=8, kind=GLOSS); m.tube([(6.42, 1.18, 5.5), (6.56, 1.26, 5.5)], .02, RED, segs=6, grad=0); [m.cyl((6.75 + k * .13, 1.05, 5.45), .04, .08, (TEAL, MARI, ROSE)[k], segs=10, bevel=.008) for k in range(3)]
+    for x, z in ((-6.8, 5.7), (-2.5, 5.8), (2.5, 5.8), (6.9, -4.9), (-2.35, -5.1), (2.35, -5.1)): pots(m, x, .05, z, (TEAL, CORAL, MARI)[int(abs(x)) % 3], .62); s.cyl((x, 0, z), .3, .9)
+    for x, z in ((-5.6, -.5), (5.6, -.5), (0, .3), (0, 4.4)): m.cyl((x, H - .5, z), .012, .46, INK, segs=5, grad=0); m.lathe((x, H - .72, z), [(.34, 0), (.31, .08), (.12, .24), (0, .27)], GOLD, segs=20, kind=GLOSS); m.ball((x, H - .70, z), .13, "#ffe2a0", segs=12, rings=6, kind=NEON, grad=0)
+    return m, s
+
+
 # ---- landmark -------------------------------------------------------------------------
 def sun_gate():
     """The gate at the end of the avenue. The road passes through the middle arch."""
@@ -653,7 +707,7 @@ ALL = [
     lambda: shoprow("shops_old", ("#ffb35c", "#b59cf0", "#ff8fa3"), CREAM, (("ARCADE", IRIS, "#3a1f8a"), ("SWEETS", ROSE, "#a61e4d"), ("LAMPS", MARI, INK))),
     lambda: tower("tower_glass", "#6fc3ea", "#f4f7fb", TEAL, ((17, 15, 5), (14, 12, 6), (10, 9, 5)), "ring"), lambda: tower("tower_sunset", "#ffb48a", "#fff4e6", ROSE, ((16, 16, 7), (12, 12, 7)), "dome"),
     lambda: tower("tower_violet", "#a9a0f5", "#f3f0ff", GOLD, ((15, 15, 9), (11, 11, 9), (7, 7, 5)), "ring", 2.6), lambda: tower("tower_leaf", "#8fdcc8", "#f6fff9", "#2f8f6b", ((18, 14, 4), (14, 14, 4), (14, 10, 4), (10, 8, 3))),
-    cinema, fuel_station, loom_and_lane, residency, zenith, sun_gate, spire,
+    cinema, fuel_station, loom_and_lane, residency, zenith, zenith_office, sun_gate, spire,
 ]
 
 

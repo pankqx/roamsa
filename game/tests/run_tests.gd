@@ -238,6 +238,7 @@ func _start_world() -> void:
 		await get_tree().process_frame
 	Ledger.start_new()
 	Wardrobe.start_new()
+	_main._show(null)
 	_main._begin_play(false)
 	await _wait(0.3)
 
@@ -266,6 +267,50 @@ func _press(actions: Array, seconds: float) -> void:
 	await _wait(seconds)
 	for a: String in actions:
 		Input.action_release(a)
+
+
+func test_shift_rules_and_pay() -> void:
+	check(Catalog.shift_rules.size() >= 4, "there are shift rules to choose from")
+	var every: Array = []
+	for roof in Shift.ROOFS:
+		for color: String in Shift.COLORS:
+			for floors in Shift.FLOORS:
+				every.append({"roof": roof, "color": color, "floors": floors})
+	for rule: Dictionary in Catalog.shift_rules:
+		var yes := every.filter(func(permit: Dictionary) -> bool: return Shift.allowed(rule, permit)).size()
+		check(yes >= 4 and every.size() - yes >= 4, "rule %s allows some permits and refuses others, %d of %d" % [rule["id"], yes, every.size()])
+	check(Shift.allowed({"yes": [{"roof": ["flat"]}], "no": [{"color": ["rose"]}]}, {"roof": "flat", "color": "teal", "floors": 2}), "a flat teal roof passes")
+	check(not Shift.allowed({"yes": [{"roof": ["flat"]}], "no": [{"color": ["rose"]}]}, {"roof": "flat", "color": "rose", "floors": 2}), "a flat rose roof does not")
+	check(Shift.pay_for(-5) == 0 and Shift.pay_for(9999) == Shift.pay_for(Shift.CARDS), "pay cannot leave its limits")
+
+
+func test_world_office_shift() -> void:
+	await _start_world()
+	GameClock.day = 3
+	GameClock.hour = 9.0
+	await _put(CityLife.OFFICE_DOOR, PI)
+	await _wait(0.5)
+	check(absf(_main.player.global_position.y - 44.3) < 0.25, "Level 12 has a floor, player at %.2f" % _main.player.global_position.y)
+	await _press(["move_forward"], 3.0)
+	check(_main.player.global_position.z < -14.0 and _main.player.global_position.y > 44.0, "and glass that stops you")
+	var before := Ledger.balance()
+	_main.life._start_shift(_main.player)
+	await _wait(0.2)
+	var shift: Shift = _main._screen
+	check(shift != null and _main.player.mode == Player.Mode.SEATED, "the desk starts a shift")
+	for i in Shift.CARDS:
+		shift._stamp(Shift.allowed(shift.current_rule(), shift.current_permit()))
+		await _wait(0.4)
+	shift.finished.emit(Shift.pay_for(shift._right_count))
+	await _wait(0.3)
+	check(Ledger.balance() == before + Shift.pay_for(Shift.CARDS), "a perfect shift pays in full, got %d" % (Ledger.balance() - before))
+	check(GameClock.hour > 11.9 and _main.player.mode == Player.Mode.FOOT, "hours pass and the player stands up")
+	check(_main.life._shifts_left() == 1, "one shift left today")
+	_main.life.end_shift(0)
+	check(_main.life._shifts_left() == 0 and _main.life._desk_prompt() == "Enough work for today", "then the desk closes")
+	GameClock.day = 4
+	GameClock.hour = 9.0
+	check(_main.life._shifts_left() == 2, "and opens again the next day")
 
 
 func test_world_streets_stay_busy() -> void:

@@ -4,10 +4,16 @@ extends Node3D
 
 signal shop_requested
 signal wardrobe_requested
+signal shift_requested
 signal fade_requested(action: Callable)
 
 const FLAT_DOOR := Vector3(-47.6, 7.99, -23.9)
 const STREET_DOOR := Vector3(-50.0, 0.2, -10.2)
+const OFFICE_DOOR := Vector3(51.0, 44.36, -24.6)
+const LOBBY_DOOR := Vector3(51.0, 0.4, -20.4)
+const DESK_CHAIR := Vector3(51.0, 44.35, -16.92)
+const OFFICE_OPENS := 8.0
+const OFFICE_CLOSES := 18.0
 const PUMPS := Vector3(-61.5, 0.14, 64.0)
 const DROPS := [
 	["Sun Gate", Vector3(9.0, 0.14, -92.0)], ["the pier", Vector3(-11.0, 0.17, 156.0)], ["Lotus Park pavilion", Vector3(-28.0, 0.16, 55.0)],
@@ -21,6 +27,8 @@ var city: City
 var _parcel := {}
 var _beacon: MeshInstance3D
 var _drop: Interactable
+var _shifts := {"day": 0, "count": 0}
+var _staff: Array[Avatar] = []
 
 
 func _ready() -> void:
@@ -33,9 +41,15 @@ func _ready() -> void:
 	Interactable.make(self, Vector3(-44.1, 7.95, -22.0), "Sleep until morning", _sleep, 1.7)
 	Interactable.make(self, Vector3(-42.7, 7.95, -15.8), "Open the wardrobe", func(_p: Player) -> void: wardrobe_requested.emit(), 1.7)
 	_seat(Vector3(-51.0, 7.98, -19.35), 0.0, "Sit on the sofa", Vector3(-48.9, 7.99, -18.0))
-	# Zenith House lobby
+	# Zenith House: the lobby, two lifts, and Level 12
+	for x: float in [46.8, 55.2]:
+		Interactable.make(self, Vector3(x, 0.3, -25.6), "Take the lift to Level 12", func(p: Player) -> void: _travel(p, OFFICE_DOOR, PI), 1.8)
+	for x: float in [49.75, 52.25]:
+		Interactable.make(self, Vector3(x, 44.3, -26.1), "Take the lift down", func(p: Player) -> void: _travel(p, LOBBY_DOOR, PI), 1.3)
+	Interactable.make(self, DESK_CHAIR + Vector3(0, 0, -0.3), _desk_prompt, _start_shift, 1.7)
+	_hire_staff()
 	Interactable.make(self, Vector3(51, 0.3, -22.6), "Ask at reception", func(_p: Player) -> void:
-		Events.dialogue_requested.emit("Reception", "Zenith House", "Offices open in the next chapter. The sofas are free, though."), 2.2)
+		Events.dialogue_requested.emit("Reception", "Zenith House", "The lifts are behind me. Level 12 needs someone at the permit desk, eight till six."), 2.2)
 	for bench: Array in Catalog.city["props"]["bench"]:
 		_seat(Vector3(bench[0], bench[1], bench[2]), deg_to_rad(bench[3]), "Sit", Vector3.INF)
 	for stall: Array in Catalog.city["props"]["chai_stall"]:
@@ -95,6 +109,58 @@ func _buy(entry: Array, thing: String, price: int, line: String) -> void:
 			Events.toast_requested.emit(line, "good")
 		else:
 			Events.toast_requested.emit("You need %d sols for that." % price, "warn"), 2.5)
+
+
+# ---- work ----------------------------------------------------------------------
+
+func _shifts_left() -> int:
+	return int(Catalog.balance("economy/shifts_per_day", 2)) - (int(_shifts["count"]) if int(_shifts["day"]) == GameClock.day else 0)
+
+
+func _desk_prompt() -> String:
+	if GameClock.hour < OFFICE_OPENS or GameClock.hour >= OFFICE_CLOSES:
+		return "The desk opens at %d" % int(OFFICE_OPENS)
+	return "Start a shift" if _shifts_left() > 0 else "Enough work for today"
+
+
+func _start_shift(who: Player) -> void:
+	if GameClock.hour < OFFICE_OPENS or GameClock.hour >= OFFICE_CLOSES or _shifts_left() <= 0:
+		Events.toast_requested.emit("Come back tomorrow morning.", "info")
+		return
+	var place := Transform3D(Basis(Vector3.UP, PI), DESK_CHAIR + Vector3(0, -0.30, 0))
+	who.sit(func() -> Transform3D: return place, DESK_CHAIR + Vector3(0.9, 0.05, -0.5))
+	shift_requested.emit()
+
+
+## The shift is over: the money, the hours, and one shift fewer today.
+func end_shift(pay: int) -> void:
+	_shifts = {"day": GameClock.day, "count": (int(_shifts["count"]) if int(_shifts["day"]) == GameClock.day else 0) + 1}
+	GameClock.hour = minf(GameClock.hour + float(Catalog.balance("economy/shift_hours", 3)), 23.9)
+	get_tree().call_group("citizen", "settle")
+	if pay > 0 and Ledger.earn(pay, "Shift at Zenith House") == Ledger.OK:
+		Sfx.play("coins", -3.0)
+		Events.toast_requested.emit("%d sols for a morning's work." % pay if GameClock.hour < 14.0 else "%d sols for an afternoon's work." % pay, "good")
+
+
+## People at the other desks. They only exist for someone who is up there with them.
+func _hire_staff() -> void:
+	for spot: Vector2 in [Vector2(-1, -3.1), Vector2(-1, 2.1), Vector2(1, -0.5), Vector2(1, 2.1)]:
+		var worker := Avatar.new()
+		add_child(worker)
+		worker.dress(Citizen.outfit(Crowd.random_look()))
+		worker.set_state("sit")
+		worker.position = Vector3(51.0 + spot.x * 4.98, 44.05, -21.0 + spot.y)
+		worker.rotation.y = -spot.x * PI / 2
+		_staff.append(worker)
+
+
+func _run_office() -> void:
+	var here := player != null and player.global_position.y > 40.0 and player.global_position.distance_to(DESK_CHAIR) < 30.0
+	var open := GameClock.hour >= OFFICE_OPENS - 0.5 and GameClock.hour < OFFICE_CLOSES + 0.7
+	for worker in _staff:
+		worker.visible = here and open
+		worker.tree.active = worker.visible
+		worker.set_process(worker.visible)
 
 
 # ---- fuel -----------------------------------------------------------------------
@@ -191,6 +257,7 @@ func goal() -> Array:
 
 
 func _process(delta: float) -> void:
+	_run_office()
 	if not _parcel.is_empty():
 		_parcel["left"] = float(_parcel["left"]) - delta
 
@@ -215,11 +282,16 @@ func _make_beacon() -> MeshInstance3D:
 
 
 func to_save() -> Dictionary:
-	return {} if _parcel.is_empty() else {"name": _parcel["name"], "left": _parcel["left"]}
+	var data := {"shifts": _shifts}
+	if not _parcel.is_empty():
+		data.merge({"name": _parcel["name"], "left": _parcel["left"]})
+	return data
 
 
 ## Only the destination's name is trusted. Pay is worked out again.
 func from_save(data: Dictionary) -> void:
+	var shifts: Dictionary = data["shifts"] if data.get("shifts") is Dictionary else {}
+	_shifts = {"day": int(SaveSystem.number(shifts, "day", 0.0)), "count": maxi(0, int(SaveSystem.number(shifts, "count", 0.0)))}
 	_parcel = {}
 	for drop: Array in DROPS:
 		if str(data.get("name", "")) == drop[0]:

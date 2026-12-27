@@ -170,6 +170,26 @@ func play_flat() -> void:
 	await shot("balcony")
 
 
+func play_office() -> void:
+	GameClock.hour = 10.0
+	await go(CityLife.OFFICE_DOOR, PI)
+	await seconds(0.6)
+	await shot("office")
+	await go(Vector3(47.5, 44.4, -18.5), -1.9)
+	await seconds(0.4)
+	await shot("office_side")
+	await go(CityLife.DESK_CHAIR + Vector3(0, 0.05, -1.2), PI)
+	await tap("interact")
+	await seconds(0.8)
+	await shot("shift")
+	for i in Shift.CARDS:
+		main._screen._stamp(i % 3 != 0)
+		await seconds(0.4)
+	await shot("shift_end")
+	main._screen.finished.emit(100)
+	await seconds(0.5)
+
+
 func play_night() -> void:
 	GameClock.hour = 20.4
 	main.crowd.settle_all()

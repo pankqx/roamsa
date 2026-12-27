@@ -15,7 +15,11 @@
   },
   "economy": {
     "starting_sols": 1200,
-    "fuel_price_per_litre": 12
+    "fuel_price_per_litre": 12,
+    "shift_per_permit": 12,
+    "shift_perfect_bonus": 40,
+    "shift_hours": 3,
+    "shifts_per_day": 2
   },
   "scooter": {
     "top_speed": 15.5,

@@ -34,7 +34,7 @@ func setup(data: Dictionary, owner_crowd: Crowd) -> void:
 	crowd = owner_crowd
 	avatar = Avatar.new()
 	add_child(avatar)
-	avatar.dress(_look(data["look"]))
+	avatar.dress(outfit(data["look"]))
 	_pace = randf_range(1.25, 1.85)
 	_side = randf_range(-1.15, 1.15)
 	add_to_group("citizen")
@@ -42,7 +42,8 @@ func setup(data: Dictionary, owner_crowd: Crowd) -> void:
 		_use = Interactable.make(self, Vector3.ZERO, "Talk to " + String(data["name"]), _talk_to, 2.0)
 
 
-static func _look(ids: Dictionary) -> Dictionary:
+## Turn item ids into data for Avatar.dress().
+static func outfit(ids: Dictionary) -> Dictionary:
 	var result := {"skin": ids["skin"], "eyes": ids.get("eyes", "#3b2415"), "hair_color": ids["hair_color"], "face": ids.get("face", "soft")}
 	for slot in Wardrobe.SLOTS:
 		var item := Catalog.item(String(ids.get(slot, "")))
