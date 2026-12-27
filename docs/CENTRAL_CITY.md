@@ -19,13 +19,13 @@ The first district, on an island about 300 m across. Small enough to learn, dens
 
 | Place | Why go there |
 |---|---|
-| **Sunwheel Plaza** | The heart. A stepped pool, a great banyan and a floor pattern you can read from the rooftops |
+| **Sunwheel Plaza** | The heart. A stepped pool, the turning sunwheel and a floor pattern you can read from the rooftops |
 | **Sun Gate and Spire** | The landmark. Visible from every street so nobody needs a compass |
 | **Lantern Market** | Loom & Lane (clothes, open), chai stall, bakery, cinema. Best after dark |
 | **Marigold** | Homes, balconies, laundry, and the player's flat |
-| **Zenith** | Glass towers and the office lobby |
-| **Lotus Park** | Quiet. Pond, pavilion, trees. The fuel station is on its outer corner |
-| **Promenade** | Sunset |
+| **Zenith** | Glass towers, and an office where you can work |
+| **Lotus Park** | Quiet. Pond, pavilion, a great banyan. The fuel station is on its outer corner |
+| **Promenade and pier** | Sunset, and a big wheel with the best view in the city |
 
 ## Layout rules
 
@@ -40,4 +40,4 @@ The first district, on an island about 300 m across. Small enough to learn, dens
 |---|---|
 | Loom & Lane | Shop floor, rails, mirror, counter |
 | Marigold Residency | Lift to a flat: living room, bedroom, kitchen, balcony over the plaza |
-| Zenith House | Lobby, lift, work floor |
+| Zenith House | Lobby, two lifts, and Level 12: desks, colleagues, tea corner and the permit desk |

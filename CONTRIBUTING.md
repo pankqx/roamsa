@@ -29,12 +29,16 @@ Open `game/data/citizens.json` and copy an existing entry:
   "id": "meenakshi",
   "name": "Meenakshi",
   "job": "Kite maker",
-  "look": { "hair": "hair_bun", "hair_color": "#2b1a14", "skin": "#a8693f", "top": "top_kurta", "bottom": "bottom_joggers", "shoes": "shoes_runner" },
+  "look": {
+    "skin": "#a8693f", "eyes": "#3b2415", "hair_color": "#2b1a14", "face": "soft",
+    "hair": "hair_bun", "beard": "", "top": "kurta_marigold", "bottom": "joggers_sand", "shoes": "sneaker_chalk", "accessory": ""
+  },
   "day": [ [6, "home_west"], [9, "market"], [17, "beach"], [21, "home_west"] ],
   "lines": [ "Wind is good today. The sky wants company." ]
 }
 ```
 
+- `look` uses item ids from `game/data/catalog.json`. `face` is `soft`, `even` or `strong`. `beard` and `accessory` may be empty.
 - `day` lists the hour a citizen sets off and the place they go. Place names are in `game/data/places.json`.
 - Two to four `lines` is ideal. Keep each under 90 characters. Write people, not jokes about people.
 
@@ -43,10 +47,22 @@ Open `game/data/citizens.json` and copy an existing entry:
 Open `game/data/catalog.json`. An item is a wearable mesh plus colours and a price:
 
 ```json
-{ "id": "hoodie_monsoon", "name": "Monsoon Hoodie", "slot": "top", "mesh": "top_hoodie", "price": 340, "colors": ["#1f6f8b", "#f2f5f7", "#ffb703"] }
+{ "id": "hoodie_monsoon", "name": "Monsoon Hoodie", "slot": "top", "mesh": "top_hoodie", "price": 340, "colors": ["#1f6f8b", "#f2f5f7", "#ffb703"], "print": "leheriya" }
 ```
 
-Colours are primary, secondary, trim. Look at it in the Loom & Lane shop before you send it.
+Colours are primary, secondary, trim. `print` is optional and drawn in the trim colour: `buti` (small flowers), `stripes`, `ikat`, `checks` or
+`leheriya` (diagonal waves). Look at it in the Loom & Lane shop before you send it.
+
+### Add a rule for the permit desk
+
+The office job on Level 12 of Zenith House asks the player to approve or send back building permits. Each rule is one line in `game/data/shifts.json`:
+
+```json
+{ "id": "flat_not_rose", "text": "Approve flat roofs, unless they are rose.", "yes": [{ "roof": ["flat"] }], "no": [{ "color": ["rose"] }] }
+```
+
+A permit passes if it matches something in `yes` and nothing in `no`. Roofs are `dome`, `flat`, `spire`; colours are `teal`, `gold`, `rose`, `violet`;
+floors are 2 to 5. The tests refuse a rule that says yes or no to nearly everything.
 
 Never put prices, names or balance numbers in code.
 

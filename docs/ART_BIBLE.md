@@ -1,34 +1,43 @@
 # Art bible
 
-One sentence: **toy-box shapes, festival colour, palace scale.**
+One sentence: **a hand-painted film you can walk around in.**
 
-Endless-runner games proved that bold silhouettes and saturated colour read instantly on any screen. ROAMSA takes that clarity and puts it in a
-city with the grandeur of Indian epic cinema: domes, stepwells, carved gates, lantern light. We borrow the clarity. We never borrow
-characters, logos, signs, trains or props from another game.
+![Sunwheel Plaza](images/city.jpg)
 
-## The five rules
+ROAMSA borrows its way of seeing from painted film posters and hand-drawn animation, above all the Indian kind: strong ink lines, flat washes of
+colour, warm light against violet shade, and a sky laid down with a wide brush. The city itself has the grandeur of epic cinema, with domes, carved
+gates and lantern light. We borrow a way of painting. We never borrow characters, faces, logos, lettering or places from someone else's work.
 
-1. **Chunky.** No thin or sharp things. Bevel every visible edge. If it looks like it could hurt, round it.
-2. **Painted light.** Every model carries a soft gradient and baked occlusion in its vertex colours. Flat grey boxes are never finished.
-3. **Colour families.** A building uses one dominant colour, one partner and one accent. Neighbours must differ.
-4. **Big, medium, small.** One big shape, a few medium, a handful of small details at eye height.
-5. **The horizon bends.** The world is a small planet, so streets curve away. Every shader includes `planet.gdshaderinc`.
+## The six rules
+
+1. **Ink first.** Every shape has a dark indigo outline. At night the ink turns to gold thread. The outline is drawn for you by `world/ink.gd`.
+2. **Flat washes, hard edges.** Light has two or three steps, never a smooth ramp. `painted()` in `print.gdshaderinc` does this.
+3. **Warm light, violet shade.** Shade is a colour, not less light. Nothing goes black.
+4. **Big, medium, small.** One big shape, a few medium, a handful of small details at eye height. If it does not read as a silhouette, simplify it.
+5. **Ornament comes from cloth.** Block prints, ikat, leheriya, rangoli. Use it on clothes, paving, the sun, never as noise on everything.
+6. **The horizon bends.** The world is a small planet, so streets curve away. Every shader includes `planet.gdshaderinc`.
 
 ## Palette
 
 | Use | Colours |
 |---|---|
 | Walls | `#ff8a5b` coral · `#ffd166` marigold · `#3fc1c0` teal · `#f25f7a` rose · `#6a5acd` iris · `#fff1dc` cream |
-| Accents | `#e4002b` signal red · `#00a676` leaf · `#ffb703` gold · `#1b2a49` ink |
-| Ground | `#5b6178` road · `#e9d8c0` paving · `#7ccb5b` grass · `#ffe2a8` sand |
-| Night | `#1a1c4b` sky · `#ffcf7a` windows · `#ff6fb5` and `#53e0ff` neon |
+| Accents | `#e4002b` signal red · `#00a676` leaf · `#ffb703` gold · `#1c1746` ink |
+| Golden hour | `#54459a` sky to `#ffab6c` horizon, `#ff9a52` light |
+| Night | `#1c1a5c` sky · `#ffcf7a` windows · gold ink |
 
-## Characters
+A building uses one dominant colour, one partner and one accent. Neighbours must differ. The whole day of skies is one table, `KEYS` in `world/atmosphere.gd`.
 
-- About 3.7 heads tall. Big head, big hands, big shoes, slim limbs.
-- Large eyes set wide, strong brows, and a silhouette you can name from the hair alone.
+## People
+
+![The character creator](images/create.jpg)
+
+- Adult proportions, about 6.6 heads tall. Real shoulders, hands and knees.
+- The face is one smooth form with drawn eyes, brows and lips. Three face shapes, `soft`, `even` and `strong`, are one morph at 0, 0.5 and 1.
+- Hair is made of heavy locks with drawn strands. You should be able to name someone from the hair alone.
 - Every face, body, age and dress sense belongs here. Clothes from any culture are worn with respect, not as costume.
 - Wearables are separate meshes on one shared skeleton, so any top works with any bottom.
+- No real people, and no lookalikes.
 
 ## Paint kinds
 
@@ -41,33 +50,48 @@ All world geometry shares **one material**. Vertex colour is the paint, and `UV.
 | 2 | Window | Reflects sky by day, some light up at night. `UV.y` is a random seed |
 | 3 | Lamp | Glows after dusk |
 | 4 | Neon | Always glows, stronger at night |
-| 5 | Foliage | Sways. `UV.y` is how much |
+| 5 | Foliage | Drawn as overlapping scales. Sways, `UV.y` is how much |
 | 6 | Cloth | Flutters. `UV.y` is how much |
 | 7 | Road | Turns wet and reflective in rain |
+| 8 | Decal | Flat paint on the ground, lifted a little so it never flickers |
+| 9 | Paving | Joints and scattered flowers |
+| 10 | Grass | |
+| 11 | Sand | |
 
-Vertex alpha is baked occlusion. This is why a whole street draws in a handful of calls. Please do not add a new material without a reason in
+Vertex alpha is baked occlusion. This is why a whole street draws in a few hundred calls. Please do not add a new material without a reason in
 [TECHNICAL_DECISIONS.md](../TECHNICAL_DECISIONS.md).
 
-Wearables use the same idea: `UV.x` 1, 2 or 3 picks the item's primary, secondary or trim colour, and 0 keeps the painted colour.
+Wearables use the same idea: `UV.x` 1, 2 or 3 picks the item's primary, secondary or trim colour, and 0 keeps the painted colour. `UV2` is centimetres
+around and along the garment, which is what lets a print follow the cloth.
 
 ## Budgets
 
 | Asset | Triangles |
 |---|---|
-| Hero building with interior | 40,000 |
-| Building | 12,000 |
-| Vehicle | 8,000 |
-| Dressed character | 22,000 |
-| Street prop | 1,500 |
+| Landmark, or building with an interior | 55,000 |
+| Building | 45,000 |
+| Dressed person | 32,000 |
+| Vehicle | 6,500 |
+| Street prop | 2,000 |
+
+These describe what is in the game now. Less is better: several buildings are heavier than they need to be, and slimming them is a welcome contribution.
 
 ## Building models
 
 Models are generated by Python scripts in `tools/blender/`, so they can be reviewed and changed like code.
 
 ```bash
-pip install bpy==5.3.1
+pip install bpy==5.3.1                   # needs Python 3.13
 python tools/blender/build.py            # everything
-python tools/blender/build.py buildings  # one group
+python tools/blender/build.py buildings  # one group: people, buildings, props, vehicles, ground
+```
+
+To look at the result without playing:
+
+```bash
+godot --path game res://tests/studio.tscn -- people out.png        # a row of people
+godot --path game res://tests/studio.tscn -- face out.png 20 6     # one face: angle, then which look
+godot --path game res://tests/tour.tscn -- out_folder plaza night  # places in the city
 ```
 
 Hand-made models are just as welcome. Export a `.glb` with one mesh, vertex colours and the paint kinds above, origin at ground level, facing +Z,

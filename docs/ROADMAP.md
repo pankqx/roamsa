@@ -7,21 +7,23 @@ No dates: this is a volunteer project, and a promise nobody can keep helps nobod
 
 A beautiful, walkable district. [Status and open tasks](../DEVELOPMENT_STATUS.md).
 
-- [ ] Opening, main menu, settings, save and continue
-- [ ] Polished character movement and camera
-- [ ] Character creation and wardrobe
-- [ ] The district, day and night, weather, sound
-- [ ] Citizens with schedules, traffic, sky-rail
-- [ ] Clothes shop, wallet, inventory
-- [ ] Scooter, fuel, fuel station
-- [ ] Three explorable buildings
+- [x] Opening, main menu, settings, save and continue
+- [x] Character movement and camera
+- [x] Character creation and wardrobe
+- [x] The district, day and night, weather, sound
+- [x] Citizens with schedules, traffic, sky-rail
+- [x] Clothes shop, wallet, inventory
+- [x] Scooter and cars, fuel, fuel station
+- [x] Three explorable buildings, two ways to earn
+- [ ] 60 fps checked on the reference laptop
+- [ ] Twenty strangers play it, and we fix what confuses them
 
 **Done when** a stranger can play for 20 minutes without help, at 60 fps on the reference laptop.
 
 ## M2 · A Life
 
-Jobs you do with your hands (deliveries, chai stall, courier), pay, friendships that citizens remember, furniture for the flat, phone UI, more hair
-and clothes. Android build.
+More jobs you do with your hands (chai stall, cinema, garden), friendships that citizens remember, furniture for the flat, phone UI, more hair
+and clothes. Live as more than one person and switch between them. Interiors you walk into without a fade. Android build with touch controls.
 
 ## M3 · A Shop
 

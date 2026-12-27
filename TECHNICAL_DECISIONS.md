@@ -69,3 +69,21 @@ M1 is single player and offline. All money and ownership changes already go thro
 
 The simplest terms for contributors and the most reuse. The trade-off is that others may sell a version of the game. The name and logo are kept out of the
 licence so that players can tell the original apart. Changing this later needs agreement from everyone who has contributed.
+
+## 9. A painted film, not a toy box
+
+*27 December 2026 · Accepted, replaces the first art direction*
+
+The first version had round toy-like people and soft shading. It was cheerful and looked like many other games. The project owner asked for something of its own, in
+the spirit of hand-drawn Indian animation and painted posters. People became adults, light became flat washes with hard edges, shade became violet, and every shape got an
+ink line.
+
+Outlines come from the depth picture instead of a second copy of every mesh, so they cost one full-screen pass whatever is in view. The cost is that a camera without
+`Ink.on(camera)` looks unfinished, and that thin things far away can shimmer.
+
+## 10. Passers-by are moved, not simulated
+
+*27 December 2026 · Accepted*
+
+Simulating a whole city would need hundreds of people to make a street look lived in. Named citizens are always where their day says. Everyone else is brought, out of sight,
+to where the player is. The cost is that you cannot follow a passer-by home.

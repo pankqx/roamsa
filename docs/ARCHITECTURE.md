@@ -7,15 +7,15 @@ ROAMSA is a Godot 4.8 project in GDScript. This page is the map. The reasons are
 ```
 game/                 the Godot project
   autoload/           services that live for the whole session
-  characters/         avatar assembly and animation, shared by player and citizens
+  characters/         avatar assembly, faces and animation, shared by player and citizens
   player/             input, movement, camera
-  citizens/           schedules, walking, talking
-  vehicles/           scooter, traffic, sky-rail
-  world/              city, planet shader, sky, time, weather
-  shop/  ui/          screens
+  citizens/           schedules, walking, talking, keeping the streets busy
+  vehicles/           scooter, cars, traffic, radio
+  world/              city, places you can use, sky, ink outlines, shaders
+  ui/                 menus, HUD, map, wardrobe and shop, opening film, office shift
   data/               all content and balance, as JSON
   assets/             built models, audio, fonts
-  tests/              headless tests
+  tests/              automatic tests, and scripts that photograph the game
 tools/                scripts that build models and audio
 docs/                 you are here
 ```
@@ -27,7 +27,7 @@ Code is grouped by feature, so one feature is usually one folder.
 ```
  UI  ·  player input            asks for things, shows things
         │ calls        ▲ signals (Events)
- Services: Ledger · Wardrobe · GameClock · Weather · SaveSystem
+ Services: Ledger · Wardrobe · GameClock · SaveSystem
         │ read         ▲
  Data: Catalog  ←  game/data/*.json
 ```
@@ -42,9 +42,9 @@ Code is grouped by feature, so one feature is usually one folder.
 |---|---|---|
 | `Events` | Signals only | |
 | `Catalog` | Read-only content from `data/` | `item(id)`, `balance(path)` |
-| `GameClock` | Time of day, day count | `hour`, `is_night()` |
+| `GameClock` | Time of day, day count, weather | `hour`, `is_night()`, `set_weather(name)` |
 | `Ledger` | Sols and the transaction log | `purchase(id)`, `pay(amount, reason)`, `earn(amount, reason)` |
-| `Wardrobe` | Owned items, outfit, looks | `owns(id)`, `equip(id)` |
+| `Wardrobe` | Owned items, outfit, face and colours | `owns(id)`, `equip(slot, id)`, `look()` |
 | `SaveSystem` | Save files | `save_game()`, `load_game()` |
 | `Settings` | Player options, quality profile | |
 | `Sfx` | Audio playback | `play(name)` |
@@ -56,8 +56,8 @@ Code is grouped by feature, so one feature is usually one folder.
 The city is authored flat. A shader include, `world/shaders/planet.gdshaderinc`, wraps every vertex onto a sphere:
 
 - `planet_origin` is the point that stays flat. It follows the player, so collision and picture always agree near them.
-- `planet_radius` is about 1,300 m in play, a gentle curve. In the main menu it shrinks to about 60 m, and the whole city becomes a tiny planet. Starting a
-  game grows it back, which is the opening shot.
+- `planet_radius` is 820 m in play, a gentle curve. In the main menu it shrinks to 78 m, and the whole city becomes a tiny planet. Starting a
+  game grows it back, which is the fall from space after the opening film.
 
 Physics stays flat and simple. Anything drawn in the world must use the include or it will float at a distance.
 
@@ -66,10 +66,34 @@ Physics stays flat and simple. Anything drawn in the world must use the include 
 World geometry shares `world.gdshader`. Vertex colour is paint, vertex alpha is occlusion, `UV.x` is the paint kind (see the
 [art bible](ART_BIBLE.md#paint-kinds)). Repeated props become `MultiMesh` batches when the city loads.
 
+## The painted look
+
+| Piece | File | Does |
+|---|---|---|
+| Washes, prints, scales | `world/shaders/print.gdshaderinc` | Everything that shades a surface goes through here |
+| Ink | `world/ink.gd`, `ink.gdshader` | Finds edges in the depth picture and draws them. Call `Ink.on(camera)` for every new camera |
+| Sky | `world/shaders/sky.gdshader` | Brush strokes, heaped clouds, the rangoli sun, stitched stars |
+| Day | `world/atmosphere.gd` | One table of skies by the hour, plus the sun and its shadows |
+
 ## Characters
 
 `Avatar` builds a person from separate skinned meshes on one skeleton: body, hair, top, bottom, shoes, accessories. An outfit is a dictionary of ids, so
 the same data dresses the player, a citizen, a shop preview and, later, a networked player.
+
+## People in the streets
+
+Named citizens follow `data/citizens.json` all day, wherever the player is. Everyone else is a passer-by: when one drifts more than 88 m away, `Crowd` brings
+them back into the neighbourhood, behind the player or far up the street. Fewer return at night and in the rain. That is how 34 people fill a city.
+
+## Vehicles
+
+`Vehicle` holds what every vehicle shares: getting in and out, fuel, steering, walls. `Scooter` and `CityCar` add how it feels and moves. `Traffic` is separate and
+simpler: cars on fixed lanes that never cross, which stop for people and for each other.
+
+## Things to use
+
+`Interactable.make(parent, position, prompt, action, reach)` is all it takes to add something the player can use. `world/city_life.gd` is the list of everything in
+Central City that works this way.
 
 ## Saving
 

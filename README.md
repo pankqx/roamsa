@@ -1,11 +1,20 @@
 <h1 align="center">ROAMSA</h1>
 <p align="center"><b>A world that never stops living.</b></p>
-<p align="center">An open-source, open-world life game set on a small living planet.<br>Bright, chunky, expressive. Made by people from everywhere.</p>
+<p align="center">An open-source, open-world life game that looks like a hand-painted film.<br>Ink lines, festival colour, a city with its own day. Made by people from everywhere.</p>
 
 ![Central City at golden hour](docs/images/city.jpg)
 
+| | |
+|---|---|
+| ![Sunset from the pier](docs/images/pier.jpg) | ![Lantern Market after dark](docs/images/market.jpg) |
+| ![Riding through the city](docs/images/scooter.jpg) | ![Trying on clothes at Loom & Lane](docs/images/shop.jpg) |
+
 ROAMSA drops you into a city that has its own day. Shops open, trains loop overhead, people walk to work and
 drift home under the lanterns. Nobody hands you a mission. You get a scooter, some coins and a street to explore.
+
+**In it today:** a cinematic opening, a character creator, 55 hairstyles, beards and clothes, a clothes shop, a flat, an office job on
+Level 12, parcel deliveries, a scooter and cars you can drift, three radio stations, traffic, trains, a big wheel, rain, and people who have
+somewhere to be. Every picture on this page was taken in the game.
 
 The first milestone is **Central City**: one compact district, built properly, before the planet grows.
 
@@ -19,16 +28,20 @@ The first milestone is **Central City**: one compact district, built properly, b
 |---|---|---|
 | Move | `W` `A` `S` `D` | Left stick |
 | Look | Mouse | Right stick |
-| Sprint | `Shift` | Left stick press |
+| Sprint | `Shift` | Left stick press or R1 |
+| Walk slowly | `Ctrl` | Tilt the stick a little |
 | Jump | `Space` | A / Cross |
 | Interact, ride, get off | `E` | X / Square |
 | Wardrobe | `Tab` | Y / Triangle |
-| Wave | `G` | D-pad up |
+| Wave, dance | `G`, `B` | D-pad up, D-pad down |
+| Driving: handbrake | `Space` | A / Cross |
+| Driving: horn, radio | `H`, `R` | Right stick press, D-pad left |
 | Pause | `Esc` | Start |
+| Frame rate and draw calls | `F3` | |
 
 ## Help build it
 
-You do not need to be a programmer. Citizens, dialogue, shop items and prices are plain text files.
+You do not need to be a programmer. Citizens, dialogue, shop items, prices and even the rules of the office job are plain text files.
 
 | I like… | Start here |
 |---|---|
