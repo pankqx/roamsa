@@ -16,6 +16,8 @@ func _ready() -> void:
 			DirAccess.remove_absolute(SaveSystem.path + s)
 	var args := OS.get_cmdline_user_args()
 	out = args[0]
+	if OS.has_environment("QUALITY"):
+		Settings.quality = OS.get_environment("QUALITY")
 	main = (load("res://main.tscn") as PackedScene).instantiate()
 	get_parent().add_child.call_deferred(main)
 	RenderingServer.render_loop_enabled = false # needs --fixed-fps 60. Remove when the game relies on GPU particles in a photo.
@@ -188,6 +190,30 @@ func play_office() -> void:
 	await shot("shift_end")
 	main._screen.finished.emit(100)
 	await seconds(0.5)
+
+
+## Pictures for the README. Run with QUALITY=high at 1600x900.
+func play_photos() -> void:
+	Wardrobe.set_body("face", "strong")
+	Wardrobe.equip("beard", "beard_stubble")
+	main._hud.visible = false
+	await _pose(Vector3(-4.5, 0.4, 121), 2.62, -0.02, 17.92, 1.2, "photo_pier")
+	await _pose(Vector3(15.5, 0.4, 20), 0.62, 0.02, 16.6, 1.0, "photo_plaza")
+	await _pose(Vector3(3.4, 0.4, 52), 0.06, 0.03, 9.4, 1.0, "photo_avenue")
+	await _pose(Vector3(40, 0.4, 40), -2.75, 0.0, 20.2, 0.6, "photo_market")
+	main._hud.visible = true
+	GameClock.hour = 16.7
+	await play_scooter()
+
+
+func _pose(at: Vector3, yaw: float, pitch: float, hour: float, walk: float, label: String) -> void:
+	GameClock.hour = hour
+	main.crowd.settle_all()
+	main.crowd.gather(at, at - Vector3(sin(yaw), 0, cos(yaw)))
+	await go(at, yaw)
+	main.rig.pitch = pitch
+	await hold(["move_forward"], walk)
+	await shot(label)
 
 
 func play_night() -> void:

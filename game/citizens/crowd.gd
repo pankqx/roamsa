@@ -94,8 +94,21 @@ func _bring(person: Citizen, centre: Vector3, nearest: float, furthest: float, h
 		if hidden and camera and away < 58.0 and not camera.is_position_behind(_nodes[i]):
 			continue
 		found.append(i)
-	if not found.is_empty():
-		person.appear(_nodes[found.pick_random()], _nodes[others.pick_random()])
+	if found.is_empty():
+		return
+	# Of a few possible corners, take the one with the most room.
+	var best := _nodes[found[0]]
+	var room := -1.0
+	for attempt in 7:
+		var spot := _nodes[found.pick_random()]
+		var free := 99.0
+		for other in people:
+			if other != person:
+				free = minf(free, other.global_position.distance_to(spot))
+		if free > room:
+			room = free
+			best = spot
+	person.appear(best, _nodes[others.pick_random()])
 
 
 ## Someone nobody has met yet.

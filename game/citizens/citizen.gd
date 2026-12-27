@@ -89,6 +89,7 @@ func appear(from: Vector3, to: Vector3) -> void:
 		_choose_activity()
 	else:
 		var way := _path[1] - _path[0]
+		global_position = _path[0].lerp(_path[1], randf_range(0.0, 0.7)) + _scatter()
 		_heading = atan2(-way.x, -way.z)
 		_speed = _pace
 		_doing = Doing.WALKING
