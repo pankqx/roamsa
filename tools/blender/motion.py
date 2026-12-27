@@ -12,9 +12,9 @@ from people import J, D
 PI, TAU = math.pi, math.tau
 C = Matrix(((1, 0, 0), (0, 0, -1), (0, 1, 0)))
 SIDES = ((".L", 1), (".R", -1))
-L1, L2, HIP_Y, ANK = .365, .350, .820, .105
+L1, L2, HIP_Y, ANK = .432, .402, .915, .085
 # Ground covered by one full cycle, in metres. characters/avatar.gd needs the same numbers.
-STRIDE = {"walk": 1.30, "run": 2.45, "sprint": 3.25}
+STRIDE = {"walk": 1.46, "run": 2.75, "sprint": 3.65}
 
 sin, cos, rad = math.sin, math.cos, math.radians
 def ease(t): t = max(0, min(1, t)); return t * t * (3 - 2 * t)
@@ -55,8 +55,8 @@ def leg_ik(pose, k, s, z, y, pitch, hip_y, pelvis=0, spread=0, toe=0):
 def gait(p, kind):
     c = dict(
         walk=dict(st=.60, lift=.075, bob=.018, lean=3, yaw=9, arm=30, el=(16, 30), low=.018, roll=4, drop=27, heel=20, toeoff=38),
-        run=dict(st=.34, lift=.235, bob=.048, lean=11, yaw=13, arm=50, el=(78, 100), low=.045, roll=5, drop=20, heel=8, toeoff=52),
-        sprint=dict(st=.27, lift=.31, bob=.055, lean=19, yaw=16, arm=68, el=(82, 112), low=.060, roll=6, drop=16, heel=-6, toeoff=62))[kind]
+        run=dict(st=.34, lift=.27, bob=.048, lean=11, yaw=13, arm=50, el=(78, 100), low=.045, roll=5, drop=20, heel=8, toeoff=52),
+        sprint=dict(st=.27, lift=.36, bob=.055, lean=19, yaw=16, arm=68, el=(82, 112), low=.060, roll=6, drop=16, heel=-6, toeoff=62))[kind]
     pose = {}; st = c["st"]; half = STRIDE[kind] * st / 2
     if kind == "walk": bob = -c["low"] - c["bob"] * cos(TAU * 2 * (p - .02))
     else: bob = -c["low"] - c["bob"] * cos(TAU * 2 * (p - st / 2))      # lowest at mid-stance, highest in flight
@@ -106,7 +106,7 @@ def jump(p):
     pose["neck"] = R(-8 * crouch); pose["head"] = R(-8 * crouch - 2 * air)
     for k, s in SIDES:
         f = 1 if s > 0 else -1
-        z = lerp(0, .20 if f > 0 else -.16, air); y = lerp(ANK, .34 if f > 0 else .20, air); leg_ik(pose, k, s, z, y, lerp(0, 26 if f > 0 else 48, air), HIP_Y + hip, 0, spread=3)
+        z = lerp(0, .24 if f > 0 else -.20, air); y = lerp(ANK, .40 if f > 0 else .22, air); leg_ik(pose, k, s, z, y, lerp(0, 26 if f > 0 else 48, air), HIP_Y + hip, 0, spread=3)
         arms(pose, k, s, swing=lerp(-34 * crouch, 58 if f < 0 else 22, air), drop=lerp(22, -22, air), elbow=lerp(30, 52, air), fist=30)
     return pose
 
@@ -132,17 +132,17 @@ def seated(pose, hip=-.36, knee_z=.36, foot_y=.10):
 
 def ride(p):
     """Hands on the bars. The scooter supplies the motion."""
-    b = sin(TAU * p); pose = {"_hips": (0, 0, 0), "hips": R(-4), "spine": R(6 + .5 * b), "chest": R(5), "neck": R(-3), "head": R(-4)}
+    b = sin(TAU * p); pose = {"_hips": (0, 0, 0), "hips": R(-4), "spine": R(11 + .5 * b), "chest": R(9), "neck": R(-8), "head": R(-9)}
     for k, s in SIDES:
-        leg_ik(pose, k, s, .33, HIP_Y - .40, 2, HIP_Y, -4, spread=5)
-        pose["arm" + k] = R(-57, 0, 0) @ R(0, 0, -s * 24); pose["forearm" + k] = bend(s, 30); pose["hand" + k] = bend(s, -20); pose["fingers" + k] = curl(s, 70)
+        leg_ik(pose, k, s, .36, HIP_Y - .535, 2, HIP_Y, -4, spread=5)
+        pose["arm" + k] = R(-70, 0, 0) @ R(0, 0, -s * 24); pose["forearm" + k] = bend(s, 18); pose["hand" + k] = bend(s, -20); pose["fingers" + k] = curl(s, 70)
     return pose
 
 
 def sit(p):
     b = sin(TAU * p); pose = {"_hips": (0, 0, 0), "hips": R(-3), "spine": R(3 + b), "chest": R(1 - b), "neck": R(1), "head": R(1, 6 * b)}
     for k, s in SIDES:
-        leg_ik(pose, k, s, .36, HIP_Y - .465, 0, HIP_Y, -3, spread=4); pose["arm" + k] = R(-26, 0, 0) @ R(0, 0, -s * 22); pose["forearm" + k] = bend(s, 52); pose["fingers" + k] = curl(s, 26)
+        leg_ik(pose, k, s, .425, HIP_Y - .515, 0, HIP_Y, -3, spread=4); pose["arm" + k] = R(-26, 0, 0) @ R(0, 0, -s * 22); pose["forearm" + k] = bend(s, 52); pose["fingers" + k] = curl(s, 26)
     return pose
 
 

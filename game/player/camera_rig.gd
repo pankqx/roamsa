@@ -63,7 +63,7 @@ func _look(move: Vector2) -> void:
 func _focus() -> Vector3:
 	var at := target.get_global_transform_interpolated().origin
 	var player := target as Player
-	return at + Vector3(0, 1.42 if player == null or player.mode != Player.Mode.SEATED else 1.15, 0)
+	return at + Vector3(0, 1.50 if player == null or player.mode != Player.Mode.SEATED else 1.15, 0)
 
 
 func _process(delta: float) -> void:

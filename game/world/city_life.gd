@@ -82,7 +82,7 @@ func _sleep(who: Player) -> void:
 ## Seats face the way their model faces (+Z), people face -Z, so turn them round.
 func _seat(at: Vector3, yaw: float, text: String, exit: Vector3) -> void:
 	var front := Vector3(sin(yaw), 0, cos(yaw))
-	var place := Transform3D(Basis(Vector3.UP, yaw + PI), at + front * 0.02 + Vector3(0, -0.25, 0))
+	var place := Transform3D(Basis(Vector3.UP, yaw + PI), at + front * 0.02 + Vector3(0, -0.32, 0))
 	var leave := at + front * 0.85 + Vector3(0, 0.05, 0) if exit == Vector3.INF else exit
 	Interactable.make(self, at + front * 0.35, text, func(p: Player) -> void: p.sit(func() -> Transform3D: return place, leave), 1.35)
 
@@ -143,7 +143,7 @@ func _ride_wheel(who: Player) -> void:
 		Events.toast_requested.emit("A ride costs 30 sols.", "warn")
 		return
 	var cabin := city.lowest_cabin()
-	who.sit(func() -> Transform3D: return Transform3D(Basis(Vector3.UP, 0.0), cabin.global_position + Vector3(0, -2.75, 0.45)), Vector3(0, 0.25, 145.5))
+	who.sit(func() -> Transform3D: return Transform3D(Basis(Vector3.UP, 0.0), cabin.global_position + Vector3(0, -2.86, 0.42)), Vector3(0, 0.25, 145.5))
 	who.camera.yaw = 0.0
 	Events.toast_requested.emit("Hold on. The best view is at the top.", "info")
 

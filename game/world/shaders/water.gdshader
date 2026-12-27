@@ -62,7 +62,7 @@ void fragment() {
 	rings = max(rings, 1.0 - smoothstep(0.025, 0.025 + e, abs(cell.x - 0.52)));
 	float show = 1.0 - smoothstep(0.16, 0.50, e);
 	color *= mix(1.0, mix(0.86, 1.12, cell.y), show);
-	color = mix(color, mix(shallow * 1.25 + 0.15, sky_horizon, 0.4) * mix(1.0, 0.30, night), (crest * 0.55 + rings * 0.26) * show);
+	color = mix(color, mix(shallow * 1.25 + 0.15, sky_horizon, 0.4) * mix(1.0, 0.30, night), (crest * 0.38 + rings * 0.12) * show);
 	// Sparkles towards the sun, drawn as chunky cells to match the toy look.
 	float glint = pow(max(dot(r, normalize(sun_direction + vec3(0.0, 0.02, 0.0))), 0.0), 90.0);
 	color += vec3(1.0, 0.86, 0.6) * smoothstep(0.35, 0.6, glint + ripple * 0.35 * step(0.03, glint)) * smoothstep(-0.05, 0.05, sun_direction.y);

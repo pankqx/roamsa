@@ -11,7 +11,7 @@ const SHADER: Shader = preload("res://characters/avatar.gdshader")
 const PRINTS: Array[String] = ["", "buti", "stripes", "ikat", "checks", "leheriya"]
 const SLOTS: Array[String] = ["hair", "top", "bottom", "shoes", "accessory"]
 ## Metres covered by one cycle of each clip. Must match tools/blender/motion.py.
-const STRIDE := {"walk": 1.30, "run": 2.45, "sprint": 3.25}
+const STRIDE := {"walk": 1.46, "run": 2.75, "sprint": 3.65}
 const GAIT_SPEEDS := {"walk": 1.9, "run": 4.6, "sprint": 7.4}
 
 static var _meshes := {}
@@ -88,7 +88,7 @@ func dress(new_look: Dictionary) -> void:
 	var body: ShaderMaterial = _materials["body"]
 	body.set_shader_parameter("tint_1", Color(String(look.get("skin", "#c98a5e"))))
 	body.set_shader_parameter("tint_2", Color(String(look.get("eyes", "#5a3a22"))))
-	body.set_shader_parameter("tint_3", Color(String(look.get("hair_color", "#2b1a14"))).lerp(Color.BLACK, 0.25))
+	body.set_shader_parameter("tint_3", Color(String(look.get("hair_color", "#2b1a14"))).lerp(Color("#1a0e14"), 0.35))
 	body.set_shader_parameter("skin_glow", 1.0)
 	for slot in SLOTS:
 		var part: Dictionary = look.get(slot, {}) if look.get(slot) is Dictionary else {}
@@ -99,6 +99,7 @@ func dress(new_look: Dictionary) -> void:
 		_add_part(slot, mesh_name)
 		var colors: Array = part.get("colors", [])
 		if slot == "hair":
+			(_materials[slot] as ShaderMaterial).set_shader_parameter("is_hair", mesh_name != "hair_wrap")
 			var hair := Color(String(look.get("hair_color", "#2b1a14")))
 			colors = [hair.to_html(false), colors[1] if colors.size() > 1 else "#e4002b", colors[2] if colors.size() > 2 else "#ffb703"]
 			if mesh_name == "hair_wrap" and part.get("colors", []).size() > 0:

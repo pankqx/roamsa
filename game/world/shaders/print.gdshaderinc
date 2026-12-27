@@ -1,4 +1,5 @@
-// The living print. ROAMSA looks like cloth stamped with carved wood blocks.
+// The painted film. ROAMSA looks like a hand-painted poster: ink outlines, flat washes, warm light against violet shade,
+// with ornament taken from Indian block prints.
 // Everything that shades a surface goes through here, so the style can be tuned in one place.
 
 const vec3 INK = vec3(0.030, 0.017, 0.092);
@@ -17,24 +18,11 @@ float flower(vec2 p, float size, float petals) {
 	return length(p) - size * (0.72 + 0.28 * cos(petals * a));
 }
 
-// Turns a smooth light value into a stamped one: the edge of a shadow breaks into small flowers.
-float print_threshold(vec2 p) {
-	vec2 id;
-	vec2 c = half_drop(p, id);
-	float d = flower(c, 0.5, 4.0);
-	return clamp(0.5 + d * 1.35, 0.06, 0.94);
-}
-
-// The motif keeps about the same size on screen at any distance, by doubling its cell and cross-fading.
-float stamp(float light, vec2 p, float view_distance) {
-	float level = log2(max(view_distance, 1.2) * 0.0125);
-	float low = floor(level);
-	float mixing = smoothstep(0.35, 0.65, level - low);
-	float a = print_threshold(p / exp2(low));
-	float b = print_threshold(p / exp2(low + 1.0));
-	float threshold = mix(a, b, mixing);
-	float printed = smoothstep(threshold - 0.13, threshold + 0.13, light);
-	return mix(light, printed, 0.72);
+// Light laid down in flat washes with a hard, slightly wavering edge, the way hand-painted film cels were.
+// Returns 0 in shade, a middle tone, then full light.
+float painted(float light, vec2 p, float waver) {
+	light += (value_noise(p * 1.7) - 0.5) * waver;
+	return 0.58 * smoothstep(0.27, 0.32, light) + 0.42 * smoothstep(0.62, 0.68, light);
 }
 
 // Rows of overlapping scales, used for waves and leaves.

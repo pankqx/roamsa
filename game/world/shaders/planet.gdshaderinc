@@ -63,6 +63,6 @@ vec3 toy_ambient(float normal_y, float night) {
 	float level = dot(sky_horizon, vec3(0.30, 0.42, 0.28));
 	vec3 sky = mix(mix(sky_horizon, sky_top, 0.22), vec3(level), 0.60);
 	vec3 bounce = vec3(1.02, 0.82, 0.86) * level * 0.76;
-	vec3 ambient = mix(bounce, sky, normal_y * 0.5 + 0.5) * vec3(0.84, 0.81, 0.92);
+	vec3 ambient = mix(bounce, sky, normal_y * 0.5 + 0.5) * vec3(0.74, 0.65, 0.88);
 	return ambient + vec3(0.080, 0.078, 0.18) * night;
 }

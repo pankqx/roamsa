@@ -182,10 +182,10 @@ void fragment() {
 
 void light() {
 	float lit = toy_ramp(dot(NORMAL, LIGHT)) * clamp(ATTENUATION, 0.0, 1.0);
-	// Glass stays smooth. Everything else is stamped.
+	// Glass stays smooth. Everything else is painted.
 	if (LIGHT_IS_DIRECTIONAL && kind != 2) {
-		// Quieter underfoot, where a low sun would otherwise stamp the whole ground.
-		lit = mix(lit, stamp(lit, block, seen_from), abs(flat_normal.y) > 0.6 ? 0.45 : 1.0);
+		float flat_wash = painted(toy_ramp(dot(NORMAL, LIGHT)), block, abs(flat_normal.y) > 0.6 ? 0.0 : 0.10);
+		lit = flat_wash * smoothstep(0.30, 0.62, ATTENUATION + (value_noise(block * 2.6) - 0.5) * 0.22);
 	}
 	DIFFUSE_LIGHT += lit * LIGHT_COLOR / PI;
 	float shine = 1.0 - ROUGHNESS;

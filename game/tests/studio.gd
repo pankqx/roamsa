@@ -55,7 +55,7 @@ func _ready() -> void:
 				a.dress(list[i])
 				if i % 2 == 0: a.set_mood("grin", 1.0)
 			out = args[1]
-			cam.position = Vector3(0, 1.25, 7.6)
+			cam.position = Vector3(0, 1.25, 6.6)
 			cam.look_at(Vector3(0, 0.95, 0))
 		"face":
 			var a := Avatar.new()
@@ -63,8 +63,8 @@ func _ready() -> void:
 			a.rotation.y = PI + deg_to_rad(float(args[2]) if args.size() > 2 else 20.0)
 			a.dress(LOOKS[int(args[3]) if args.size() > 3 else 0])
 			out = args[1]
-			cam.position = Vector3(0, 1.55, 2.0)
-			cam.look_at(Vector3(0, 1.48, 0))
+			cam.position = Vector3(0, 1.62, 1.75)
+			cam.look_at(Vector3(0, 1.56, 0))
 		"clip":
 			out = args[1]
 			for i in 6:

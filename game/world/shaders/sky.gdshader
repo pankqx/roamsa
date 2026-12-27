@@ -73,29 +73,30 @@ void fragment() {
 		color = mix(color, pattern, shape * day * mix(1.0, 0.25, smoothstep(0.7, 1.0, cloud_cover)));
 	}
 
-	// Clouds with drawn contours, like the scrolls in old paintings.
-	if (d.y > 0.01 && space < 0.99) {
-		vec2 p = d.xz / (d.y + 0.20) * 1.25 + vec2(TIME * 0.006, TIME * 0.0024);
-		float n = value_noise(p) * 0.62 + value_noise(p * 2.1 + 5.3) * 0.26;
-		vec2 q = p * 3.4;
-		float lobe = 0.0;
-		for (int x = 0; x < 9; x++) {
-			vec2 corner = floor(q) + vec2(float(x % 3) - 1.0, float(x / 3) - 1.0);
-			vec2 at = corner + 0.2 + 0.6 * vec2(hash12(corner), hash12(corner + 41.0));
-			lobe = max(lobe, sqrt(max(0.0, 1.0 - dot(q - at, q - at) * 0.80)));
-		}
-		float base = n - mix(0.66, 0.30, cloud_cover);
-		// Round lobes shape the edge. Deep inside the cloud they are left out.
-		float inside = base + (lobe - 0.75) * 0.42 * (1.0 - smoothstep(0.04, 0.20, base));
-		n = inside;
-		float w = fwidth(n) + 0.0005;
-		float body = smoothstep(-w, w, inside);
-		vec3 cloud = mix(cloud_shade, cloud_light, clamp(floor(inside * 15.0 + 0.4) * 0.5, 0.0, 1.0));
-		float ring = fract(inside * 15.0);
-		float contour = 1.0 - smoothstep(w * 9.0, w * 22.0, min(ring, 1.0 - ring));
-		contour *= step(0.0, inside) * step(inside, 0.115) * (1.0 - smoothstep(0.012, 0.03, w));
-		cloud = mix(cloud, mix(cloud_shade * 0.55, INK, 0.2), contour * 0.55);
-		color = mix(color, cloud, body * smoothstep(0.02, 0.16, d.y) * (1.0 - space) * 0.96);
+	// Painted clouds: long brush strokes low down, heaped shapes in three flat tones above.
+	if (d.y > -0.02 && space < 0.99) {
+		float around_sky = atan(d.x, d.z);
+		vec2 stroke = vec2(around_sky * 2.6 + TIME * 0.0016, d.y * 15.0);
+		stroke.y += value_noise(stroke * vec2(1.4, 0.35)) * 1.3;
+		float streak = value_noise(stroke) * 0.65 + value_noise(stroke * vec2(2.7, 1.9) + 3.0) * 0.35;
+		float low = smoothstep(0.42, 0.10, d.y) * smoothstep(-0.02, 0.04, d.y);
+		float cut = mix(0.60, 0.40, cloud_cover);
+		vec3 warm = mix(sky_horizon, sun_tint, 0.30);
+		color = mix(color, mix(color, cloud_shade, 0.55), smoothstep(cut, cut + 0.035, streak) * low);
+		color = mix(color, mix(warm, cloud_light, 0.5), smoothstep(cut + 0.10, cut + 0.135, streak) * low * 0.85);
+
+		vec2 p = d.xz / (d.y + 0.22) * 1.05 + vec2(TIME * 0.006, TIME * 0.0024);
+		float n = value_noise(p) * 0.58 + value_noise(p * 2.3 + 5.3) * 0.28 + value_noise(p * vec2(5.5, 4.6) + 1.7) * 0.14;
+		float inside = n - mix(0.66, 0.34, cloud_cover);
+		float w = fwidth(n) + 0.004;
+		float high = smoothstep(0.10, 0.26, d.y);
+		// Tones shift towards the sun, so every heap has a lit side.
+		vec2 to_sun = normalize(sun.xz + vec2(0.001)) * 0.16;
+		float ahead = value_noise(p + to_sun) * 0.58 + value_noise((p + to_sun) * 2.3 + 5.3) * 0.28 + value_noise((p + to_sun) * vec2(5.5, 4.6) + 1.7) * 0.14;
+		float side_light = (n - ahead) * 5.0 + inside * 1.4;
+		vec3 cloud = mix(cloud_shade, mix(cloud_shade, cloud_light, 0.55), smoothstep(-w * 4.0, w * 4.0, side_light + 0.10));
+		cloud = mix(cloud, cloud_light, smoothstep(-w * 4.0, w * 4.0, side_light - 0.16));
+		color = mix(color, cloud, smoothstep(-w, w, inside) * high);
 	}
 	ALBEDO = color;
 }
