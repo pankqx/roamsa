@@ -2,13 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://dt1xehk38c6io"
-path="res://.godot/imported/Baloo2.ttf-c3e219a2a77cbf36f8f815e88f09ed02.fontdata"
+uid="uid://nl2kkm04v04t"
+path="res://.godot/imported/Jost.ttf-46ade53b032d03a333e1f6853316d94d.fontdata"
 
 [deps]
 
-source_file="res://assets/fonts/Baloo2.ttf"
-dest_files=["res://.godot/imported/Baloo2.ttf-c3e219a2a77cbf36f8f815e88f09ed02.fontdata"]
+source_file="res://assets/fonts/Jost.ttf"
+dest_files=["res://.godot/imported/Jost.ttf-46ade53b032d03a333e1f6853316d94d.fontdata"]
 
 [params]
 

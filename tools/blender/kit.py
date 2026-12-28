@@ -47,6 +47,23 @@ def shade(c, k):
     return tuple(min(1, v + (w - v) * (k - 1)) for v, w in zip(c, (1.0, 0.97, 0.88)))
 
 
+# The travel poster is printed in few colours. Every paint leans towards the nearest one, and greys become cream or slate.
+# The same table is in game/characters/avatar.gdshader, for clothes.
+POSTER_AT = (0, 24, 44, 105, 168, 208, 256, 330, 360)
+POSTER_TO = np.array(((.72, .29, .21), (.86, .54, .34), (.92, .75, .45), (.47, .54, .30), (.25, .52, .50), (.42, .60, .67), (.66, .54, .56), (.84, .50, .43), (.72, .29, .21)))
+
+
+def poster(col):
+    """Repaint an (n, 3) array of colours, 0 to 1."""
+    hi, lo = col.max(1), col.min(1); d = hi - lo; k = np.maximum(d, 1e-6); r, g, b = col.T
+    hue = np.where(d < 1e-3, 0, np.where(hi == r, ((g - b) / k) % 6, np.where(hi == g, (b - r) / k + 2, (r - g) / k + 4))) * 60
+    full = np.stack([np.interp(hue, POSTER_AT, POSTER_TO[:, i]) for i in range(3)], 1); h = hi[:, None]
+    grey = np.array((.10, .13, .14)) + (np.array((.94, .88, .75)) - np.array((.10, .13, .14))) * h
+    dark = full * np.array((.30, .34, .38)); strong = dark + (full * 1.10 - dark) * h ** 1.5
+    t = np.clip((d / np.maximum(hi, 1e-3) - .04) / .58, 0, 1)[:, None]; t = t * t * (3 - 2 * t)
+    return np.clip(grey + (strong - grey) * t, 0, 1)
+
+
 def rot(ax=0, ay=0, az=0):
     return Matrix.Rotation(math.radians(ay), 3, 'Y') @ Matrix.Rotation(math.radians(ax), 3, 'X') @ Matrix.Rotation(math.radians(az), 3, 'Z')
 
@@ -333,7 +350,9 @@ class Model:
         me.from_pydata([z(v) for v in self.v], [], self.f)
         ca = me.color_attributes.new("Col", 'FLOAT_COLOR', 'CORNER'); uv = me.uv_layers.new(name="UVMap")
         li = np.fromiter((i for f in self.f for i in f), int)
-        col = np.array(self.col)[li]
+        col = np.array(self.col)
+        if not any(self.wts): col = poster(col)  # people are dyed in the game, by their own shader
+        col = col[li]
         lin = np.where(col <= .04045, col / 12.92, ((col + .055) / 1.055) ** 2.4)
         ca.data.foreach_set("color", np.hstack([lin, np.array(occ)[:, None]]).astype('f').ravel())
         # glTF flips V, so store 1 - v

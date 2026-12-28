@@ -22,13 +22,13 @@ func _draw() -> void:
 	var r := minf(size.x, size.y) * 0.5
 	match kind:
 		"coin":
-			draw_circle(c + Vector2(0, r * 0.10), r * 0.92, Color("#c97a00"), true, -1, true)
+			draw_circle(c + Vector2(0, r * 0.10), r * 0.92, Color("#a8662a"), true, -1, true)
 			draw_circle(c, r * 0.92, Ui.GOLD, true, -1, true)
-			draw_circle(c, r * 0.66, Color("#ffd75e"), true, -1, true)
+			draw_circle(c, r * 0.66, Color("#f0c46a"), true, -1, true)
 			for i in 8:
 				var a := TAU * i / 8.0
-				draw_line(c + Vector2.from_angle(a) * r * 0.32, c + Vector2.from_angle(a) * r * 0.56, Color("#c97a00"), r * 0.12, true)
-			draw_circle(c, r * 0.22, Color("#c97a00"), true, -1, true)
+				draw_line(c + Vector2.from_angle(a) * r * 0.32, c + Vector2.from_angle(a) * r * 0.56, Color("#a8662a"), r * 0.12, true)
+			draw_circle(c, r * 0.22, Color("#a8662a"), true, -1, true)
 		"clear":
 			for i in 8:
 				var a := TAU * i / 8.0
@@ -46,7 +46,7 @@ func _draw() -> void:
 			if kind == "rain":
 				for i in 3:
 					var x := (i - 1) * r * 0.42
-					draw_line(c + Vector2(x + r * 0.08, r * 0.55), c + Vector2(x - r * 0.08, r * 0.92), Color("#4aa8ea"), r * 0.14, true)
+					draw_line(c + Vector2(x + r * 0.08, r * 0.55), c + Vector2(x - r * 0.08, r * 0.92), Color("#4f93a0"), r * 0.14, true)
 		"fuel":
 			draw_rect(Rect2(c + Vector2(-r * 0.62, -r * 0.80), Vector2(r * 0.86, r * 1.60)), Ui.CORAL)
 			draw_rect(Rect2(c + Vector2(-r * 0.45, -r * 0.60), Vector2(r * 0.52, r * 0.44)), Ui.CREAM)

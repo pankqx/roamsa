@@ -43,7 +43,6 @@ func _ready() -> void:
 	var cam := Camera3D.new()
 	cam.fov = 28
 	add_child(cam)
-	Ink.on(cam)
 	var out := args[args.size() - 1]
 	match args[0]:
 		"people":

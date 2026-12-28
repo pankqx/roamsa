@@ -10,6 +10,7 @@ uniform vec3 cloud_light = vec3(1.0);
 uniform vec3 cloud_shade = vec3(0.6, 0.65, 0.8);
 uniform float stars = 0.0;
 uniform float space = 0.0;
+uniform float sink = 0.0;  // how far below eye level the sea meets the sky, because the world is round
 uniform vec3 moon_direction = vec3(-0.35, 0.6, -0.55);
 
 varying vec3 dir;
@@ -32,25 +33,41 @@ vec2 around(vec3 d, vec3 centre) {
 	return vec2(length(p), atan(p.y, p.x));
 }
 
-// Long dry-brush strokes across the upper sky, in two flat tones. They all run the same way, like a painted backdrop.
-vec3 strokes(vec3 color, vec3 d, vec3 sun, float pixel) {
+// A dry brush dragged once across the upper sky.
+vec3 strokes(vec3 color, vec3 d, float pixel) {
 	vec2 p = d.xz / (d.y + 0.34);
 	p = mat2(vec2(0.86, 0.51), vec2(-0.51, 0.86)) * p;
 	p.y += sin(p.x * 0.9 + 0.6) * 0.16;
-	vec2 q = vec2(p.x * 0.75 + TIME * 0.0022, p.y * 6.2);
-	float body = value_noise(q) * 0.60 + value_noise(q * vec2(2.2, 2.4) + 7.0) * 0.28 + value_noise(q * vec2(1.1, 7.0) + 2.0) * 0.12;
-	float w = pixel * 7.0 / (d.y + 0.34) + 0.006;
-	float cut = mix(0.70, 0.44, cloud_cover);
-	float show = smoothstep(0.05, 0.22, d.y);
-	float glow_side = smoothstep(-0.4, 0.9, dot(d, sun));
-	vec3 under = mix(cloud_shade, mix(sky_top, sky_horizon, 0.45), 0.40);
-	vec3 over = mix(mix(sky_horizon, cloud_light, 0.62), cloud_light, glow_side);
-	color = mix(color, under, smoothstep(cut - 0.11 - w, cut - 0.11 + w, body) * show * 0.55);
-	return mix(color, over, smoothstep(cut - w, cut + w, body) * show * 0.88);
+	float body = value_noise(vec2(p.x * 0.75 + TIME * 0.0022, p.y * 5.0)) * 0.66 + value_noise(vec2(p.x * 2.6, p.y * 17.0) + 7.0) * 0.34;
+	float w = pixel * 7.0 / (d.y + 0.34) + 0.03;
+	float cut = mix(0.76, 0.46, cloud_cover);
+	return mix(color, cloud_light, smoothstep(cut - w, cut + w, body) * smoothstep(0.08, 0.30, d.y) * 0.50);
+}
+
+// Hills far across the water, cut out in planes: cream where the sun is on them, blue where it is not.
+vec4 hills(vec3 d, float rough, float low, float high, float seed, vec3 sun, float pixel) {
+	if (d.y > low + high * 1.15 || d.y < -0.02) {
+		return vec4(0.0);
+	}
+	vec2 way = normalize(d.xz);
+	float bumps = value_noise(way * rough + seed);
+	float peaks = value_noise(way * rough * 4.3 + seed) * 0.34 + value_noise(way * rough * 11.0 + seed) * 0.12;
+	float top = low * 0.4 + high * smoothstep(0.34, 0.86, bumps) * (0.30 + peaks * 1.7) - low * smoothstep(0.46, 0.34, bumps);
+	float cover = 1.0 - smoothstep(top - pixel, top + pixel, d.y);
+	if (cover <= 0.0) {
+		return vec4(0.0);
+	}
+	float around_us = atan(d.x, d.z);
+	float plane = dabs(vec2(around_us * 26.0 + d.y * 34.0, d.y * 80.0) + seed);
+	float lit = smoothstep(0.44, 0.52, plane * 0.6 + 0.4 * value_noise(way * rough * 15.0 + seed + vec2(0.0, d.y * 30.0)) + 0.10 * dot(way, normalize(sun.xz)));
+	vec3 shade = mix(cloud_shade, sky_top, 0.45) * 0.86;
+	vec3 color = mix(shade, mix(sky_horizon, vec3(0.90, 0.72, 0.58), 0.50) * dot(sky_horizon, vec3(0.37)), lit * 0.80);
+	// The foot disappears in the haze.
+	return vec4(mix(sky_horizon, color, smoothstep(-0.02, top * 0.75 + 0.004, d.y) * 0.80), cover);
 }
 
 // A bank of heaped clouds standing on the horizon. Every heap is a pile of round puffs,
-// and each puff has a lit side, a middle tone and a shaded foot.
+// and each puff is dabbed on with a flat brush: cream on the lit side, peach between, blue in the shade.
 // Works from the front puff to the back one and stops as soon as nothing behind can show.
 // Returns colour (already multiplied by cover) and cover.
 vec4 heap(vec3 d, float count, float floor_y, float seed, vec3 sun, float pixel) {
@@ -78,6 +95,9 @@ vec4 heap(vec3 d, float count, float floor_y, float seed, vec3 sun, float pixel)
 	float across = fract(sun_turn - turn + 0.5) - 0.5;
 	vec2 light = normalize(vec2(clamp(across * 9.0, -1.0, 1.0), 0.35 + clamp(sun.y, 0.0, 1.0)));
 	float w = pixel / unit * 1.2 + 0.004;
+	float dab = dabs(vec2(x, y) * vec2(3.2, 3.0) + seed);
+	float small = dabs(vec2(x, y) * vec2(6.5, 5.0) + seed + 30.0);
+	vec3 peach = mix(cloud_light * vec3(0.96, 0.84, 0.74), cloud_shade, 0.18);
 	vec4 result = vec4(0.0);
 	for (int row = 0; row < 4; row++) {
 		for (int i = 2; i >= 0; i--) {
@@ -96,12 +116,12 @@ vec4 heap(vec3 d, float count, float floor_y, float seed, vec3 sun, float pixel)
 			if (middle > 1.12) {
 				continue;
 			}
-			// The outline is not a perfect circle: a hand drew it.
-			float rim = middle + 0.045 * sin(atan(local.y, local.x) * 5.0 + r1 * 20.0);
+			// The outline is made of dabs, not of circles.
+			float rim = middle + 0.11 * (dab - 0.5) + 0.07 * (small - 0.5) - 0.04;
 			float edge = 1.0 - smoothstep(1.0 - w / radius, 1.0 + w / radius, rim);
-			float k = w * 1.4 / radius;
-			vec3 tone = mix(cloud_shade, mix(cloud_shade, cloud_light, 0.62), 1.0 - smoothstep(-k, k, length(local - light * 0.42) - 0.98 - 0.10 * float(row)));
-			tone = mix(tone, cloud_light, 1.0 - smoothstep(-k, k, length(local - light * 0.62) - 0.80 - 0.06 * float(row)));
+			float sunny = dot(local, light) * 0.72 + (dab - 0.5) * 0.62 + (small - 0.5) * 0.34 - 0.08 * float(row);
+			vec3 tone = mix(cloud_shade, peach, smoothstep(-0.20, -0.12, sunny));
+			tone = mix(tone, cloud_light, smoothstep(0.10, 0.18, sunny));
 			result += vec4(tone, 1.0) * edge * (1.0 - result.a);
 		}
 	}
@@ -139,7 +159,7 @@ vec3 rangoli(vec3 color, vec3 d, vec3 sun, float day, float pixel) {
 	vec2 s = around(d, sun);
 	float a = s.y + TIME * 0.03;
 	float e = pixel * 1.5;
-	vec3 deep = mix(sun_tint, vec3(1.0, 0.36, 0.18), 0.62);
+	vec3 deep = mix(sun_tint, vec3(0.94, 0.60, 0.36), 0.62);
 	vec3 pattern = mix(sun_tint, vec3(1.0, 0.92, 0.66), 0.62);
 	pattern = mix(pattern, deep, smoothstep(-e, e, s.x - (0.098 + 0.014 * abs(cos(a * 8.0)))));
 	float beads = 1.0 - smoothstep(-e, e, length(vec2(s.x - 0.080, (fract(a * 16.0 / TAU) - 0.5) * 0.031)) - 0.0052);
@@ -152,7 +172,7 @@ vec3 rangoli(vec3 color, vec3 d, vec3 sun, float day, float pixel) {
 
 // High above the city, where the menu's little planet floats: open blue, with clouds far below.
 vec3 high_sky(vec3 d, vec3 sun, float pixel) {
-	vec3 color = mix(mix(sky_horizon, sky_top, 0.25), sky_top, smoothstep(-0.75, 0.50, d.y));
+	vec3 color = mix(sky_horizon, sky_top, smoothstep(-0.70, 0.30, d.y));
 	const float FLOOR = -0.62;
 	vec4 bank = heap(d, 34.0, FLOOR, 23.0, sun, pixel);
 	return color * (1.0 - bank.a) + bank.rgb;
@@ -164,6 +184,8 @@ void fragment() {
 	// How much sky one pixel covers. Taken here, because derivatives are not reliable inside branches.
 	float pixel = (length(dFdx(d)) + length(dFdy(d))) * 0.6;
 	vec3 color = vec3(0.0);
+	vec3 eye = d;
+	d.y += sink * (1.0 - space);
 	if (space < 0.99) {
 		vec4 near = d.y > -0.02 ? heap(d, 47.0, 0.105, 47.0, sun, pixel) : vec4(0.0);
 		if (near.a < 0.995) {
@@ -178,17 +200,21 @@ void fragment() {
 				color = rangoli(color, d, sun, day, pixel);
 			}
 			if (d.y > 0.05) {
-				color = strokes(color, d, sun, pixel);
+				color = strokes(color, d, pixel);
 			}
 			if (d.y > -0.02) {
 				vec4 far = heap(d, 88.0, 0.030, 11.0, sun, pixel);
 				color = color * (1.0 - far.a) + mix(far.rgb, sky_horizon * far.a, 0.38);
+				vec4 back = hills(d, 2.1, 0.020, 0.120, 3.0, sun, pixel);
+				color = mix(color, mix(back.rgb, sky_horizon, 0.30), back.a);
+				vec4 front = hills(d, 3.4, 0.010, 0.060, 41.0, sun, pixel);
+				color = mix(color, front.rgb, front.a);
 			}
 		}
 		color = color * (1.0 - near.a) + near.rgb;
 	}
 	if (space > 0.01) {
-		color = mix(color, high_sky(d, sun, pixel), space);
+		color = mix(color, high_sky(eye, sun, pixel), space);
 	}
-	ALBEDO = color;
+	ALBEDO = color * paper(FRAGCOORD.xy);
 }

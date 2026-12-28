@@ -4,11 +4,11 @@ render_mode world_vertex_coords, ambient_light_disabled, specular_disabled, cull
 #include "print.gdshaderinc"
 
 uniform sampler2D depth_texture : hint_depth_texture, filter_nearest;
-uniform vec3 shallow : source_color = vec3(0.30, 0.86, 0.82);
-uniform vec3 deep : source_color = vec3(0.04, 0.38, 0.62);
+uniform vec3 shallow : source_color = vec3(0.46, 0.70, 0.66);
+uniform vec3 deep : source_color = vec3(0.10, 0.34, 0.37);
 uniform float wave_height = 0.16;
 uniform float foam_width = 1.1;
-uniform float pattern_size = 1.7;
+uniform float pattern_size = 1.0;
 
 varying vec3 flat_pos;
 varying float night;
@@ -52,23 +52,24 @@ void fragment() {
 	vec3 water = mix(shallow, deep, smoothstep(0.3, 7.0, thickness)) * mix(1.0, 0.16, night);
 	water *= 0.45 + 0.75 * dot(sky_horizon, vec3(0.333));
 	vec3 color = mix(water, sky, 0.10 + fresnel * 0.62);
-	// Printed waves: rows of scales with a pale crest and rings inside, riding on the swell.
-	float size = pattern_size * exp2(floor(log2(max(length(VERTEX), 10.0) / 22.0)));
-	vec2 q = p / size + vec2(sin(TIME * 0.35 + p.y * 0.2) * 0.12, TIME * 0.05) + vec2(a - 0.5, b - 0.5) * 0.30;
-	vec2 cell = scales(q);
-	float e = (fwidth(q.x) + fwidth(q.y)) * 0.8 + 0.01;
-	float crest = 1.0 - smoothstep(0.08, 0.08 + e, cell.x);
-	float rings = 1.0 - smoothstep(0.025, 0.025 + e, abs(cell.x - 0.30));
-	rings = max(rings, 1.0 - smoothstep(0.025, 0.025 + e, abs(cell.x - 0.52)));
-	float show = 1.0 - smoothstep(0.16, 0.50, e);
-	color *= mix(1.0, mix(0.86, 1.12, cell.y), show);
-	color = mix(color, mix(shallow * 1.25 + 0.15, sky_horizon, 0.4) * mix(1.0, 0.30, night), (crest * 0.38 + rings * 0.12) * show);
-	// Sparkles towards the sun, drawn as chunky cells to match the toy look.
-	float glint = pow(max(dot(r, normalize(sun_direction + vec3(0.0, 0.02, 0.0))), 0.0), 90.0);
-	color += vec3(1.0, 0.86, 0.6) * smoothstep(0.35, 0.6, glint + ripple * 0.35 * step(0.03, glint)) * smoothstep(-0.05, 0.05, sun_direction.y);
+	// Long flat strokes lying on the swell: some deep, some pale, and towards the sun a few of cream.
+	float far = length(VERTEX);
+	float size = 0.8 * pattern_size * exp2(floor(log2(max(far, 12.0) / 12.0)));
+	vec2 q = p / size * vec2(0.42, 1.15) + vec2(sin(TIME * 0.30 + p.y * 0.17) * 0.22 + TIME * 0.03, (a - 0.5) * 0.7);
+	float row = floor(q.y);
+	q.x += hash12(vec2(row, 1.3)) * 11.0 + TIME * 0.05 * (hash12(vec2(row, 8.1)) - 0.5);
+	vec2 inside = vec2(fract(q.x), fract(q.y)) - 0.5;
+	float stroke = hash12(vec2(floor(q.x), row));
+	// The ends of a stroke run dry.
+	float body = 1.0 - smoothstep(0.30, 0.50, abs(inside.x) + 0.20 * abs(inside.y) + 0.22 * (b - 0.5));
+	color *= mix(1.0, mix(0.84, 1.10, stroke), 0.8);
+	color = mix(color, mix(shallow, sky_horizon, 0.55) * mix(1.0, 0.30, night), smoothstep(0.72, 0.78, stroke) * body * 0.60);
+	float glint = pow(max(dot(r, normalize(sun_direction + vec3(0.0, 0.02, 0.0))), 0.0), 14.0);
+	color = mix(color, vec3(0.99, 0.90, 0.74), smoothstep(0.70, 0.76, stroke * 0.55 + glint * 0.70) * body * smoothstep(-0.05, 0.05, sun_direction.y) * 0.85);
+	color *= paper(FRAGCOORD.xy);
 	float line = foam_width * (0.55 + 0.45 * sin(TIME * 0.9 + p.x * 0.12)) + ripple * 0.8;
 	float foam = (1.0 - smoothstep(line * 0.55, line, thickness)) * step(0.001, thickness);
-	color = mix(color, vec3(1.0) * mix(1.0, 0.35, night), foam * 0.85);
+	color = mix(color, vec3(0.98, 0.94, 0.84) * mix(1.0, 0.35, night), foam * 0.85);
 	ALBEDO = vec3(0.0);
 	EMISSION = color;
 	ALPHA = clamp(smoothstep(0.0, 0.5, thickness) * 0.94 + foam, 0.0, 1.0);

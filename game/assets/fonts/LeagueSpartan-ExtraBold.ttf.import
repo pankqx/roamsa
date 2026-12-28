@@ -2,13 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://dmt6yc48hmjxs"
-path="res://.godot/imported/LilitaOne-Regular.ttf-3fc5417b202255ea31131e19ae8ead4f.fontdata"
+uid="uid://cwvrtvrfy4ov5"
+path="res://.godot/imported/LeagueSpartan-ExtraBold.ttf-d043eaad6e867ab4335ad8d7f7866589.fontdata"
 
 [deps]
 
-source_file="res://assets/fonts/LilitaOne-Regular.ttf"
-dest_files=["res://.godot/imported/LilitaOne-Regular.ttf-3fc5417b202255ea31131e19ae8ead4f.fontdata"]
+source_file="res://assets/fonts/LeagueSpartan-ExtraBold.ttf"
+dest_files=["res://.godot/imported/LeagueSpartan-ExtraBold.ttf-d043eaad6e867ab4335ad8d7f7866589.fontdata"]
 
 [params]
 

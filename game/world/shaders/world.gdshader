@@ -13,12 +13,15 @@ varying vec3 flat_pos;
 varying vec3 flat_normal;
 varying vec2 block; // where the printing block lands, in metres
 varying float seen_from;
+varying vec3 base;
+varying float dab;
 
 void vertex() {
 	kind = int(UV.x + 0.5);
 	param = UV.y;
 	vec3 p = VERTEX;
 	flat_normal = NORMAL;
+	base = vertex_paint(COLOR.rgb, OUTPUT_IS_SRGB);
 	if (kind == 5) {
 		float t = TIME * (0.9 + wind * 0.5);
 		p.x += (sin(t + p.x * 0.35 + p.z * 0.2) + 0.4 * sin(t * 2.3 + p.z)) * 0.07 * param * wind;
@@ -48,56 +51,25 @@ vec3 sky_reflection(vec3 view_ws, vec3 n_ws) {
 	return mix(sky, sky_horizon * 1.15, cloud * 0.6);
 }
 
-// Painted walls carry a large tone-on-tone motif, like the frescoed mansions of Shekhawati.
-vec3 fresco(vec3 paint) {
-	float colour = max(max(paint.r, paint.g), paint.b) - min(min(paint.r, paint.g), paint.b);
-	vec2 id;
-	vec2 c = half_drop(block * vec2(0.95, 0.80), id);
-	float aa = fwidth(block.x) + fwidth(block.y) * 0.5 + 0.004;
-	float petals = 1.0 - smoothstep(-aa, aa, flower(c, 0.19, 4.0));
-	float eye = 1.0 - smoothstep(-aa, aa, length(c) - 0.045);
-	float seeds = 1.0 - smoothstep(-aa, aa, abs(length(c) - 0.30) - 0.012);
-	seeds *= step(0.35, sin(atan(c.y, c.x) * 12.0));
-	float motif = max(petals - eye, seeds) * smoothstep(0.10, 0.30, colour) * (1.0 - smoothstep(35.0, 110.0, seen_from));
-	return mix(paint, paint * vec3(0.70, 0.62, 0.80), motif * 0.45);
-}
-
-// Every leaf is drawn: overlapping scales with an ink rim.
+// Leaves are clumps of dabs: cool in the depth of the tree, olive in the middle, ochre where the sun touches.
 vec3 leaves(vec3 paint, vec3 facing) {
 	vec2 p = facing.y > 0.6 ? flat_pos.xz : vec2(facing.x > facing.z ? flat_pos.z : flat_pos.x, flat_pos.y);
-	p *= 2.3;
-	float detail = 1.0 - smoothstep(0.16, 0.55, fwidth(p.x) + fwidth(p.y) * 0.5);
-	vec2 cell = scales(p);
-	float rim = 1.0 - smoothstep(0.05, 0.14 + fwidth(cell.x), cell.x);
-	paint *= mix(1.0, mix(0.82, 1.20, cell.y), detail);
-	paint = mix(paint, paint * vec3(0.42, 0.40, 0.62), rim * 0.55 * detail);
-	return paint * mix(0.90, 1.10, value_noise(flat_pos.xz * 0.5 + flat_pos.y));
+	float clump = value_noise(p * 0.9 + 5.0) * 0.55 + brush(p * 1.3 + 5.0, seen_from) * 0.45;
+	paint *= mix(0.80, 1.12, clump);
+	paint = mix(paint, paint * vec3(0.72, 0.92, 0.98), smoothstep(0.46, 0.26, clump));
+	return mix(paint, paint * vec3(1.18, 1.08, 0.82), smoothstep(0.58, 0.74, clump));
 }
 
-// A meadow printed in rows: tufts, with a small flower here and there.
+// A meadow in long soft strokes, with a few strokes of straw.
 vec3 meadow(vec3 paint) {
-	paint *= mix(vec3(0.86, 0.92, 0.80), vec3(1.10, 1.05, 0.92), value_noise(flat_pos.xz * 0.16));
-	vec2 id;
-	vec2 c = half_drop(flat_pos.xz * 1.25, id);
-	float w = (fwidth(flat_pos.x) + fwidth(flat_pos.z)) * 0.8;
-	float clear = 1.0 - smoothstep(0.05, 0.22, w);
-	c += (vec2(hash12(id), hash12(id + 9.0)) - 0.5) * 0.30;
-	float blade = 1.0;
-	for (int i = -1; i <= 1; i++) {
-		float lean = float(i);
-		vec2 q = c - vec2(lean * (0.09 + 0.22 * (0.12 + c.y)), 0.0);
-		blade = min(blade, max(abs(q.x) - 0.026, abs(c.y) - 0.13 + 0.03 * abs(lean)));
-	}
-	paint = mix(paint, paint * vec3(0.56, 0.66, 0.62), (1.0 - smoothstep(-w, w, blade)) * 0.75 * clear);
-	if (hash12(id + 31.0) > 0.88) {
-		vec3 petal = hash12(id + 5.0) > 0.5 ? vec3(0.95, 0.30, 0.38) : vec3(1.0, 0.76, 0.22);
-		paint = mix(paint, petal, (1.0 - smoothstep(-w, w, flower(c + vec2(0.0, 0.13), 0.085, 5.0))) * clear);
-	}
-	return paint;
+	paint *= mix(vec3(0.84, 0.92, 0.88), vec3(1.12, 1.04, 0.88), value_noise(flat_pos.xz * 0.11));
+	float stroke = brush(flat_pos.xz * vec2(0.5, 1.1) + 9.0, seen_from);
+	paint *= mix(0.86, 1.10, stroke);
+	return mix(paint, paint * vec3(1.25, 1.14, 0.92), smoothstep(0.76, 0.92, stroke) * 0.5);
 }
 
 void fragment() {
-	vec3 paint = vertex_paint(COLOR.rgb, OUTPUT_IS_SRGB);
+	vec3 paint = base;
 	float ao = COLOR.a;
 	vec3 view_ws = -(INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz;
 	vec3 n_ws = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
@@ -109,16 +81,15 @@ void fragment() {
 	block = facing.y > 0.6 ? flat_pos.xz : (facing.x > facing.z ? flat_pos.zy : flat_pos.xy);
 	seen_from = length(VERTEX);
 
-	// Ink never takes evenly, and close up you can see the cloth.
-	paint *= mix(0.94, 1.05, value_noise(block * 0.45) * 0.65 + value_noise(block * 1.9) * 0.35);
-	float weave = value_noise(block * vec2(70.0, 24.0)) * value_noise(block.yx * vec2(70.0, 24.0));
-	paint *= 1.0 + (weave - 0.25) * 0.16 * (1.0 - smoothstep(4.0, 16.0, seen_from));
+	dab = brush(block, seen_from);
+	paint = laid_on(paint, dab);
+	if (seen_from < 26.0) {
+		// Up close you can see the bristles.
+		float bristle = value_noise(block * mat2(vec2(0.93, 0.36), vec2(-0.36, 0.93)) * vec2(3.0, 34.0));
+		paint *= 1.0 + (bristle - 0.5) * 0.13 * (1.0 - smoothstep(8.0, 26.0, seen_from));
+	}
 
-	if (kind == 0) {
-		if (facing.y < 0.4) {
-			paint = fresco(paint);
-		}
-	} else if (kind == 1) {
+	if (kind == 1) {
 		gloss = 1.0;
 		paint = mix(paint, sky_reflection(view_ws, n_ws), 0.10 + fresnel * 0.45);
 	} else if (kind == 2) {
@@ -173,6 +144,7 @@ void fragment() {
 	vec3 ambient = toy_ambient(n_ws.y, night);
 	vec3 rim = sky_horizon * fresnel * 0.12 * occlusion;
 
+	paint *= paper(FRAGCOORD.xy);
 	ALBEDO = paint * mix(0.74, 1.0, ao);
 	EMISSION = ALBEDO * ambient * occlusion + rim * paint + glow;
 	ROUGHNESS = 1.0 - gloss * 0.8;
@@ -182,10 +154,9 @@ void fragment() {
 
 void light() {
 	float lit = toy_ramp(dot(NORMAL, LIGHT)) * clamp(ATTENUATION, 0.0, 1.0);
-	// Glass stays smooth. Everything else is painted.
+	// Glass stays smooth. Everything else is painted in planes.
 	if (LIGHT_IS_DIRECTIONAL && kind != 2) {
-		float flat_wash = painted(toy_ramp(dot(NORMAL, LIGHT)), block, abs(flat_normal.y) > 0.6 ? 0.0 : 0.10);
-		lit = flat_wash * smoothstep(0.30, 0.62, ATTENUATION + (value_noise(block * 2.6) - 0.5) * 0.22);
+		lit = painted(toy_ramp(dot(NORMAL, LIGHT)), dab, 0.20) * smoothstep(0.34, 0.58, ATTENUATION + (dab - 0.5) * 0.24);
 	}
 	DIFFUSE_LIGHT += lit * LIGHT_COLOR / PI;
 	float shine = 1.0 - ROUGHNESS;

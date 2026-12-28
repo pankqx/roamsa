@@ -291,9 +291,10 @@ func test_there_is_no_evening() -> void:
 		GameClock.hour = wanted
 		check(GameClock.hour < GameClock.EVENING or GameClock.hour >= GameClock.NIGHT, "asking for %.1f gives %.1f" % [wanted, GameClock.hour])
 	for key: Array in Atmosphere.DAY:
-		for i: int in [1, 2]:
-			var color := Color(key[i])
-			check(color.b >= color.r, "the sky at %.1f is blue, not orange" % key[0])
+		var top := Color(key[1])
+		var horizon := Color(key[2])
+		check(top.b > top.r + 0.15 and top.g > top.r, "the sky at %.1f is teal above" % key[0])
+		check(horizon.s < 0.25 and horizon.v > 0.88 and horizon.r - horizon.g < 0.08, "and pale cream below, never orange or pink")
 
 
 func test_shift_rules_and_pay() -> void:

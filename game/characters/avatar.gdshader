@@ -19,11 +19,48 @@ varying float shine_in;
 varying float night;
 varying vec2 cloth;
 varying float seen_from;
+varying vec3 dye_1;
+varying vec3 dye_2;
+varying vec3 dye_3;
+
+// The poster has eight colours, and every dye leans towards the nearest one. Models get this when they are built, see tools/blender/kit.py.
+vec3 poster(vec3 c) {
+	float hi = max(c.r, max(c.g, c.b));
+	float lo = min(c.r, min(c.g, c.b));
+	float d = hi - lo;
+	float hue = 0.0;
+	if (d > 0.001) {
+		if (hi == c.r) { hue = mod((c.g - c.b) / d, 6.0); }
+		else if (hi == c.g) { hue = (c.b - c.r) / d + 2.0; }
+		else { hue = (c.r - c.g) / d + 4.0; }
+	}
+	hue *= 60.0;
+	const float AT[9] = float[](0.0, 24.0, 44.0, 105.0, 168.0, 208.0, 256.0, 330.0, 360.0);
+	const vec3 TO[9] = vec3[](vec3(0.72, 0.29, 0.21), vec3(0.86, 0.54, 0.34), vec3(0.92, 0.75, 0.45), vec3(0.47, 0.54, 0.30), vec3(0.25, 0.52, 0.50), vec3(0.42, 0.60, 0.67), vec3(0.66, 0.54, 0.56), vec3(0.84, 0.50, 0.43), vec3(0.72, 0.29, 0.21));
+	vec3 full = TO[0];
+	for (int i = 0; i < 8; i++) {
+		if (hue >= AT[i] && hue <= AT[i + 1]) {
+			full = mix(TO[i], TO[i + 1], (hue - AT[i]) / (AT[i + 1] - AT[i]));
+		}
+	}
+	float sat = d / max(hi, 0.001);
+	vec3 grey = mix(vec3(0.10, 0.13, 0.14), vec3(0.94, 0.88, 0.75), hi);
+	vec3 strong = mix(full * vec3(0.30, 0.34, 0.38), full * 1.10, pow(hi, 1.5));
+	return mix(grey, strong, smoothstep(0.04, 0.62, sat));
+}
+
+// Clothes are dyed with the poster's colours. Skin and hair keep their own.
+vec3 dye(vec3 color) {
+	return skin_glow > 0.0 || is_hair ? color : mix(color, poster(color), 0.75);
+}
 
 void vertex() {
 	slot = int(UV.x + 0.5);
 	shine_in = UV.y;
 	cloth = UV2;
+	dye_1 = dye(tint_1);
+	dye_2 = dye(tint_2);
+	dye_3 = dye(tint_3);
 	vec3 up;
 	vec3 n = NORMAL;
 	VERTEX = planet_wrap(VERTEX, n, up);
@@ -69,31 +106,28 @@ void fragment() {
 	vec3 shade = vertex_paint(COLOR.rgb, OUTPUT_IS_SRGB);
 	vec3 paint = shade;
 	if (slot == 1) {
-		vec3 dye = tint_1;
-		if (print_id > 0) {
-			dye = mix(tint_1, tint_3, cloth_print(cloth));
-		}
-		paint *= dye;
+		paint *= print_id > 0 ? mix(dye_1, dye_3, cloth_print(cloth)) : dye_1;
 		if (is_hair) {
 			// Strands are drawn in two flat tones that follow the lock.
 			float strand = value_noise(vec2(cloth.x * 1.15, cloth.y * 0.05)) * 0.7 + value_noise(vec2(cloth.x * 2.9 + 4.0, cloth.y * 0.09)) * 0.3;
 			float sharp = fwidth(strand) + 0.01;
-			paint = mix(paint * vec3(0.42, 0.38, 0.56), paint, smoothstep(0.40 - sharp, 0.40 + sharp, strand));
+			paint = mix(paint * vec3(0.52, 0.52, 0.60), paint, smoothstep(0.40 - sharp, 0.40 + sharp, strand));
 			paint = mix(paint, paint * 1.55 + vec3(0.018, 0.010, 0.008), smoothstep(0.66 - sharp, 0.66 + sharp, strand) * 0.8);
 		}
 	} else if (slot == 2) {
-		paint *= tint_2;
+		paint *= dye_2;
 	} else if (slot == 3) {
-		paint *= tint_3;
+		paint *= dye_3;
 	}
+	paint = laid_on(paint, dabs(cloth * vec2(0.11, 0.075)) * 0.7 + 0.15) * paper(FRAGCOORD.xy);
 	float ao = COLOR.a;
 	vec3 n_ws = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	float facing = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
 	float occlusion = mix(0.62, 1.0, ao);
 	ALBEDO = paint * mix(0.86, 1.0, ao);
-	// Shade is violet, with one darker wash on the side that faces away from the sun.
+	// Shade is cool, with one darker wash on the side that faces away from the sun.
 	float away = dot(n_ws, normalize(sun_direction)) + (value_noise(cloth * 0.16) - 0.5) * 0.16;
-	vec3 shade_wash = mix(vec3(0.78, 0.60, 0.86), vec3(1.06, 0.90, 1.10), smoothstep(-0.42, -0.36, away));
+	vec3 shade_wash = mix(vec3(0.80, 0.80, 0.86), vec3(1.02, 0.98, 0.98), smoothstep(-0.44, -0.34, away));
 	shade_wash = mix(shade_wash, vec3(1.02, 1.00, 1.08), night * 0.6);
 	// A clean band of light along the edge.
 	float rim_shape = smoothstep(0.60, 0.66, 1.0 - facing) * smoothstep(-0.25, 0.25, n_ws.y + 0.35);

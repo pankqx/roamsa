@@ -58,14 +58,10 @@ vec3 vertex_paint(vec3 color, bool output_is_srgb) {
 	return mix(color * 12.92, 1.055 * pow(max(color, vec3(0.0)), vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), color));
 }
 
-// Light in the shade: sky from above, warm bounce from below. Generous on purpose, this world has no black shadows.
+// Light in the shade: cool blue from the sky, warm cream bounced up from the ground. This world has no black shadows.
 vec3 toy_ambient(float normal_y, float night) {
 	float level = dot(sky_horizon, vec3(0.30, 0.42, 0.28));
-	vec3 sky = mix(mix(sky_horizon, sky_top, 0.22), vec3(level), 0.60);
-	vec3 bounce = vec3(1.02, 0.82, 0.86) * level * 0.76;
-	vec3 ambient = mix(bounce, sky, normal_y * 0.5 + 0.5) * vec3(0.84, 0.75, 0.97);
-	// When the sky burns orange the shade turns violet, as a painter would lay it.
-	float burning = clamp((sky_horizon.r - sky_horizon.b) * 1.5, 0.0, 1.0);
-	ambient *= mix(vec3(1.0), vec3(0.92, 0.84, 1.42), burning);
-	return ambient + vec3(0.080, 0.078, 0.18) * night;
+	vec3 from_sky = vec3(0.67, 0.78, 0.87) * level;
+	vec3 bounce = vec3(0.90, 0.81, 0.73) * level;
+	return mix(bounce, from_sky, smoothstep(-0.9, 0.5, normal_y)) * 0.98 + vec3(0.030, 0.070, 0.110) * night;
 }

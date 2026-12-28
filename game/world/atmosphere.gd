@@ -3,14 +3,14 @@ extends Node3D
 ## Sun, moon, sky, fog, rain and grading. Reads GameClock and draws the result.
 
 ## The daytime sky by the hour: top, horizon, light colour, light energy, cloud light, cloud shade.
-## Blue from morning to afternoon. Please keep it that way: ROAMSA has no sunsets, and no orange or violet skies.
+## Morning all day long: teal that fades to cream. Please keep it that way: ROAMSA has no sunsets, and no orange, pink or violet skies.
 const DAY := [
-	[6.0, "#58a8e8", "#d8f0f6", "#fff0d6", 0.60, "#ffffff", "#b4c4e2"],
-	[8.5, "#3f92de", "#c2e6f2", "#fff1d4", 0.62, "#ffffff", "#b0bfe0"],
-	[12.0, "#2f7fd2", "#aed8ee", "#fff2d8", 0.63, "#ffffff", "#b0b9de"],
-	[16.0, "#3686d6", "#b6def0", "#ffeecb", 0.64, "#ffffff", "#b0b9de"],
+	[6.0, "#8fbcc4", "#f4e6c8", "#fff0d6", 0.36, "#fbeeda", "#b3c2c4"],
+	[8.5, "#7fb2bd", "#f1e4c6", "#fff1da", 0.38, "#fbeeda", "#aebfc3"],
+	[12.0, "#74abb8", "#ece3c9", "#fff2de", 0.39, "#fbefdd", "#abbdc3"],
+	[16.0, "#7db0bb", "#f0e3c4", "#fff0d6", 0.38, "#fbeeda", "#aebfc3"],
 ]
-const NIGHT := [0.0, "#1c1a5c", "#4a3f8f", "#a8b0ff", 0.46, "#5b4fa2", "#2c2870"]
+const NIGHT := [0.0, "#16293f", "#3f5f78", "#a9c6dc", 0.46, "#4d6a84", "#22384f"]
 const MOON := Vector3(-0.42, 0.72, 0.55)
 
 ## When set, the menu controls the sun instead of the clock.
@@ -48,9 +48,9 @@ func _ready() -> void:
 	environment.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 	environment.fog_enabled = true
 	environment.fog_mode = Environment.FOG_MODE_DEPTH
-	environment.fog_depth_begin = 85.0
-	environment.fog_depth_end = 620.0
-	environment.fog_depth_curve = 1.4
+	environment.fog_depth_begin = 45.0
+	environment.fog_depth_end = 480.0
+	environment.fog_depth_curve = 1.1
 	environment.fog_density = 0.55
 	environment.fog_sky_affect = 0.0
 	environment.glow_enabled = true
@@ -59,9 +59,6 @@ func _ready() -> void:
 	environment.glow_bloom = 0.0
 	environment.glow_hdr_threshold = 0.92
 	environment.glow_blend_mode = Environment.GLOW_BLEND_MODE_SCREEN
-	environment.adjustment_enabled = true
-	environment.adjustment_saturation = 1.10
-	environment.adjustment_contrast = 1.06
 	var world := WorldEnvironment.new()
 	world.environment = environment
 	add_child(world)
@@ -137,22 +134,21 @@ func refresh() -> void:
 	sun.shadow_enabled = not (_simple and space > 0.5)
 
 	RenderingServer.global_shader_parameter_set("sun_direction", direction)
-	RenderingServer.global_shader_parameter_set("sky_top", _linear(top))
-	RenderingServer.global_shader_parameter_set("sky_horizon", _linear(horizon))
+	RenderingServer.global_shader_parameter_set("sky_top", _paint(top))
+	RenderingServer.global_shader_parameter_set("sky_horizon", _paint(horizon))
 	environment.background_color = horizon
 	environment.fog_light_color = horizon
-	environment.fog_density = lerpf(0.38, 0.80, GameClock.rain)
+	environment.fog_density = lerpf(0.52, 0.82, GameClock.rain)
 	environment.ambient_light_color = horizon
-	_sky.set_shader_parameter("sun_tint", _linear(light))
+	_sky.set_shader_parameter("sun_tint", _paint(light))
 	_sky.set_shader_parameter("cloud_cover", 0.34 if holiday else GameClock.cloud_cover)
-	_sky.set_shader_parameter("cloud_light", _linear((paint.call(5) as Color).lerp(horizon, gloom * 0.5)))
-	_sky.set_shader_parameter("cloud_shade", _linear((paint.call(6) as Color).lerp(top, gloom * 0.5)))
+	_sky.set_shader_parameter("cloud_light", _paint((paint.call(5) as Color).lerp(horizon, gloom * 0.5)))
+	_sky.set_shader_parameter("cloud_shade", _paint((paint.call(6) as Color).lerp(top, gloom * 0.5)))
 	_sky.set_shader_parameter("stars", (1.0 - smoothstep(-0.22, 0.0, direction.y)) * (1.0 - gloom))
 	_sky.set_shader_parameter("space", space)
+	if camera:
+		_sky.set_shader_parameter("sink", minf(sqrt(2.0 * maxf(camera.global_position.y + 6.0, 1.0) / Planet.radius), 0.4))
 	_sky.set_shader_parameter("moon_direction", MOON if by_moon else Vector3(0.5, 0.45, -0.7))
-	var after_dark := 0.0 if fixed_sun != Vector3.ZERO else 1.0 - smoothstep(-0.10, 0.10, direction.y)
-	get_tree().call_group("ink", "set_night", after_dark)
-	get_tree().call_group("ink", "set_reach", 900.0 if space > 0.5 else 260.0)
 	_rain.emitting = GameClock.rain > 0.05 and space < 0.5 and not holiday
 	_rain.amount_ratio = clampf(GameClock.rain, 0.05, 1.0)
 
@@ -201,6 +197,6 @@ func _make_rain() -> void:
 	add_child(_rain)
 
 
-static func _linear(color: Color) -> Vector3:
-	var c := color.srgb_to_linear()
-	return Vector3(c.r, c.g, c.b)
+## The Compatibility renderer shows shader colours as they are, so they are passed on untouched.
+static func _paint(color: Color) -> Vector3:
+	return Vector3(color.r, color.g, color.b)

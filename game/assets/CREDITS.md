@@ -2,8 +2,8 @@
 
 | File | What | Author | Licence |
 |---|---|---|---|
-| `fonts/LilitaOne-Regular.ttf` | Lilita One | Juan Montoreano | [SIL Open Font Licence 1.1](fonts/LilitaOne-OFL.txt) |
-| `fonts/Baloo2.ttf` | Baloo 2 | Ek Type | [SIL Open Font Licence 1.1](fonts/Baloo2-OFL.txt) |
+| `fonts/LeagueSpartan-ExtraBold.ttf` | League Spartan | The League Spartan Project Authors | [SIL Open Font Licence 1.1](fonts/LeagueSpartan-OFL.txt) |
+| `fonts/Jost.ttf` | Jost | The Jost Project Authors | [SIL Open Font Licence 1.1](fonts/Jost-OFL.txt) |
 
 The game runs on the [Godot Engine](https://godotengine.org/license), © 2014-present Godot Engine contributors, © 2007-2014 Juan Linietsky, Ariel Manzur, under the MIT
 licence. Its parts and their licences are listed at [godotengine.org/license](https://godotengine.org/license).

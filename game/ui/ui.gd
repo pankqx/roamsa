@@ -1,40 +1,53 @@
 class_name Ui
-## Shared look for every screen: chunky, bright, solid. No glass, no thin grey text.
+## Shared look for every screen: a printed travel ticket. Flat colour, square corners, strong type. No glass, no thin grey text.
 
-const INK := Color("#1c1746")
-const DEEP := Color("#2b2463")
-const CREAM := Color("#fff4e2")
-const SAND := Color("#f3dfc1")
-const GOLD := Color("#ffb703")
-const CORAL := Color("#ff5d3b")
-const TEAL := Color("#12a39b")
-const ROSE := Color("#f2416b")
-const MUTED := Color("#6a628f")
+const INK := Color("#17302f")
+const DEEP := Color("#234a48")
+const CREAM := Color("#fbf1dc")
+const SAND := Color("#ead9b8")
+const GOLD := Color("#e2a440")
+const CORAL := Color("#b8402a")
+const TEAL := Color("#2f7f7a")
+const ROSE := Color("#c8614f")
+const MUTED := Color("#62746c")
 
 static var _theme: Theme
 static var _body: FontVariation
+static var _strong: FontVariation
 
 
 static func display_font() -> Font:
-	return preload("res://assets/fonts/LilitaOne-Regular.ttf")
+	return preload("res://assets/fonts/LeagueSpartan-ExtraBold.ttf")
 
 
-static func body_font(weight := 600) -> Font:
+static func body_font() -> Font:
 	if _body == null:
-		_body = FontVariation.new()
-		_body.base_font = preload("res://assets/fonts/Baloo2.ttf")
-		_body.variation_opentype = {"wght": weight}
+		_body = _jost(540)
 	return _body
+
+
+## For words that lie on the picture itself.
+static func strong_font() -> Font:
+	if _strong == null:
+		_strong = _jost(740)
+	return _strong
+
+
+static func _jost(weight: int) -> FontVariation:
+	var font := FontVariation.new()
+	font.base_font = preload("res://assets/fonts/Jost.ttf")
+	font.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): weight}
+	return font
 
 
 static func box(color: Color, radius := 20, pad := 16, lip := 0, lip_color := Color.TRANSPARENT) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
 	style.bg_color = color
-	style.set_corner_radius_all(radius)
-	style.corner_detail = 8
+	style.set_corner_radius_all(mini(radius, 6))
+	style.corner_detail = 4
 	style.set_content_margin_all(pad)
 	if lip > 0:
-		style.border_width_bottom = lip
+		style.border_width_bottom = mini(lip, 3)
 		style.border_color = lip_color
 		style.content_margin_bottom = pad + lip * 0.5
 	return style
@@ -97,7 +110,9 @@ static func label(text: String, size := 22, color := INK, display := false) -> L
 
 ## Text drawn over the world needs an outline to stay readable at any hour.
 static func outlined(node: Label, width := 10, color := INK) -> Label:
-	node.add_theme_constant_override("outline_size", width)
+	if not node.has_theme_font_override("font"):
+		node.add_theme_font_override("font", strong_font())
+	node.add_theme_constant_override("outline_size", int(width * 0.7))
 	node.add_theme_color_override("font_outline_color", color)
 	return node
 

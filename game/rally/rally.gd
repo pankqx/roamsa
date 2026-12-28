@@ -50,7 +50,6 @@ func _ready() -> void:
 	camera.far = 3000.0
 	camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	add_child(camera)
-	Ink.on(camera)
 	camera.current = true
 	_backdrop = RallyBackdrop.new()
 	add_child(_backdrop)

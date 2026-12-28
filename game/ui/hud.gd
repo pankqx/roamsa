@@ -70,7 +70,7 @@ func _ready() -> void:
 	_toasts.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	_prompt = PanelContainer.new()
-	_prompt.add_theme_stylebox_override("panel", Ui.box(Ui.INK, 20, 10, 5, Color("#0f0c2c")))
+	_prompt.add_theme_stylebox_override("panel", Ui.box(Ui.INK, 20, 10, 5, Color("#0d2120")))
 	var line := Ui.row(12)
 	_prompt.add_child(line)
 	var key := PanelContainer.new()
@@ -103,7 +103,7 @@ func _ready() -> void:
 	_talk.visible = false
 
 	_ride = PanelContainer.new()
-	_ride.add_theme_stylebox_override("panel", Ui.box(Ui.INK, 24, 16, 6, Color("#0f0c2c")))
+	_ride.add_theme_stylebox_override("panel", Ui.box(Ui.INK, 24, 16, 6, Color("#0d2120")))
 	var dash := Ui.column(6)
 	_ride.add_child(dash)
 	_speed = Ui.label("0 km/h", 40, Ui.CREAM, true)
@@ -136,13 +136,13 @@ func _ready() -> void:
 	_marker.visible = false
 
 	var frame := PanelContainer.new()
-	var edge := Ui.box(Ui.INK, 22, 7, 5, Color("#0f0c2c"))
+	var edge := Ui.box(Ui.INK, 22, 7, 5, Color("#0d2120"))
 	frame.add_theme_stylebox_override("panel", edge)
 	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_map = Minimap.new()
 	_map.player = player
 	_map.goal = goal
-	_map.places = [[Vector3(48, 0, 14), Ui.ROSE.darkened(0.15), "L"], [Vector3(-50, 0, -12), Ui.TEAL.darkened(0.15), "H"], [Vector3(-61.5, 0, 64), Color("#c9541b"), "F"], [Vector3(0, 0, 146), Color("#5a49c4"), "W"]]
+	_map.places = [[Vector3(48, 0, 14), Ui.ROSE.darkened(0.15), "L"], [Vector3(-50, 0, -12), Ui.TEAL.darkened(0.15), "H"], [Vector3(-61.5, 0, 64), Color("#b8402a"), "F"], [Vector3(0, 0, 146), Color("#5f7f94"), "W"]]
 	frame.add_child(_map)
 	add_child(frame)
 	frame.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
@@ -172,7 +172,7 @@ func _ready() -> void:
 
 func _chip(parts: Array) -> PanelContainer:
 	var panel := PanelContainer.new()
-	var style := Ui.box(Ui.INK, 22, 10, 5, Color("#0f0c2c"))
+	var style := Ui.box(Ui.INK, 22, 10, 5, Color("#0d2120"))
 	style.content_margin_left = 16
 	style.content_margin_right = 20
 	panel.add_theme_stylebox_override("panel", style)

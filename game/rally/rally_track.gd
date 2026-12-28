@@ -7,8 +7,8 @@ const DEPTH := 3.2
 const SOLID := 1
 const LOOSE := 4
 const PAINTS := {
-	"coral": ["#ff7a59", "#ffd9a8"], "marigold": ["#ffb52e", "#fff1d2"], "teal": ["#22b3a6", "#d8f7e8"], "rose": ["#ee5a86", "#ffe0e2"],
-	"iris": ["#7566dd", "#e6dcff"], "leaf": ["#4bb35a", "#e9f7c8"], "sky": ["#3f9fe6", "#e2f4ff"], "brick": ["#c8553d", "#ffcf9e"],
+	"coral": ["#c0583f", "#eed8b0"], "marigold": ["#d6a257", "#f0e0bd"], "teal": ["#3f857f", "#ecdfb8"], "rose": ["#c97766", "#eed7c0"],
+	"iris": ["#6a8492", "#ebdcba"], "leaf": ["#76894c", "#e9e1ba"], "sky": ["#6b99ab", "#eadfbc"], "brick": ["#a8503a", "#ebcda2"],
 }
 
 var data := {}

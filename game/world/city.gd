@@ -262,7 +262,7 @@ func _add_rail_beam() -> void:
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var profile: Array[Vector2] = [Vector2(-0.55, -0.45), Vector2(-0.62, 0.0), Vector2(-0.45, 0.42), Vector2(0.45, 0.42), Vector2(0.62, 0.0), Vector2(0.55, -0.45)]
 	var steps := int(_rail_length / 4.0)
-	var paint := Color("#fff1dc").srgb_to_linear()
+	var paint := Color("#efe2c4").srgb_to_linear()
 	for i in steps:
 		var a := _rail_transform(_rail_length * i / steps)
 		var b := _rail_transform(_rail_length * (i + 1) / steps)

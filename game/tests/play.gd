@@ -199,12 +199,12 @@ func play_photos() -> void:
 	Wardrobe.set_body("face", "strong")
 	Wardrobe.equip("beard", "beard_stubble")
 	main._hud.visible = false
-	await _pose(Vector3(-4.5, 0.4, 121), 2.62, -0.02, 17.92, 1.2, "photo_pier")
-	await _pose(Vector3(15.5, 0.4, 20), 0.62, 0.02, 16.6, 1.0, "photo_plaza")
-	await _pose(Vector3(3.4, 0.4, 52), 0.06, 0.03, 9.4, 1.0, "photo_avenue")
-	await _pose(Vector3(40, 0.4, 40), -2.75, 0.0, 20.2, 0.6, "photo_market")
+	await _pose(Vector3(-4.5, 0.4, 121), 2.62, -0.02, 10.6, 1.2, "photo_pier")
+	await _pose(Vector3(15.5, 0.4, 20), 0.62, 0.02, 9.2, 1.0, "photo_plaza")
+	await _pose(Vector3(3.4, 0.4, 52), 0.06, 0.03, 13.2, 1.0, "photo_avenue")
+	await _pose(Vector3(40, 0.4, 40), -2.75, 0.0, 11.4, 0.6, "photo_market")
 	main._hud.visible = true
-	GameClock.hour = 16.7
+	GameClock.hour = 14.2
 	await play_scooter()
 
 

@@ -2,7 +2,7 @@
 import math, random
 from kit import *
 
-FONT = str(__import__("pathlib").Path(__file__).resolve().parents[2] / "game/assets/fonts/LilitaOne-Regular.ttf")
+FONT = str(__import__("pathlib").Path(__file__).resolve().parents[2] / "game/assets/fonts/LeagueSpartan-ExtraBold.ttf")
 CREAM, INK, GOLD, RED, LEAFC, WOOD, STONE = "#fff1dc", "#1b2a49", "#ffb703", "#e4002b", "#4fb34a", "#a8623a", "#e9d8c0"
 CORAL, MARI, TEAL, ROSE, IRIS, MINT, SKY = "#ff8a5b", "#ffd166", "#3fc1c0", "#f25f7a", "#6a5acd", "#9be0b4", "#7cc6f2"
 GLASS = "#7fc4e8"

@@ -5,7 +5,7 @@ extends Control
 
 signal finished(earned: int)
 
-const COLORS := {"teal": Ui.TEAL, "gold": Ui.GOLD, "rose": Ui.ROSE, "violet": Color("#7a63e0")}
+const COLORS := {"teal": Ui.TEAL, "gold": Ui.GOLD, "rose": Ui.ROSE, "violet": Color("#8c7078")}
 const ROOFS: Array[String] = ["dome", "flat", "spire"]
 const FLOORS: Array[int] = [2, 3, 4, 5]
 const CARDS := 14
@@ -51,7 +51,7 @@ class PermitCard:
 			for i in 3:
 				var at := body.position + Vector2(wide * (0.14 + i * 0.28), tall * (f + 0.26))
 				draw_rect(Rect2(at, Vector2(wide * 0.15, tall * 0.52)).grow(2.5), Ui.INK)
-				draw_rect(Rect2(at, Vector2(wide * 0.15, tall * 0.52)), Color("#fff0b8"))
+				draw_rect(Rect2(at, Vector2(wide * 0.15, tall * 0.52)), Color("#f6dc9a"))
 		var top := body.position + Vector2(wide * 0.5, 0)
 		match String(permit["roof"]):
 			"dome":

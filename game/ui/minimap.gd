@@ -5,10 +5,10 @@ extends Control
 const SCALE := 1.55  ## Pixels per metre.
 const ROAD := Color("#fff4e2")
 const LAND := Color("#e9c994")
-const GRASS := Color("#8fcf6a")
+const GRASS := Color("#8fa267")
 const PAVE := Color("#d9c3a0")
 const BLOCK := Color("#b89f80")
-const SEA := Color("#3ab5c6")
+const SEA := Color("#5b9a9c")
 
 var player: Player
 var goal := Callable()
@@ -71,7 +71,7 @@ func _draw() -> void:
 				_blip(spot, Ui.CORAL, "S")
 			elif Rect2(Vector2.ZERO, size).has_point(spot):
 				draw_circle(spot, 5.0, Ui.INK, true, -1, true)
-				draw_circle(spot, 3.4, Color("#4aa8ea"), true, -1, true)
+				draw_circle(spot, 3.4, Color("#4f93a0"), true, -1, true)
 	var target: Array = goal.call() if goal.is_valid() else []
 	if not target.is_empty():
 		_blip(view * Vector2(target[1].x, target[1].z), Ui.ROSE, "!", 13.0)
