@@ -287,7 +287,7 @@ func _process(delta: float) -> void:
 
 
 func _follow_lamps() -> void:
-	var night := 1.0 - smoothstep(-0.10, 0.16, Atmosphere.sun_vector(GameClock.hour).y)
+	var night := GameClock.darkness
 	if night < 0.02:
 		for light in _lamp_lights:
 			light.visible = false

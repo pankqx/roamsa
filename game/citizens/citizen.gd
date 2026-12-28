@@ -172,7 +172,7 @@ func _arrive() -> void:
 
 func _choose_activity() -> void:
 	var roll := randf()
-	if _place in ["plaza", "market"] and GameClock.hour > 17.0 and roll < 0.30:
+	if _place in ["plaza", "market"] and (GameClock.hour > 13.0 or GameClock.is_night()) and roll < 0.30:
 		avatar.set_state("dance")
 	elif _place in ["market", "chai", "shops", "cinema", "plaza"] and roll < 0.55:
 		avatar.set_state("talk")

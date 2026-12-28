@@ -158,7 +158,7 @@ func show_menu() -> void:
 	player.controllable = false
 	rig.active = false
 	GameClock.running = false
-	GameClock.hour = 17.2
+	GameClock.hour = 11.0
 	GameClock.set_weather("clear", true)
 	_tiny_planet()
 	_menu_camera.current = true
@@ -193,7 +193,7 @@ func _start_new() -> void:
 	var creator := Dresser.new(Dresser.Kind.CREATE)
 	creator.confirmed.connect(func() -> void:
 		GameClock.day = 1
-		GameClock.hour = 16.4
+		GameClock.hour = 9.0
 		_reset_positions()
 		_play_opening())
 	_show(creator)
@@ -231,7 +231,7 @@ func _fly_in(first_time: bool) -> void:
 	_show(null)
 	crowd.settle_all()
 	var from := _menu_camera.global_transform
-	var sun_goal := Atmosphere.sun_vector(GameClock.hour)
+	var sun_goal := Atmosphere.light_vector()
 	var home := player.global_position
 	rig.active = true
 	rig.snap()

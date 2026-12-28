@@ -128,11 +128,11 @@ static func random_look() -> Dictionary:
 func _stranger(index: int) -> Dictionary:
 	var homes := ["home_west", "home_east", "home_north"]
 	var days := ["office", "shops", "market", "park", "garden", "court", "beach", "chai"]
-	var evenings := ["plaza", "market", "cinema", "pier", "beach", "gate"]
+	var nights := ["plaza", "market", "cinema", "pier", "beach", "gate"]
 	var home: String = homes.pick_random()
 	return {
 		"id": "stranger_%d" % index, "name": "", "job": "", "look": random_look(),
-		"day": [[randf_range(5.5, 8.5), days.pick_random()], [randf_range(11.0, 13.5), days.pick_random()], [randf_range(15.0, 17.0), days.pick_random()], [randf_range(18.0, 19.5), evenings.pick_random()], [randf_range(22.0, 23.9), home if randf() < 0.7 else "plaza"]],
+		"day": [[randf_range(5.5, 8.5), days.pick_random()], [randf_range(11.0, 13.5), days.pick_random()], [randf_range(14.0, 15.6), days.pick_random()], [randf_range(21.0, 21.6), nights.pick_random()], [randf_range(22.0, 23.9), home if randf() < 0.7 else "plaza"]],
 	}
 
 

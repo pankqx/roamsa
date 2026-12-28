@@ -13,7 +13,7 @@ const OFFICE_DOOR := Vector3(51.0, 44.36, -24.6)
 const LOBBY_DOOR := Vector3(51.0, 0.4, -20.4)
 const DESK_CHAIR := Vector3(51.0, 44.35, -16.92)
 const OFFICE_OPENS := 8.0
-const OFFICE_CLOSES := 18.0
+const OFFICE_CLOSES := 16.0
 const PUMPS := Vector3(-61.5, 0.14, 64.0)
 const DROPS := [
 	["Sun Gate", Vector3(9.0, 0.14, -92.0)], ["the pier", Vector3(-11.0, 0.17, 156.0)], ["Lotus Park pavilion", Vector3(-28.0, 0.16, 55.0)],
@@ -49,7 +49,7 @@ func _ready() -> void:
 	Interactable.make(self, DESK_CHAIR + Vector3(0, 0, -0.3), _desk_prompt, _start_shift, 1.7)
 	_hire_staff()
 	Interactable.make(self, Vector3(51, 0.3, -22.6), "Ask at reception", func(_p: Player) -> void:
-		Events.dialogue_requested.emit("Reception", "Zenith House", "The lifts are behind me. Level 12 needs someone at the permit desk, eight till six."), 2.2)
+		Events.dialogue_requested.emit("Reception", "Zenith House", "The lifts are behind me. Level 12 needs someone at the permit desk, eight till four."), 2.2)
 	for bench: Array in Catalog.city["props"]["bench"]:
 		_seat(Vector3(bench[0], bench[1], bench[2]), deg_to_rad(bench[3]), "Sit", Vector3.INF)
 	for stall: Array in Catalog.city["props"]["chai_stall"]:
@@ -135,7 +135,7 @@ func _start_shift(who: Player) -> void:
 ## The shift is over: the money, the hours, and one shift fewer today.
 func end_shift(pay: int) -> void:
 	_shifts = {"day": GameClock.day, "count": (int(_shifts["count"]) if int(_shifts["day"]) == GameClock.day else 0) + 1}
-	GameClock.hour = minf(GameClock.hour + float(Catalog.balance("economy/shift_hours", 3)), 23.9)
+	GameClock.pass_hours(float(Catalog.balance("economy/shift_hours", 3)))
 	get_tree().call_group("citizen", "settle")
 	if pay > 0 and Ledger.earn(pay, "Shift at Zenith House") == Ledger.OK:
 		Sfx.play("coins", -3.0)

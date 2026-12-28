@@ -47,6 +47,7 @@
   },
   "world": {
     "real_minutes_per_day": 24.0,
+    "night_speed": 2.0,
     "citizens_low": 18,
     "citizens_medium": 34,
     "citizens_high": 50,

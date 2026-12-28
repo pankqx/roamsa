@@ -4,7 +4,7 @@ extends Control
 
 const AREAS := [  # name, x range, z range
 	["Sunwheel Plaza", -27, 27, -27, 27], ["Lantern Market", 11, 78, 11, 78], ["Zenith", 11, 78, -78, -11], ["Marigold", -78, -11, -78, -11],
-	["Lotus Park", -78, -11, 11, 78], ["The Promenade", -96, 96, 95, 109], ["The Pier", -16, 16, 110, 166], ["Sun Gate", -30, 30, -122, -96], ["The Spire", -22, 22, -190, -146], ["Sunset Beach", -118, 118, 109.5, 135],
+	["Lotus Park", -78, -11, 11, 78], ["The Promenade", -96, 96, 95, 109], ["The Pier", -16, 16, 110, 166], ["Sun Gate", -30, 30, -122, -96], ["The Spire", -22, 22, -190, -146], ["Kite Beach", -118, 118, 109.5, 135],
 ]
 
 var player: Player

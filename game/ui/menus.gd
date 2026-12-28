@@ -40,7 +40,7 @@ class MainMenu:
 		if not OS.has_feature("web"):
 			buttons.add_child(Ui.button("Exit", func() -> void: get_tree().quit()))
 		first.grab_focus.call_deferred()
-		var version := Ui.outlined(Ui.label("Version %s · Open source, made by people everywhere" % ProjectSettings.get_setting("application/config/version"), 18, Ui.CREAM), 6)
+		var version := Ui.outlined(Ui.label("Version %s · © 2026 K S Pankaj. All rights reserved." % ProjectSettings.get_setting("application/config/version"), 18, Ui.CREAM), 6)
 		add_child(version)
 		version.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 		version.offset_left = 86
@@ -155,6 +155,10 @@ class SettingsPanel:
 			_line(stack, "Full screen", _switch(Settings.fullscreen, func(on: bool) -> void:
 				Settings.fullscreen = on
 				Settings.apply()))
+		_line(stack, "Nights", _switch(Settings.nights, func(on: bool) -> void:
+			Settings.nights = on
+			if not on:
+				GameClock.skip_night()))
 		_line(stack, "Look speed", _slider(Settings.look_sensitivity, 0.2, 3.0, func(v: float) -> void: Settings.look_sensitivity = v))
 		_line(stack, "Invert up and down", _switch(Settings.invert_y, func(on: bool) -> void: Settings.invert_y = on))
 		_line(stack, "Camera movement effects", _switch(Settings.camera_effects, func(on: bool) -> void: Settings.camera_effects = on))

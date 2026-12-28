@@ -6,7 +6,7 @@ Choices that are expensive to undo, newest last. To change one, open a pull requ
 
 *26 December 2026 · Accepted*
 
-**Context.** The first brief chose Unreal Engine 5. Then the project became open source, with contributors on all kinds of computers.
+**Context.** The first brief chose Unreal Engine 5. Then the project was opened to contributors, on all kinds of computers.
 
 | | Unreal Engine 5 | Godot 4.8 |
 |---|---|---|
@@ -63,12 +63,13 @@ want. `tests/` checks every reference.
 
 M1 is single player and offline. All money and ownership changes already go through services that validate, so a server can take their place in M4.
 
-## 8. MIT for code, CC BY 4.0 for art
+## 8. All rights reserved
 
-*26 December 2026 · Accepted, please raise concerns early*
+*28 December 2026 · Accepted, replaces "MIT for code, CC BY 4.0 for art" of 26 December*
 
-The simplest terms for contributors and the most reuse. The trade-off is that others may sell a version of the game. The name and logo are kept out of the
-licence so that players can tell the original apart. Changing this later needs agreement from everyone who has contributed.
+The owner does not want anyone else to use the game or its parts. The source stays public so that people can read it and contribute, under the terms in
+[LICENSE](LICENSE). Contributors keep their copyright and give the project a permanent licence. The costs: ROAMSA is no longer open source in the usual meaning of the
+words, some people will not contribute on these terms, and copies taken while the old licences applied keep them.
 
 ## 9. A painted film, not a toy box
 
@@ -87,3 +88,10 @@ Outlines come from the depth picture instead of a second copy of every mesh, so 
 
 Simulating a whole city would need hundreds of people to make a street look lived in. Named citizens are always where their day says. Everyone else is brought, out of sight,
 to where the player is. The cost is that you cannot follow a passer-by home.
+
+## 11. No evenings
+
+*28 December 2026 · Accepted*
+
+The clock goes from 16:00 in full daylight to 21:00 at night, and the sky changes in seven seconds without a sunset. The owner does not like evenings, and it also gives the
+game a clean look nobody else has: a bright day or a starry night, nothing in between. Nights can be switched off. A test keeps the daytime sky blue.

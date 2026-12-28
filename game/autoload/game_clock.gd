@@ -1,9 +1,26 @@
 extends Node
 ## Time and weather. The world runs on this clock whatever the player does.
+##
+## There are no evenings here. At four in the afternoon, still in full daylight, the clock goes straight to nine at night.
+## With nights switched off in the settings it goes straight to the next morning instead.
 
 const WEATHER := ["clear", "cloudy", "rain"]
 
-var hour := 8.5
+const EVENING := 16.0  ## The first hour that does not exist.
+const NIGHT := 21.0  ## The first hour after it.
+const MORNING := 6.0
+const NIGHTFALL_SECONDS := 7.0
+
+var hour := 8.5:
+	set(value):
+		var jumped := absf(value - hour) > 0.3 and not _ticking
+		hour = value
+		if hour >= EVENING and hour < NIGHT:
+			hour = EVENING - 0.01 if hour < 18.5 else NIGHT
+		if not running or jumped:
+			darkness = 1.0 if is_night() else 0.0
+## 0 in daylight, 1 at night. Night falls in a few seconds, without a sunset.
+var darkness := 0.0
 var day := 1
 var running := false
 var weather := "clear"
@@ -14,21 +31,20 @@ var wetness := 0.0
 var cloud_cover := 0.35
 
 var _weather_left := 5.0
+var _ticking := false
 
 
 func _process(delta: float) -> void:
 	if running:
 		var minutes: float = Catalog.balance("world/real_minutes_per_day", 24.0)
-		var before := int(hour)
-		hour += delta * 24.0 / (minutes * 60.0)
-		if hour >= 24.0:
-			hour -= 24.0
-			day += 1
-		if int(hour) != before:
-			Events.hour_passed.emit(int(hour))
-		_weather_left -= delta * 24.0 / (minutes * 60.0)
+		var step := delta * 24.0 / (minutes * 60.0)
+		_ticking = true
+		pass_hours(step * (Catalog.balance("world/night_speed", 2.0) if is_night() else 1.0))
+		_ticking = false
+		_weather_left -= step
 		if _weather_left <= 0.0:
 			_next_weather()
+	darkness = move_toward(darkness, 1.0 if is_night() else 0.0, delta / NIGHTFALL_SECONDS)
 	var goal_rain := 1.0 if weather == "rain" else 0.0
 	var goal_cloud: float = {"clear": 0.30, "cloudy": 0.72, "rain": 1.0}[weather]
 	rain = move_toward(rain, goal_rain, delta * 0.12)
@@ -38,8 +54,32 @@ func _process(delta: float) -> void:
 	RenderingServer.global_shader_parameter_set("wind", lerpf(0.8, 1.9, rain))
 
 
+## Move time forward, jumping over the evening.
+func pass_hours(amount: float) -> void:
+	var before := int(hour)
+	var next := hour + amount
+	if hour < EVENING and next >= EVENING:
+		next = NIGHT + next - EVENING if Settings.nights else 24.0 + MORNING
+	if next >= 24.0:
+		next -= 24.0
+		day += 1
+	if not Settings.nights and next < MORNING:
+		next = MORNING
+	hour = next
+	if int(hour) != before:
+		Events.hour_passed.emit(int(hour))
+
+
+## Called when nights are switched off, so that daylight comes back at once.
+func skip_night() -> void:
+	if is_night():
+		if hour >= NIGHT:
+			day += 1
+		hour = MORNING
+
+
 func is_night() -> bool:
-	return hour < 6.0 or hour > 18.6
+	return hour < MORNING or hour >= NIGHT
 
 
 func time_text() -> String:

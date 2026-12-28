@@ -1,21 +1,51 @@
-MIT License
+ROAMSA Licence
+Copyright (c) 2026 K S Pankaj. All rights reserved.
 
-Copyright (c) 2026 K S Pankaj and ROAMSA contributors
+"ROAMSA" means everything in this repository: code, scripts, models, art,
+audio, text, level and game data, the name ROAMSA and its logo. It does not
+include the third-party files listed in game/assets/CREDITS.md, which keep
+their own licences.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+This is not an open-source licence. The source is public so that people can
+read it and help build the game.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+1. What you may do, free of charge
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+   a. Play official versions of ROAMSA published by K S Pankaj.
+   b. Read the source here, and fork the repository on GitHub, as GitHub's
+      Terms of Service allow for public repositories.
+   c. Download, run and change a copy, only to prepare a contribution to this
+      repository or to report a problem with it.
+
+2. What you may not do without written permission from K S Pankaj
+
+   a. Use ROAMSA or any part of it in another game, product, service, website,
+      course, dataset or project, whether or not money is involved.
+   b. Publish, host, upload, sell, rent, share or distribute ROAMSA, any part
+      of it, or a changed version of it. A fork on GitHub made under 1b is
+      allowed.
+   c. Use ROAMSA to train, test or build machine-learning models.
+   d. Use the name ROAMSA or its logo, or suggest that K S Pankaj approves of
+      something you made.
+   e. Remove or change this notice.
+
+3. Contributions
+
+   When you send a contribution, you confirm that you made it or have the right
+   to give it. You keep your copyright in it, and you give K S Pankaj a
+   permanent, worldwide, free, transferable licence to use, change, publish,
+   sell and relicense it as part of ROAMSA or anything based on ROAMSA.
+   Contributing does not give you any right to ROAMSA beyond section 1.
+
+4. Ending
+
+   These permissions end at once if you break this licence. You must then
+   delete your copies.
+
+5. No warranty
+
+   ROAMSA is provided "as is", without warranty of any kind. To the extent the
+   law allows, K S Pankaj is not liable for any claim or damage that comes from
+   using it.
+
+To ask for permission, open an issue at https://github.com/pankqx/roamsa

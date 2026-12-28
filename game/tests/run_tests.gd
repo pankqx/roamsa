@@ -115,7 +115,7 @@ func test_save_and_load_round_trip() -> void:
 	Ledger.purchase("kurta_peacock")
 	Wardrobe.equip("top", "kurta_peacock")
 	Wardrobe.set_body("skin", Wardrobe.SKINS[7])
-	GameClock.hour = 19.25
+	GameClock.hour = 22.25
 	GameClock.day = 4
 	var sols := Ledger.balance()
 	check(SaveSystem.save_game(), "saving works")
@@ -123,7 +123,7 @@ func test_save_and_load_round_trip() -> void:
 	check(SaveSystem.load_game(), "loading works")
 	check(Ledger.balance() == sols, "sols survive")
 	check(Wardrobe.worn("top") == "kurta_peacock" and Wardrobe.body("skin") == Wardrobe.SKINS[7], "the outfit survives")
-	check(absf(GameClock.hour - 19.25) < 0.01 and GameClock.day == 4, "the time survives")
+	check(absf(GameClock.hour - 22.25) < 0.01 and GameClock.day == 4, "the time survives")
 
 
 func _scramble() -> void:
@@ -267,6 +267,32 @@ func _press(actions: Array, seconds: float) -> void:
 	await _wait(seconds)
 	for a: String in actions:
 		Input.action_release(a)
+
+
+func test_there_is_no_evening() -> void:
+	GameClock.running = true
+	for nights: bool in [true, false]:
+		Settings.nights = nights
+		GameClock.day = 1
+		GameClock.hour = 9.0
+		var evening := 0
+		var dark := 0
+		for i in 60 * 60:
+			GameClock._process(1.0)
+			evening += 1 if GameClock.hour >= GameClock.EVENING and GameClock.hour < GameClock.NIGHT else 0
+			dark += 1 if GameClock.is_night() else 0
+		check(evening == 0, "the clock is never in the evening")
+		check(GameClock.day >= 4, "days still pass, got day %d" % GameClock.day)
+		check((dark > 0) == nights, "nights come only when switched on, %d dark seconds" % dark)
+	Settings.nights = true
+	GameClock.running = false
+	for wanted: float in [16.0, 17.5, 18.4, 19.0, 20.9]:
+		GameClock.hour = wanted
+		check(GameClock.hour < GameClock.EVENING or GameClock.hour >= GameClock.NIGHT, "asking for %.1f gives %.1f" % [wanted, GameClock.hour])
+	for key: Array in Atmosphere.DAY:
+		for i: int in [1, 2]:
+			var color := Color(key[i])
+			check(color.b >= color.r, "the sky at %.1f is blue, not orange" % key[0])
 
 
 func test_shift_rules_and_pay() -> void:

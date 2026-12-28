@@ -89,6 +89,8 @@ Never put prices, names or balance numbers in code.
 
 ## Rules that protect the project
 
+- **ROAMSA is not open source.** You may read it and change it to contribute, and nothing else. By sending a contribution you agree to section 3 of the
+  [licence](LICENSE): you keep your copyright, and the project may use your work for good. Please read it first.
 - **Only add work you made or that is clearly CC0, CC BY, MIT or OFL.** Name the source in `game/assets/CREDITS.md`.
 - **No characters, logos, music or designs from other games, films or brands.** "Inspired by" means feeling, never copying.
 - If you used an AI tool to make an asset, say so in the pull request, and check that the result is not a lookalike of existing work.

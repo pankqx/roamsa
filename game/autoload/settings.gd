@@ -9,6 +9,7 @@ var look_sensitivity := 1.0
 var invert_y := false
 var camera_effects := true
 var fullscreen := false
+var nights := true
 var volume := {"Master": 0.9, "Music": 0.55, "Ambience": 0.8, "Effects": 0.9}
 
 
@@ -24,6 +25,7 @@ func _ready() -> void:
 		var saved := String(file.get_value("video", "quality", quality))
 		quality = saved if saved in PROFILES else quality
 		fullscreen = bool(file.get_value("video", "fullscreen", fullscreen))
+		nights = bool(file.get_value("world", "nights", nights))
 		look_sensitivity = clampf(float(file.get_value("controls", "sensitivity", 1.0)), 0.2, 3.0)
 		invert_y = bool(file.get_value("controls", "invert_y", false))
 		camera_effects = bool(file.get_value("controls", "camera_effects", true))
@@ -55,6 +57,7 @@ func store() -> void:
 	file.set_value("controls", "sensitivity", look_sensitivity)
 	file.set_value("controls", "invert_y", invert_y)
 	file.set_value("controls", "camera_effects", camera_effects)
+	file.set_value("world", "nights", nights)
 	for bus: String in volume:
 		file.set_value("audio", bus, volume[bus])
 	file.save(path)

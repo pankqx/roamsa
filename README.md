@@ -1,6 +1,6 @@
 <h1 align="center">ROAMSA</h1>
 <p align="center"><b>A world that never stops living.</b></p>
-<p align="center">An open-source, open-world life game that looks like a hand-painted film.<br>Ink lines, festival colour, a city with its own day. Made by people from everywhere.</p>
+<p align="center">An open-world life game that looks like a hand-painted film.<br>Ink lines, festival colour, a city with its own day. Made by people from everywhere.</p>
 
 ![Central City at golden hour](docs/images/city.jpg)
 
@@ -61,5 +61,6 @@ a feature is only "done" when someone has run it.
 
 ## Licence
 
-Code is [MIT](LICENSE). Art, audio and writing are [CC BY 4.0](LICENSE-ASSETS.md). Fonts keep their own open licences.
+© 2026 K S Pankaj. All rights reserved. You can play the game, read the source and send contributions. You may not reuse, republish or sell any part of it.
+The exact terms are in [LICENSE](LICENSE). Fonts and the Godot engine keep [their own licences](game/assets/CREDITS.md).
 The name ROAMSA and its logo identify this project, so please rename a fork that you release as a separate game.
