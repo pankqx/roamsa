@@ -64,6 +64,11 @@ The office job on Level 12 of Zenith House asks the player to approve or send ba
 A permit passes if it matches something in `yes` and nothing in `no`. Roofs are `dome`, `flat`, `spire`; colours are `teal`, `gold`, `rose`, `violet`;
 floors are 2 to 5. The tests refuse a rule that says yes or no to nearly everything.
 
+### Add a rally level
+
+A level is a list of ramps, drums, pots and bridges in `game/data/rally.json`. [docs/RALLY.md](docs/RALLY.md) lists every piece, and a solver checks that your level
+can be finished.
+
 Never put prices, names or balance numbers in code.
 
 ## Pull requests

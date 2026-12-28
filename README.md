@@ -1,24 +1,31 @@
 <h1 align="center">ROAMSA</h1>
 <p align="center"><b>A world that never stops living.</b></p>
-<p align="center">An open-world life game that looks like a hand-painted film.<br>Ink lines, festival colour, a city with its own day. Made by people from everywhere.</p>
+<p align="center">An open-world life game that looks like a painted travel poster.<br>Brush strokes, morning light, a city with its own day.</p>
 
-![Central City at golden hour](docs/images/city.jpg)
+<p align="center"><a href="https://pankqx.github.io/roamsa/"><b>▶ Play it in your browser</b></a></p>
+
+![Central City on a clear morning](docs/images/city.jpg)
 
 | | |
 |---|---|
-| ![Sunset from the pier](docs/images/pier.jpg) | ![Lantern Market after dark](docs/images/market.jpg) |
+| ![Jugaad Rally](docs/images/rally.jpg) | ![The big wheel from the pier](docs/images/pier.jpg) |
 | ![Riding through the city](docs/images/scooter.jpg) | ![Trying on clothes at Loom & Lane](docs/images/shop.jpg) |
 
 ROAMSA drops you into a city that has its own day. Shops open, trains loop overhead, people walk to work and
-drift home under the lanterns. Nobody hands you a mission. You get a scooter, some coins and a street to explore.
+drift home again. Nobody hands you a mission. You get a scooter, some coins and a street to explore.
 
-**In it today:** a cinematic opening, a character creator, 55 hairstyles, beards and clothes, a clothes shop, a flat, an office job on
+**In it today:** Jugaad Rally, 24 short driving levels with two pedals, tipping bridges, drums and one very large laddoo. And the city: a cinematic opening, a character creator, 55 hairstyles, beards and clothes, a clothes shop, a flat, an office job on
 Level 12, parcel deliveries, a scooter and cars you can drift, three radio stations, traffic, trains, a big wheel, rain, and people who have
 somewhere to be. Every picture on this page was taken in the game.
 
 The first milestone is **Central City**: one compact district, built properly, before the planet grows.
 
 ## Play it
+
+**In the browser:** [pankqx.github.io/roamsa](https://pankqx.github.io/roamsa/). It needs Chrome, Edge, Firefox or Safari and downloads about 40 MB the first time.
+On a phone you get Jugaad Rally with pedals on the screen. The city needs a keyboard or a gamepad for now.
+
+**From the source:**
 
 1. Install [Godot 4.8](https://godotengine.org/download) (the standard build, not .NET). It is one small download with no account.
 2. Clone this repository.
@@ -36,6 +43,8 @@ The first milestone is **Central City**: one compact district, built properly, b
 | Wave, dance | `G`, `B` | D-pad up, D-pad down |
 | Driving: handbrake | `Space` | A / Cross |
 | Driving: horn, radio | `H`, `R` | Right stick press, D-pad left |
+| Rally: gas, reverse | `D` `A` or `→` `←` | Left stick |
+| Rally: again, or next level | `R` or `Space` | A / Cross |
 | Pause | `Esc` | Start |
 | Frame rate and draw calls | `F3` | |
 
@@ -46,6 +55,7 @@ You do not need to be a programmer. Citizens, dialogue, shop items, prices and e
 | I like… | Start here |
 |---|---|
 | Writing, names, small stories | [Add a citizen](CONTRIBUTING.md#add-a-citizen) |
+| Puzzles and ramps | [Add a rally level](docs/RALLY.md#add-a-level) |
 | Fashion and colour | [Add a shop item](CONTRIBUTING.md#add-a-shop-item) |
 | 3D art | [Art bible](docs/ART_BIBLE.md) |
 | Code | [Architecture](docs/ARCHITECTURE.md) |
@@ -63,4 +73,4 @@ a feature is only "done" when someone has run it.
 
 © 2026 K S Pankaj. All rights reserved. You can play the game, read the source and send contributions. You may not reuse, republish or sell any part of it.
 The exact terms are in [LICENSE](LICENSE). Fonts and the Godot engine keep [their own licences](game/assets/CREDITS.md).
-The name ROAMSA and its logo identify this project, so please rename a fork that you release as a separate game.
+The name ROAMSA and its logo belong to this project.

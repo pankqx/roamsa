@@ -1,6 +1,6 @@
 # Central City
 
-The first district, on an island about 300 m across. Small enough to learn, dense enough to get lost in for an evening.
+The first district, on an island about 300 m across. Small enough to learn, dense enough to get lost in for an hour.
 
 ```
                       N  hills
@@ -25,7 +25,7 @@ The first district, on an island about 300 m across. Small enough to learn, dens
 | **Marigold** | Homes, balconies, laundry, and the player's flat |
 | **Zenith** | Glass towers, and an office where you can work |
 | **Lotus Park** | Quiet. Pond, pavilion, a great banyan. The fuel station is on its outer corner |
-| **Promenade and pier** | Sunset, and a big wheel with the best view in the city |
+| **Promenade and pier** | Sea air, the gate to [Jugaad Rally](RALLY.md), and a big wheel with the best view in the city |
 
 ## Layout rules
 

@@ -16,7 +16,7 @@ These settle arguments. If an idea breaks one, it changes or it goes.
 
 ## The feeling
 
-Warm, curious, a bit mischievous. The energy of a festival evening in a city you already love. Grand buildings, small human details.
+Warm, curious, a bit mischievous. The energy of a festival morning in a city you already love. Grand buildings, small human details.
 
 ## What ROAMSA is not
 

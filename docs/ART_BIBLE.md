@@ -1,32 +1,43 @@
 # Art bible
 
-One sentence: **a hand-painted film you can walk around in.**
+One sentence: **a travel poster you can walk around in.**
 
-![Sunwheel Plaza](images/city.jpg)
+![Central City on a clear morning](images/city.jpg)
 
-ROAMSA borrows its way of seeing from painted film posters and hand-drawn animation, above all the Indian kind: strong ink lines, flat washes of
-colour, warm light against violet shade, and a sky laid down with a wide brush. The city itself has the grandeur of epic cinema, with domes, carved
-gates and lantern light. We borrow a way of painting. We never borrow characters, faces, logos, lettering or places from someone else's work.
+ROAMSA borrows its way of seeing from the painted travel posters of the railway age: flat planes of gouache, visible brush dabs, cream paper, warm light against cool
+shade, a big quiet sky. The city itself has the grandeur of epic cinema, with domes and carved gates. We borrow a way of painting. We never borrow pictures, characters,
+logos, lettering or places from someone else's work.
 
 ## The six rules
 
-1. **Ink first.** Every shape has a dark indigo outline. At night the ink turns to gold thread. The outline is drawn for you by `world/ink.gd`.
-2. **Flat washes, hard edges.** Light has two or three steps, never a smooth ramp. `painted()` in `print.gdshaderinc` does this.
-3. **Warm light, violet shade.** Shade is a colour, not less light. Nothing goes black.
+1. **No outlines.** Shapes are told apart by light, colour and shade. If two things melt into each other, change a colour.
+2. **Planes, laid down in dabs.** Light has two or three steps, and the edge between them follows the brush. `painted()`, `brush()` and `laid_on()` in `print.gdshaderinc` do this.
+3. **Warm light, cool shade.** Sunlight is cream, shade is blue-grey. Nothing goes black, and nothing is pure white: the lightest colour is paper.
 4. **Big, medium, small.** One big shape, a few medium, a handful of small details at eye height. If it does not read as a silhouette, simplify it.
-5. **Ornament comes from cloth.** Block prints, ikat, leheriya, rangoli. Use it on clothes, paving, the sun, never as noise on everything.
+5. **Always morning.** The day sky is teal that fades to cream. No sunsets, no orange, pink or violet skies. A test checks this.
 6. **The horizon bends.** The world is a small planet, so streets curve away. Every shader includes `planet.gdshaderinc`.
+
+Ornament still comes from cloth: block prints, ikat, leheriya, rangoli. Use it on clothes, paving and the sun, never as noise on everything.
 
 ## Palette
 
+The poster is printed in eight colours. You can write any colour in a model script: when the model is built, `poster()` in `tools/blender/kit.py` leans it towards the nearest of
+these, and turns greys into cream or slate. Clothes are dyed the same way in the game. Skin and hair keep their own colours.
+
+| Brick | Terracotta | Straw | Olive | Pine | Haze | Mauve | Clay rose |
+|---|---|---|---|---|---|---|---|
+| `#b84a36` | `#db8a57` | `#ebbf73` | `#788a4d` | `#408580` | `#6b99ab` | `#a88a8f` | `#d6806e` |
+
 | Use | Colours |
 |---|---|
-| Walls | `#ff8a5b` coral · `#ffd166` marigold · `#3fc1c0` teal · `#f25f7a` rose · `#6a5acd` iris · `#fff1dc` cream |
-| Accents | `#e4002b` signal red · `#00a676` leaf · `#ffb703` gold · `#1c1746` ink |
-| Golden hour | `#54459a` sky to `#ffab6c` horizon, `#ff9a52` light |
-| Night | `#1c1a5c` sky · `#ffcf7a` windows · gold ink |
+| Paper, lit stone | `#f0e0bf` |
+| Sky | `#74abb8` above, `#ece3c9` at the horizon |
+| Menus | `#17302f` ink · `#fbf1dc` cream · `#b8402a` brick · `#e2a440` ochre · `#2f7f7a` pine |
+| Night | `#16293f` sky · `#ffcf7a` windows |
 
-A building uses one dominant colour, one partner and one accent. Neighbours must differ. The whole day of skies is one table, `KEYS` in `world/atmosphere.gd`.
+A building uses one dominant colour, one partner and one accent. Neighbours must differ. The whole day of skies is one table, `DAY` in `world/atmosphere.gd`.
+
+Letters are League Spartan for names, signs and buttons, and Jost for reading. Menus are flat and square, like a printed ticket.
 
 ## People
 
@@ -48,14 +59,14 @@ All world geometry shares **one material**. Vertex colour is the paint, and `UV.
 | 0 | Matte | Walls, stone, wood |
 | 1 | Glossy | Vehicles, tiles, plastic |
 | 2 | Window | Reflects sky by day, some light up at night. `UV.y` is a random seed |
-| 3 | Lamp | Glows after dusk |
+| 3 | Lamp | Glows at night |
 | 4 | Neon | Always glows, stronger at night |
-| 5 | Foliage | Drawn as overlapping scales. Sways, `UV.y` is how much |
+| 5 | Foliage | Clumps of dabs, cool inside, ochre in the sun. Sways, `UV.y` is how much |
 | 6 | Cloth | Flutters. `UV.y` is how much |
 | 7 | Road | Turns wet and reflective in rain |
 | 8 | Decal | Flat paint on the ground, lifted a little so it never flickers |
 | 9 | Paving | Joints and scattered flowers |
-| 10 | Grass | |
+| 10 | Grass | Long soft strokes |
 | 11 | Sand | |
 
 Vertex alpha is baked occlusion. This is why a whole street draws in a few hundred calls. Please do not add a new material without a reason in
@@ -74,7 +85,7 @@ around and along the garment, which is what lets a print follow the cloth.
 | Vehicle | 6,500 |
 | Street prop | 2,000 |
 
-These describe what is in the game now. Less is better: several buildings are heavier than they need to be, and slimming them is a welcome contribution.
+These describe what is in the game now. Less is better. Every building also has a light twin, `<name>_far`, of 1,500 to 15,000 triangles, built by the same script.
 
 ## Building models
 
@@ -83,7 +94,7 @@ Models are generated by Python scripts in `tools/blender/`, so they can be revie
 ```bash
 pip install bpy==5.3.1                   # needs Python 3.13
 python tools/blender/build.py            # everything
-python tools/blender/build.py buildings  # one group: people, buildings, props, vehicles, ground
+python tools/blender/build.py buildings  # one group: people, buildings, far, props, vehicles, ground, rally
 ```
 
 To look at the result without playing:

@@ -28,7 +28,7 @@ All of it lives in `game/data/balance.json`.
 
 ## Time and weather
 
-One in-game day lasts 24 real minutes by default. Weather moves between clear, cloudy and rain. Rain wets the streets, opens umbrellas
+One in-game day lasts 24 real minutes by default. There are no evenings: full daylight until 16:00, then night from 21:00, and nights can be switched off. Weather moves between clear, cloudy and rain. Rain wets the streets, opens umbrellas
 later in the roadmap, and never stops the player doing anything.
 
 ## Work
@@ -36,10 +36,15 @@ later in the roadmap, and never stops the player doing anything.
 | Job | Where | Pays |
 |---|---|---|
 | Parcels | Any red postbox | ◎40 plus distance, and a ◎30 tip if quick |
-| Permit desk | Zenith House, Level 12, 8:00 to 18:00, twice a day | ◎12 for each right stamp, ◎40 more for a perfect shift |
+| Permit desk | Zenith House, Level 12, 8:00 to 16:00, twice a day | ◎12 for each right stamp, ◎40 more for a perfect shift |
 
 A job is something you do, never a bar that fills. The permit desk takes under a minute: a rule, fourteen building permits, approve or send back, and the
 rule changes halfway.
+
+## Jugaad Rally
+
+Short physics levels with two pedals, from the menu or the gate on the promenade. A try takes ten to thirty seconds, a mistake costs one second, and after eight tries you may skip. The
+first finish of a level pays ◎40. It is the part of ROAMSA for a phone and a five-minute break. See [RALLY.md](RALLY.md).
 
 ## Money
 

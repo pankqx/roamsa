@@ -73,7 +73,7 @@ words, some people will not contribute on these terms, and copies taken while th
 
 ## 9. A painted film, not a toy box
 
-*27 December 2026 · Accepted, replaces the first art direction*
+*27 December 2026 · Replaced by 14*
 
 The first version had round toy-like people and soft shading. It was cheerful and looked like many other games. The project owner asked for something of its own, in
 the spirit of hand-drawn Indian animation and painted posters. People became adults, light became flat washes with hard edges, shade became violet, and every shape got an
@@ -95,3 +95,44 @@ to where the player is. The cost is that you cannot follow a passer-by home.
 
 The clock goes from 16:00 in full daylight to 21:00 at night, and the sky changes in seven seconds without a sunset. The owner does not like evenings, and it also gives the
 game a clean look nobody else has: a bright day or a starry night, nothing in between. Nights can be switched off. A test keeps the daytime sky blue.
+
+## 12. A rally of short physics levels
+
+*28 December 2026 · Accepted*
+
+The owner asked for something like the two-pedal physics driving games on the web. Jugaad Rally takes the idea, two controls and instant retries, and nothing else: levels,
+vehicles, art, names and sound are our own. It is also the part of ROAMSA that suits a phone and a five-minute break.
+
+It needs dependable stacks, joints and springs, so the project moved to Jolt, the physics engine that ships with Godot. The city passed all its tests unchanged.
+
+A physics level can look fine and be impossible. A solver plays each one thousands of times and stores a drive that works, and the tests replay it. The cost is that a
+level must be solved again whenever it, a vehicle or the physics changes.
+
+## 13. Light twins instead of automatic low detail
+
+*28 December 2026 · Accepted*
+
+Godot simplifies meshes by itself, but our buildings are hundreds of small separate parts, and it could not make them much lighter without ruining them. The building scripts now
+run a second time with rounded edges, small parts and hidden faces left out. A street view at the lowest quality went from 2.5 million triangles to 0.9 million and looks the
+same. The cost is 22 more model files, which `tools/blender/build.py far` makes in 20 seconds.
+
+## 14. A travel poster
+
+*28 December 2026 · Accepted, replaces "A painted film, not a toy box"*
+
+The owner found a picture story painted like an old railway poster and asked for that feeling. Outlines went, light became planes of gouache with ragged edges, shade became
+blue-grey, and every colour now leans towards one of eight. The day sky is teal fading to cream. The fonts changed with it: League Spartan and Jost replace Lilita One and Baloo 2.
+
+We took the way of painting, not the pictures: nothing in the game is copied from that story.
+
+The palette is applied when models are built, so it costs nothing while playing, and one table changes the whole city. Without outlines the picture is also cheaper to draw. The cost
+is that shapes of similar colour can melt together, so neighbours need different colours.
+
+## 15. Fast enough for a browser
+
+*28 December 2026 · Accepted*
+
+The first browser version drew the menu 16 times a second on the owner's laptop, and the rally 29 times with freezes. Measuring in that browser, not guessing, showed why: clouds
+computed where there were none, outlines drawn twice, a depth pass that drew everything twice, and the far side of the planet. Now it is about 40 and 57, and the city about 33.
+
+In a browser every separate drawing costs processor time, so the lowest quality hides small things sooner, and the sharpness of the 3D picture follows the speed of the computer.

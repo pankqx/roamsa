@@ -15,6 +15,8 @@ A beautiful, walkable district. [Status and open tasks](../DEVELOPMENT_STATUS.md
 - [x] Clothes shop, wallet, inventory
 - [x] Scooter and cars, fuel, fuel station
 - [x] Three explorable buildings, two ways to earn
+- [x] Jugaad Rally, 24 levels
+- [x] Playable in a browser
 - [ ] 60 fps checked on the reference laptop
 - [ ] Twenty strangers play it, and we fix what confuses them
 

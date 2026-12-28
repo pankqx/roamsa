@@ -29,7 +29,8 @@ Ten minutes, in this order:
 4. Ride the scooter to the fuel station and refuel. Get off next to a wall.
 5. Drive a parked car. Slide it round a corner. Deliver a parcel. Work a shift on Level 12.
 6. Wait for night. Wait for rain.
-7. Save, quit, Continue. Outfit, sols, position and time should match.
+7. Open Jugaad Rally. Finish a level, fail one, skip one.
+8. Save, quit, Continue. Outfit, sols, position and time should match.
 
 ## Reporting a bug
 
@@ -41,8 +42,10 @@ Press `F3` in game for frame time, draw calls and triangles.
 
 | Profile | Target | On |
 |---|---|---|
-| Low | 30 fps | Browser, integrated graphics |
+| Low | 30 fps in the city, 60 fps in the rally | Browser, integrated graphics |
 | Medium | 60 fps | GTX 1650, 1080p |
 | High and Ultra | 60 fps | RTX 3060 and up |
+
+In a browser the 3D picture also gets sharper or softer by itself, so that slow computers keep up. The rule is in `autoload/settings.gd`.
 
 Report a regression if a change costs more than 1 ms on your machine.
