@@ -13,6 +13,19 @@ from mathutils.bvhtree import BVHTree
 MATTE, GLOSS, WINDOW, LAMP, NEON, LEAF, CLOTH, ROAD, DECAL, PAVING, GRASS, SAND = range(12)
 UP = (0, 1, 0)
 
+# While FAR is on, every part comes out plain: no rounded edges, fewer sides, and nothing smaller than SPECK metres.
+# The same building functions then give the light version that is drawn from a distance and that casts the shadows.
+FAR = False
+SPECK = 0.55
+
+
+class far_away:
+    def __enter__(self): globals()["FAR"] = True
+    def __exit__(self, *a): globals()["FAR"] = False
+
+
+def fewer(n, least=6): return max(least, n // 2) if FAR else n
+
 
 def rgb(c):
     if isinstance(c, str):
@@ -66,6 +79,10 @@ class Model:
         m = self.stack[-1]
         if m.to_3x3().determinant() < 0: flip = not flip
         base = len(self.v)
+        if FAR:
+            q = [m @ Vector(p) for p in verts]
+            size = sorted(max(p[a] for p in q) - min(p[a] for p in q) for a in range(3))
+            if size[2] < SPECK or (size[1] < .17 and size[2] < 2.4): return range(base, base)  # specks, and thin rods
         ys = [p[1] for p in verts]
         lo, hi = min(ys), max(ys)
         span = max(hi - lo, 1e-6)
@@ -100,15 +117,20 @@ class Model:
         bmesh.ops.create_cube(bm, size=1)
         for v in bm.verts: v.co = Vector((v.co.x * w, v.co.y * h, v.co.z * d))
         b = min(bevel, w * .49, h * .49, d * .49)
-        if b > 0.002:
+        if b > 0.002 and not FAR:
             bmesh.ops.bevel(bm, geom=list(bm.edges), offset=b, segments=seg, profile=0.5, affect='EDGES', clamp_overlap=True)
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        if FAR and sorted(size)[1] < .17: bmesh.ops.delete(bm, geom=sorted(bm.faces, key=lambda f: f.calc_area())[:2], context='FACES_ONLY')
         for v in bm.verts: v.co += Vector((x, y + h / 2, z))
         return self.from_bm(bm, color, **kw)
 
     def lathe(self, pos, profile, color, segs=16, squash=1.0, arc=360, **kw):
         """Spin [(radius, y), ...] around Y. Closed at the ends when radius > 0."""
         x, y, z = pos; vs, fs = [], []
+        if FAR:
+            widest = max(r for r, _ in profile); segs = fewer(segs, 5 if widest < .45 else 7)
+            if widest < .45: profile = [(widest * .8, profile[0][1]), (widest * .8, profile[-1][1])]
+            elif len(profile) > 4: profile = profile[:1] + profile[1:-1][::2] + profile[-1:]
         n = segs
         for r, h in profile:
             for i in range(n):
@@ -128,10 +150,11 @@ class Model:
     def cyl(self, pos, r, h, color, r2=None, segs=14, bevel=0.04, **kw):
         r2 = r if r2 is None else r2
         b = min(bevel, r * .45, max(r2, .01) * .45, h * .45)
-        p = [(r - b, 0), (r - b * .3, b * .3), (r, b), (r2, h - b), (r2 - b * .3, h - b * .3), (r2 - b, h)]
+        p = [(r, 0), (r2, h)] if FAR else [(r - b, 0), (r - b * .3, b * .3), (r, b), (r2, h - b), (r2 - b * .3, h - b * .3), (r2 - b, h)]
         return self.lathe(pos, p, color, segs=segs, **kw)
 
     def ball(self, pos, r, color, segs=14, rings=9, **kw):
+        segs, rings = fewer(segs), fewer(rings, 4)
         rx, ry, rz = (r, r, r) if not isinstance(r, (tuple, list)) else r
         x, y, z = pos; vs, fs = [(x, y - ry, z)], []
         for j in range(1, rings):
@@ -155,7 +178,7 @@ class Model:
         rx, ry, rz = (r, r, r) if not isinstance(r, (tuple, list)) else r
         rnd = random.Random(seed)
         k = [Vector((rnd.uniform(-1, 1), rnd.uniform(-1, 1), rnd.uniform(-1, 1))).normalized() for _ in range(9)]
-        bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=sub, radius=1)
+        bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=max(1, sub - 1) if FAR else sub, radius=1)
         for v in bm.verts:
             n = v.co.normalized()
             d = 1 + rough * (max(n.dot(q) for q in k) - .72) * 2.2
@@ -168,10 +191,12 @@ class Model:
         back = [bm.verts.new((x + pos[0], y + pos[1], pos[2])) for x, y in poly]
         front = [bm.verts.new((x + pos[0], y + pos[1], pos[2] + depth)) for x, y in poly]
         n = len(poly)
-        bm.faces.new(back[::-1]); ff = bm.faces.new(front)
+        ff = bm.faces.new(front)
+        if FAR and depth < .06: return self.from_bm(bm, color, **kw)  # a pane: only its face can be seen
+        bm.faces.new(back[::-1])
         for i in range(n):
             bm.faces.new([back[i], back[(i + 1) % n], front[(i + 1) % n], front[i]])
-        if bevel > 0:
+        if bevel > 0 and not FAR:
             bmesh.ops.bevel(bm, geom=list(ff.edges), offset=min(bevel, depth * .9), segments=seg, profile=.5, affect='EDGES', clamp_overlap=True)
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
         return self.from_bm(bm, color, **kw)
@@ -184,7 +209,7 @@ class Model:
         n = len(poly)
         bm.faces.new(lo[::-1]); ff = bm.faces.new(hi)
         for i in range(n): bm.faces.new([lo[i], lo[(i + 1) % n], hi[(i + 1) % n], hi[i]])
-        if bevel > 0:
+        if bevel > 0 and not FAR:
             bmesh.ops.bevel(bm, geom=list(ff.edges), offset=min(bevel, h * .9), segments=2, profile=.5, affect='EDGES', clamp_overlap=True)
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
         return self.from_bm(bm, color, **kw)
@@ -196,7 +221,7 @@ class Model:
         return self.add([(x, y, z) for x, z in p], [list(range(len(p)))], color, grad=grad, **kw)
 
     def ring(self, r0, r1, y, color, segs=48, a0=0, a1=360, grad=0, **kw):
-        vs, fs = [], []
+        vs, fs = [], []; segs = fewer(segs, 8)
         full = abs(a1 - a0) >= 360
         n = segs if full else segs + 1
         for i in range(n):
@@ -213,6 +238,7 @@ class Model:
 
     def tube(self, path, r, color, segs=8, closed=False, **kw):
         """Sweep a circle along a path. r may be a list."""
+        segs = 4 if FAR else segs
         P = [Vector(p) for p in path]; n = len(P); vs, fs = [], []
         R = r if isinstance(r, (list, tuple)) else [r] * n
         prev = None
@@ -235,7 +261,7 @@ class Model:
 
     def text(self, s, pos, size, color, depth=.05, ry=0, font=None, kind=MATTE, **kw):
         cu = bpy.data.curves.new("t", 'FONT'); cu.body = s; cu.size = size; cu.extrude = depth / 2
-        cu.align_x = 'CENTER'; cu.align_y = 'CENTER'; cu.resolution_u = 2
+        cu.align_x = 'CENTER'; cu.align_y = 'CENTER'; cu.resolution_u = 1 if FAR else 2
         if font: cu.font = bpy.data.fonts.load(font, check_existing=True)
         ob = bpy.data.objects.new("t", cu); bpy.context.collection.objects.link(ob)
         bpy.context.view_layer.update()
@@ -353,11 +379,13 @@ def export(path, **kw):
 
 # ---- 2D outlines ---------------------------------------------------------
 def circle(r, n=24, cx=0, cy=0, a0=0):
+    n = fewer(n, 8)
     return [(cx + math.sin(math.tau * i / n + a0) * r, cy + math.cos(math.tau * i / n + a0) * r) for i in range(n)][::-1]
 
 
 def arch(w, h, pointed=.35, n=8, foot=0):
     """Door/window outline standing on y=foot. pointed > 0 gives an ogee tip."""
+    n = 4 if FAR else n
     r = w / 2; spring = h - r * (1 + pointed)
     pts = [(-r, foot), (r, foot)]
     for i in range(n + 1):
@@ -368,7 +396,7 @@ def arch(w, h, pointed=.35, n=8, foot=0):
 
 
 def rrect(w, h, r, n=4, cx=0, cy=0):
-    out = []; r = min(r, w / 2 - 1e-3, h / 2 - 1e-3)
+    out = []; r = min(r, w / 2 - 1e-3, h / 2 - 1e-3); n = 1 if FAR else n
     for (sx, sy, a) in ((1, 1, 0), (-1, 1, 90), (-1, -1, 180), (1, -1, 270)):
         for i in range(n + 1):
             t = math.radians(a + 90 * i / n)

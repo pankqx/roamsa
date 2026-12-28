@@ -712,5 +712,15 @@ ALL = [
 
 
 def build(out):
+    rnd.seed(1)
     for fn in ALL:
         m, s = fn(); finish(m, out, s, dist=2.6, rays=18, strength=1.05)
+    build_far(out)
+
+
+def build_far(out):
+    """The light versions, `<name>_far`. City draws them from a distance and lets them cast the shadows."""
+    rnd.seed(1)  # the same windows light up as in the full versions
+    for fn in ALL:
+        with far_away(): m, _ = fn()
+        m.name += "_far"; finish(m, out, None, dist=2.6, rays=12, strength=1.05)

@@ -11,7 +11,7 @@ const SHOTS := [
 	[4.2, 8.6, 9.6, Vector3(3.4, 1.1, 70), Vector3(2.4, 2.0, 47), Vector3(0, 7, -10), Vector3(0, 8, -40), 58.0, "", "People here are always on their way to something."],
 	[4.2, 11.6, 13.0, Vector3(112, 58, 78), Vector3(70, 46, 112), Vector3(4, 8, -8), Vector3(-6, 6, -14), 50.0, "", "Nobody will tell you what to do."],
 	[4.2, 14.4, 15.4, Vector3(-13, 1.7, -72), Vector3(-6, 2.6, -80), Vector3(0, 17, -112), Vector3(-14, 27, -124), 62.0, "", "That is the good part."],
-	[5.0, 21.4, 22.2, Vector3(30, 2.0, 31), Vector3(37, 3.2, 36), Vector3(46, 3.4, 50), Vector3(48, 4.0, 60), 60.0, "CENTRAL CITY", "Population: growing"],
+	[5.0, 15.2, 15.9, Vector3(30, 2.0, 31), Vector3(37, 3.2, 36), Vector3(46, 3.4, 50), Vector3(48, 4.0, 60), 60.0, "CENTRAL CITY", "Population: growing"],
 ]
 const BAR := 0.12
 

@@ -10,6 +10,7 @@ const LAMP_LIGHTS := 6
 var _lamps: PackedVector3Array = []
 var _lamp_lights: Array[OmniLight3D] = []
 var _bendable: Array[GeometryInstance3D] = []
+var _swaps: Array = []  # [full model, light model, half its size]
 var _sunwheel: Node3D
 var _ferris: Node3D
 var _cabins: Array[Node3D] = []
@@ -63,7 +64,33 @@ func _place(model: String, at: Transform3D) -> Node3D:
 	add_child(node)
 	for item: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
 		_register(item)
+		if ResourceLoader.exists(MODELS % (model + "_far")):
+			_add_light_version(item, mesh(model + "_far"))
 	return node
+
+
+## Buildings have a light twin, `<name>_far.glb`. It is drawn from a distance, and it alone casts the shadow.
+func _add_light_version(full: MeshInstance3D, twin: Mesh) -> void:
+	full.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for shadow_only: bool in [false, true]:
+		var light := MeshInstance3D.new()
+		light.mesh = twin
+		light.transform = full.transform
+		light.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if shadow_only else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		full.get_parent().add_child(light)
+		_register(light)
+		if not shadow_only:
+			_swaps.append([full, light, full.get_aabb().size.length() * 0.5 * full.global_basis.get_scale().x])
+	set_detail("medium")
+
+
+## How close a building has to be before all its details are drawn. "none" is for views of the whole planet.
+func set_detail(profile: String) -> void:
+	var reach: float = {"none": 0.0, "low": 22.0, "medium": 48.0, "high": 95.0, "ultra": 170.0}[profile]
+	for swap: Array in _swaps:
+		var at := 0.1 if profile == "none" else reach + float(swap[2])
+		(swap[0] as MeshInstance3D).visibility_range_end = at
+		(swap[1] as MeshInstance3D).visibility_range_begin = at
 
 
 func _register(item: GeometryInstance3D) -> void:

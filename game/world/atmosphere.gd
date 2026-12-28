@@ -23,6 +23,7 @@ var sun: DirectionalLight3D
 var environment: Environment
 var _dome: MeshInstance3D
 var _sky: ShaderMaterial
+var _simple := false
 var _rain: GPUParticles3D
 var _flash := 0.0
 
@@ -132,6 +133,8 @@ func refresh() -> void:
 	sun.look_at_from_position(light_from * 100.0, Vector3.ZERO, Vector3.UP if absf(light_from.y) < 0.99 else Vector3.RIGHT)
 	sun.light_color = light
 	sun.light_energy = energy
+	# Seen from space the shadows cost as much as the whole city, for a few dark pixels.
+	sun.shadow_enabled = not (_simple and space > 0.5)
 
 	RenderingServer.global_shader_parameter_set("sun_direction", direction)
 	RenderingServer.global_shader_parameter_set("sky_top", _linear(top))
@@ -155,6 +158,7 @@ func refresh() -> void:
 
 
 func set_quality(profile: String) -> void:
+	_simple = profile == "low"
 	var sizes := {"low": 1024, "medium": 2048, "high": 4096, "ultra": 8192}
 	var distances := {"low": 70.0, "medium": 130.0, "high": 170.0, "ultra": 240.0}
 	RenderingServer.directional_shadow_atlas_set_size(sizes[profile], true)

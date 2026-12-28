@@ -26,9 +26,9 @@ vec3 planet_wrap(vec3 world, inout vec3 normal, out vec3 up) {
 	return vec3(planet_origin.x, -planet_radius, planet_origin.z) + up * height;
 }
 
-// 0 by day, 1 at night. Uses the wrapped up vector, so a tiny planet has a day side and a night side.
+// 0 by day, 1 at night. The tiny planet of the menu has daylight all round.
 float night_amount(vec3 up) {
-	return 1.0 - smoothstep(-0.10, 0.16, dot(up, sun_direction));
+	return (1.0 - smoothstep(-0.10, 0.16, dot(up, sun_direction))) * smoothstep(90.0, 300.0, planet_radius);
 }
 
 float hash12(vec2 p) {

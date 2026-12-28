@@ -5,7 +5,6 @@ enum State { LOADING, MENU, CREATING, FLYING, PLAYING, PAUSED, OPENING, RALLY }
 
 const START_AT := Vector3(-43.2, 0.25, -7.6)
 const START_YAW := -2.2
-const MENU_SUN := Vector3(-0.62, 0.42, 0.66)
 const AUTOSAVE_SECONDS := 120.0
 
 var state := State.LOADING
@@ -160,6 +159,7 @@ func _reset_positions() -> void:
 
 func _apply_quality(profile: String) -> void:
 	air.set_quality(profile)
+	city.set_detail("none" if state in [State.MENU, State.CREATING] else profile)
 	crowd.populate(int(Catalog.balance("world/citizens_" + profile, 24)))
 
 
@@ -234,13 +234,15 @@ func _tiny_planet() -> void:
 	Planet.set_origin(Vector3.ZERO)
 	Planet.set_radius(Planet.TINY_RADIUS)
 	air.space = 1.0
-	air.fixed_sun = MENU_SUN
+	air.fixed_sun = _menu_sun()
 	air.environment.fog_enabled = false
 	air.sun.directional_shadow_max_distance = 460.0
 	_set_margins(900.0)
 
 
+## The menu shows the whole planet at once, bent far out of place. From up there nobody can see a door handle.
 func _set_margins(margin: float) -> void:
+	city.set_detail("none" if margin > 100.0 else Settings.quality)
 	city.set_bend_margin(margin)
 	traffic.set_bend_margin(margin)
 
@@ -300,6 +302,7 @@ func _fly_in(first_time: bool) -> void:
 	var to := rig.camera.global_transform
 	var lens := rig.camera.fov
 	Sfx.play("swoosh", -4.0)
+	var sun_from := _menu_sun().normalized()
 	var fly := func(t: float) -> void:
 		var e := t * t * (3.0 - 2.0 * t)
 		var unroll := smoothstep(0.15, 1.0, t)
@@ -314,7 +317,7 @@ func _fly_in(first_time: bool) -> void:
 		_menu_camera.fov = lerpf(46.0, lens, e)
 		_menu_camera.h_offset = lerpf(_menu_offset(), 0.0, smoothstep(0.0, 0.4, t))
 		air.space = 1.0 - smoothstep(0.10, 0.55, t)
-		air.fixed_sun = MENU_SUN.normalized().slerp(sun_goal, smoothstep(0.1, 0.8, t)) if t < 0.999 else Vector3.ZERO
+		air.fixed_sun = sun_from.slerp(sun_goal, smoothstep(0.1, 0.8, t)) if t < 0.999 else Vector3.ZERO
 		air.environment.fog_enabled = t > 0.55
 	var tween := create_tween()
 	tween.tween_method(fly, 0.0, 1.0, 7.0 if first_time else 4.0)
@@ -483,6 +486,11 @@ func _through_dark(action: Callable) -> void:
 
 # ---- every frame ------------------------------------------------------------------
 
+## The sun goes round with the camera, so the side of the planet we see always has daylight.
+func _menu_sun() -> Vector3:
+	return Vector3(sin(_orbit - 0.75), 0.62, cos(_orbit - 0.75))
+
+
 func _menu_offset() -> float:
 	return -70.0
 
@@ -495,6 +503,7 @@ func _process(delta: float) -> void:
 		_menu_camera.look_at(Vector3(0, -Planet.TINY_RADIUS + 6.0, 0))
 		_menu_camera.fov = 46.0
 		_menu_camera.h_offset = _menu_offset()
+		air.fixed_sun = _menu_sun()
 	_mix_sound()
 	if state == State.PLAYING:
 		_autosave -= delta

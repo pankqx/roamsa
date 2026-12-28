@@ -212,6 +212,13 @@ func _physics_process(delta: float) -> void:
 			chassis.apply_torque(Vector3(0, 0, turn))
 
 
+## Roll to a stop within a few metres: the road ends soon after the finish.
+func settle() -> void:
+	for body: RigidBody3D in [chassis] + wheels:
+		body.linear_damp = 3.2
+		body.angular_damp = 6.0
+
+
 func speed() -> float:
 	return chassis.linear_velocity.x
 

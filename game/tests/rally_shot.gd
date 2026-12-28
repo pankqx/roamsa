@@ -21,7 +21,7 @@ func _ready() -> void:
 		var steps: Array = Rally.levels()[level].get("drive", [[1, 6.0]])
 		var shots := 0
 		for step: Array in steps:
-			rally.pedal = float(step[0]) if float(step[0]) != 0.0 else 0.0001
+			rally.pedal = float(step[0])
 			var left := float(step[1])
 			while left > 0.0:
 				await get_tree().create_timer(minf(left, 0.8), true, true).timeout

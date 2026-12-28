@@ -128,7 +128,7 @@ func _physics_process(delta: float) -> void:
 	elif phase == Phase.FAILED and _since > RETRY_AFTER:
 		restart()
 	elif phase == Phase.WON:
-		car.throttle = -1.0 if car.speed() > 1.0 else 0.0
+		car.throttle = 0.0
 
 
 func _on_broke(why: String) -> void:
@@ -143,6 +143,7 @@ func _on_broke(why: String) -> void:
 func _win() -> void:
 	phase = Phase.WON
 	_since = 0.0
+	car.settle()
 	var prize := RallyBook.finished(String(levels()[level]["id"]), time)
 	Sfx.play("win", -3.0)
 	_confetti()
@@ -170,6 +171,7 @@ func _process(delta: float) -> void:
 	var goal := _aim()
 	if phase == Phase.FAILED:
 		goal = _focus.lerp(goal, 0.25)
+	goal.y = maxf(goal.y, global_position.y + track.floor_height() - 2.0)  # Never follow a car under the sea.
 	_focus.x = lerpf(_focus.x, goal.x, 1.0 - exp(-delta * 5.0))
 	_focus.y = lerpf(_focus.y, goal.y, 1.0 - exp(-delta * 3.0))
 	_focus.z = global_position.z

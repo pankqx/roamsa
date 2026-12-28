@@ -311,6 +311,40 @@ func test_shift_rules_and_pay() -> void:
 	check(Shift.pay_for(-5) == 0 and Shift.pay_for(9999) == Shift.pay_for(Shift.CARDS), "pay cannot leave its limits")
 
 
+func test_sharpness_follows_the_computer() -> void:
+	var settings: Node = (load("res://autoload/settings.gd") as GDScript).new()
+	add_child(settings)
+	var scale := func() -> float: return get_viewport().scaling_3d_scale
+	settings.quality = "low"
+	settings.apply()
+	var start: float = scale.call()
+	for i in 3:
+		settings._judge(33.0 - i * 6.0)
+	check(scale.call() < start, "a slow computer gets fewer pixels")
+	settings.apply()
+	settings._tried = 0.0
+	settings._judge(33.0)
+	settings._judge(33.0)
+	check(is_equal_approx(scale.call(), start), "pixels come back when taking them away did not help")
+	settings._hold = 0
+	settings._patience = 3
+	for i in 20:
+		settings._judge(16.7)
+	check(is_equal_approx(scale.call(), 1.0), "a fast computer gets the full picture")
+	settings.free()
+	Settings.apply()
+
+
+func test_buildings_have_light_twins() -> void:
+	for entry: Array in Catalog.city["buildings"]:
+		var twin := City.MODELS % (String(entry[0]) + "_far")
+		check(ResourceLoader.exists(twin), "%s has a light version" % entry[0])
+		if ResourceLoader.exists(twin):
+			var a := City.mesh(entry[0]).get_aabb()
+			var b := City.mesh(String(entry[0]) + "_far").get_aabb()
+			check(a.size.distance_to(b.size) < 2.5, "%s keeps its outline from a distance: %s, %s" % [entry[0], a.size, b.size])
+
+
 # ---- jugaad rally ------------------------------------------------------------------
 
 func test_rally_levels_are_well_formed() -> void:
@@ -343,6 +377,35 @@ func test_rally_levels_can_be_finished() -> void:
 		check(finished > 0, "%s can be finished, %d of %d got there" % [level["id"], finished, drives.size()])
 	lab.queue_free()
 	await get_tree().process_frame
+
+
+## The solver works in a lab of its own. This drives the real game, and looks at what happens after the finish.
+func test_rally_after_the_finish() -> void:
+	RallyBook.path = "user://test_rally.json"
+	RallyBook.load_book()
+	var rally := Rally.new()
+	add_child(rally)
+	rally._hud._close_list()
+	for level: int in [0, 1, 4, 9, 16, 20]:
+		var data: Dictionary = Rally.levels()[level]
+		for attempt in 3:
+			rally.pedal = 0.0
+			rally.load_level(level)
+			var now := 0.0
+			while now < 45.0 and rally.phase < Rally.Phase.FAILED:
+				rally.pedal = RallyLab.pedal_at(data["drive"], now)
+				await get_tree().physics_frame
+				now += 1.0 / Rally.TICKS
+			if rally.phase == Rally.Phase.WON:
+				break
+		check(rally.phase == Rally.Phase.WON, "%s can be won in the real game" % data["id"])
+		for i in Rally.TICKS * 4:
+			await get_tree().physics_frame
+		var height := rally.car.place_now().y - float(data["finish"][1])
+		check(height > 0.0 and height < 4.0, "%s: the car stops on the road after the finish, %.1f m above it" % [data["id"], height])
+	rally.free()
+	DirAccess.remove_absolute(RallyBook.path)
+	RallyBook.load_book()
 
 
 func test_rally_book_survives_bad_files() -> void:

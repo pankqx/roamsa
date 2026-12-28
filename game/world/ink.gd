@@ -25,6 +25,11 @@ func _init() -> void:
 	add_to_group("ink")
 
 
+## The quad covers the whole picture of whichever camera draws it, so only the camera in use may show its ink.
+func _process(_delta: float) -> void:
+	visible = (get_parent() as Camera3D).current
+
+
 ## 0 is indigo ink, 1 is gold thread.
 func set_night(amount: float) -> void:
 	_material.set_shader_parameter("night", amount)

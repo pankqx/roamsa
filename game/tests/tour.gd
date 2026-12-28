@@ -53,12 +53,14 @@ func _ready() -> void:
 			Planet.set_origin(Vector3.ZERO)
 			Planet.set_radius(Planet.TINY_RADIUS)
 			city.set_bend_margin(900.0)
+			city.set_detail("none")
 			air.space = 1.0
 			air.fixed_sun = Vector3(-0.55, 0.45, 0.7)
 			air.environment.fog_enabled = false
 			air.sun.directional_shadow_max_distance = 420.0
 		else:
 			city.set_bend_margin(24.0)
+			city.set_detail(profile)
 			air.environment.fog_enabled = true
 			air.sun.directional_shadow_max_distance = shadow_reach
 		for i in 5:
