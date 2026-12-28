@@ -109,13 +109,13 @@ func _scatter(model: String, entries: Array) -> void:
 	root.free()
 
 
-func _add_sea() -> void:
-	# Rings that get wider with distance: fine waves near the shore, few triangles far away.
+## The sea as rings that get wider with distance: fine waves near the middle, few triangles far away.
+static func sea_mesh(inner: float) -> ArrayMesh:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	const SPOKES := 96
 	var radii: Array[float] = []
-	var r := 78.0
+	var r := inner
 	while r < 1100.0:
 		radii.append(r)
 		r += clampf((r - 60.0) * 0.06, 4.0, 40.0)
@@ -130,9 +130,13 @@ func _add_sea() -> void:
 			var p := j * SPOKES
 			for index: int in [p + i, p + k, p + SPOKES + k, p + i, p + SPOKES + k, p + SPOKES + i]:
 				tool.add_index(index)
+	return tool.commit()
+
+
+func _add_sea() -> void:
 	var sea := MeshInstance3D.new()
 	sea.name = "Sea"
-	sea.mesh = tool.commit()
+	sea.mesh = sea_mesh(78.0)
 	var material := ShaderMaterial.new()
 	material.shader = preload("res://world/shaders/water.gdshader")
 	sea.material_override = material

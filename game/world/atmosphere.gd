@@ -16,6 +16,8 @@ const MOON := Vector3(-0.42, 0.72, 0.55)
 ## When set, the menu controls the sun instead of the clock.
 var fixed_sun := Vector3.ZERO
 var space := 0.0
+## Always a clear day, whatever the clock and the weather say. The rally uses this.
+var holiday := false
 
 var sun: DirectionalLight3D
 var environment: Environment
@@ -104,7 +106,7 @@ func refresh() -> void:
 	if camera:
 		_dome.global_position = camera.global_position
 		_rain.global_position = camera.global_position + Vector3(0, 9, 0) - camera.global_basis.z * 5.0
-	var hour := GameClock.hour
+	var hour := 11.0 if holiday else GameClock.hour
 	var a: Array = DAY[0]
 	var b: Array = DAY[0]
 	for i in DAY.size() - 1:
@@ -114,7 +116,7 @@ func refresh() -> void:
 	var t := smoothstep(0.0, 1.0, clampf(inverse_lerp(a[0], b[0], hour), 0.0, 1.0)) if a != b else 0.0
 	var dark := GameClock.darkness if fixed_sun == Vector3.ZERO else 0.0
 	var paint := func(i: int) -> Color: return Color(a[i]).lerp(Color(b[i]), t).lerp(Color(NIGHT[i]), dark)
-	var gloom := clampf((GameClock.cloud_cover - 0.45) / 0.55, 0.0, 1.0)
+	var gloom := clampf((GameClock.cloud_cover - 0.45) / 0.55, 0.0, 1.0) * (0.0 if holiday else 1.0)
 	var daylight := lerpf(1.0, 0.22, dark)
 	var top: Color = (paint.call(1) as Color).lerp(Color("#5f7390") * daylight, gloom * 0.75)
 	var horizon: Color = (paint.call(2) as Color).lerp(Color("#a9b8c8") * daylight, gloom * 0.70)
@@ -139,7 +141,7 @@ func refresh() -> void:
 	environment.fog_density = lerpf(0.38, 0.80, GameClock.rain)
 	environment.ambient_light_color = horizon
 	_sky.set_shader_parameter("sun_tint", _linear(light))
-	_sky.set_shader_parameter("cloud_cover", GameClock.cloud_cover)
+	_sky.set_shader_parameter("cloud_cover", 0.34 if holiday else GameClock.cloud_cover)
 	_sky.set_shader_parameter("cloud_light", _linear((paint.call(5) as Color).lerp(horizon, gloom * 0.5)))
 	_sky.set_shader_parameter("cloud_shade", _linear((paint.call(6) as Color).lerp(top, gloom * 0.5)))
 	_sky.set_shader_parameter("stars", (1.0 - smoothstep(-0.22, 0.0, direction.y)) * (1.0 - gloom))
@@ -148,7 +150,7 @@ func refresh() -> void:
 	var after_dark := 0.0 if fixed_sun != Vector3.ZERO else 1.0 - smoothstep(-0.10, 0.10, direction.y)
 	get_tree().call_group("ink", "set_night", after_dark)
 	get_tree().call_group("ink", "set_reach", 900.0 if space > 0.5 else 260.0)
-	_rain.emitting = GameClock.rain > 0.05 and space < 0.5
+	_rain.emitting = GameClock.rain > 0.05 and space < 0.5 and not holiday
 	_rain.amount_ratio = clampf(GameClock.rain, 0.05, 1.0)
 
 

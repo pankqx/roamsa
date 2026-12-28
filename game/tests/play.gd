@@ -11,6 +11,8 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	OS.set_environment("ROAMSA_NO_FOCUS_PAUSE", "1")
 	SaveSystem.path = "user://play_test.json"
+	RallyBook.path = "user://rally_play_test.json"
+	RallyBook.load_book()
 	for s: String in ["", ".bak"]:
 		if FileAccess.file_exists(SaveSystem.path + s):
 			DirAccess.remove_absolute(SaveSystem.path + s)

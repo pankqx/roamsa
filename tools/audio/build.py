@@ -1,5 +1,5 @@
 """Every sound in ROAMSA, made from arithmetic.   python tools/audio/build.py
-Needs numpy and ffmpeg. Original compositions, CC BY 4.0."""
+Needs numpy and ffmpeg. Original compositions. (c) 2026 K S Pankaj, see LICENSE."""
 import pathlib, subprocess, sys
 import numpy as np
 
@@ -175,5 +175,26 @@ def effects():
     t = T(1.5); x = band(noise(1.5), 900, 3200) + .8 * np.sin(2 * np.pi * 1000 * t + 5 * np.sin(2 * np.pi * 14 * t)); save("skid", band(x, 700, 3800), .5)
 
 
+# ---- jugaad rally ------------------------------------------------------------------
+def rally():
+    t = T(.7); save("crash", band(noise(.7), 200, 5200) * np.exp(-t * 9) + np.sin(2 * np.pi * (85 * t + 14 * (1 - np.exp(-t * 20)) / 6)) * np.exp(-t * 8) * 1.2 + sum(np.sin(2 * np.pi * f * t) * np.exp(-t * 13) for f in (1130, 1720, 2390)) * .22, .85)
+    t = T(.9); save("splash", band(noise(.9), 350, 4200) * np.minimum(1, t * 40) * np.exp(-t * 5.5) + np.sin(2 * np.pi * (70 * t + 40 * t * t)) * np.exp(-t * 9) * .7, .7)
+    x = np.zeros(int(.8 * SR)); y = tabla(50, 1.2); x[:len(y)] += y; y = tabla(62, .8); i = int(.05 * SR); x[i:i + len(y)] += y; t = T(.8); x += np.sin(2 * np.pi * (170 * t + 420 * t * t)) * np.exp(-t * 7) * .5; save("tabla", x, .85)
+    s = Song(150, 8); [s.add(b, brass(n, d * s.b), .30) for b, n, d in ((0, 74, .5), (.5, 74, .5), (1, 78, .5), (1.5, 81, 2.2), (4, 79, .5), (4.5, 81, 2.4))]; [s.add(b, dhol_lo(), .55) for b in (0, 1, 1.5, 2.5, 4, 4.5)]; [s.add(b, dhol_hi(), .4) for b in (.5, 1.25, 2, 2.75, 3, 3.25, 3.5, 3.75)]
+    [s.add(b, mallet(n, 1.0), .22, .3) for b, n in ((1.5, 86), (2, 90), (2.5, 93), (4.5, 98))]; x = s.x * np.minimum(1, (s.n - np.arange(s.n)) / (SR * .5))[:, None]; save("win", np.tanh(x * 1.5), .75)
+    # The rally tune: dhol, bass and a cheeky reed, 132 beats a minute
+    s = Song(132, 64); prog = [(50, "add9"), (50, "add9"), (55, "maj7"), (57, "dom")] * 4
+    for i, (r, k) in enumerate(prog):
+        c = chord(r + 12, k); o = i * 4
+        [s.add(o + b, dhol_lo(), .40) for b in (0, 1.5, 2, 3.5)]; [s.add(o + b, dhol_hi(p), .26, .2) for b, p in ((.5, .7), (.75, .5), (1, 1), (1.25, .5), (2.5, .7), (2.75, .5), (3, 1), (3.25, .6), (3.75, .6))]
+        [s.add(o + b, bass(r - 12 + n, .42 * s.b, .3), .34) for b, n in ((0, 0), (.75, 0), (1.5, 7), (2, 12), (2.75, 7), (3.5, 5))]; [s.add(o + b, pluck(n, .5, .55), .07, -.4 + .2 * j) for b in (.5, 1.5, 2.5, 3.5) for j, n in enumerate(c)]
+        [s.add(o + b * .5, hat(1, .025), .05, .35) for b in range(8)]
+    tune = [(0, 74, .5), (.5, 76, .5), (1, 78, 1), (2, 81, .5), (2.5, 78, .5), (3, 76, 1), (4, 78, .5), (4.5, 76, .5), (5, 74, 1.5), (7, 69, .5), (7.5, 71, .5), (8, 74, .5), (8.5, 74, .5), (9, 79, 1), (10, 78, .5), (10.5, 76, .5), (11, 78, 1), (12, 76, .5), (12.5, 78, .5), (13, 76, .5), (13.5, 73, .5), (14, 74, 1.5)]
+    for b, n, d in tune: s.add(16 + b, brass(n, d * s.b * .92), .10, -.1); s.add(48 + b, brass(n, d * s.b * .92), .10, -.1); s.add(48 + b, mallet(n + 12, .7), .13, .35)
+    s.echo(.75, .2, 2); s.room(.14, 1.1); save("music_rally", np.tanh(s.x * 1.3), .72)
+
+
 if __name__ == "__main__":
-    music(); ambience(); effects(); print(len(list(OUT.glob("*.ogg"))), "sounds,", sum(f.stat().st_size for f in OUT.glob("*.ogg")) // 1024, "KB")
+    if sys.argv[1:]: [globals()[name]() for name in sys.argv[1:]]
+    else: music(); ambience(); effects(); rally()
+    print(len(list(OUT.glob("*.ogg"))), "sounds,", sum(f.stat().st_size for f in OUT.glob("*.ogg")) // 1024, "KB")

@@ -26,6 +26,7 @@ Catalog="*res://autoload/catalog.gd"
 SaveSystem="*res://autoload/save_system.gd"
 GameClock="*res://autoload/game_clock.gd"
 Ledger="*res://autoload/ledger.gd"
+RallyBook="*res://autoload/rally_book.gd"
 Wardrobe="*res://autoload/wardrobe.gd"
 Settings="*res://autoload/settings.gd"
 Sfx="*res://autoload/sfx.gd"
@@ -629,6 +630,7 @@ radio={
 
 [physics]
 
+3d/physics_engine="Jolt Physics"
 common/physics_interpolation=true
 
 [rendering]

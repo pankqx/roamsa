@@ -16,6 +16,7 @@
   "economy": {
     "starting_sols": 1200,
     "fuel_price_per_litre": 12,
+    "rally_prize": 40,
     "shift_per_permit": 12,
     "shift_perfect_bonus": 40,
     "shift_hours": 3,

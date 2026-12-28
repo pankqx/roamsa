@@ -1,4 +1,4 @@
-"""Build ROAMSA models:  python tools/blender/build.py [people buildings props vehicles ground]"""
+"""Build ROAMSA models:  python tools/blender/build.py [people buildings props vehicles ground rally]"""
 import importlib, pathlib, sys
 here = pathlib.Path(__file__).resolve().parent; sys.path.insert(0, str(here))
 out = here.parent.parent / "game" / "assets" / "models"; out.mkdir(parents=True, exist_ok=True)
@@ -13,7 +13,7 @@ def import_settings():
                      'meshes/ensure_tangents=false\n_subresources={\n"materials": {\n"paint": {\n"use_external/enabled": true,\n"use_external/path": "res://world/world_material.tres"\n}\n}\n}\n' % glb.name)
 
 
-groups = sys.argv[1:] or ["people", "buildings", "props", "vehicles", "ground"]
+groups = sys.argv[1:] or ["people", "buildings", "props", "vehicles", "ground", "rally"]
 for g in groups:
     if g == "settings": continue
     importlib.import_module(g).build(out)

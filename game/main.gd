@@ -1,7 +1,7 @@
 extends Node3D
 ## Starts the game, owns the world, and moves between the menu and play.
 
-enum State { LOADING, MENU, CREATING, FLYING, PLAYING, PAUSED, OPENING }
+enum State { LOADING, MENU, CREATING, FLYING, PLAYING, PAUSED, OPENING, RALLY }
 
 const START_AT := Vector3(-43.2, 0.25, -7.6)
 const START_YAW := -2.2
@@ -18,7 +18,13 @@ var scooter: Scooter
 var rig: CameraRig
 var life: CityLife
 var radio: Radio
+var rally: Rally
 
+var _world: Node3D
+var _from_city := false
+## Phone browsers start without the city, which is heavy. It is built when somebody asks for it.
+var _light := OS.has_feature("web_android") or OS.has_feature("web_ios") or OS.has_environment("ROAMSA_LIGHT")
+var _stand_in: RallyBackdrop
 var _menu_camera: Camera3D
 var _orbit := 0.9
 var _layer: CanvasLayer
@@ -38,6 +44,26 @@ func _ready() -> void:
 	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_fade.z_index = 100
 	_layer.add_child(Ui.full(_fade))
+	get_window().size_changed.connect(_fit_window)
+	_fit_window()
+	_build_sky()
+	if _light:
+		show_menu()
+	else:
+		_with_city(show_menu)
+
+
+## Phones held upright get a taller page, so that words stay readable.
+func _fit_window() -> void:
+	var window := get_window()
+	window.content_scale_size = Vector2i(900, 1600) if window.size.y > window.size.x else Vector2i(1600, 900)
+
+
+## Run something that needs the city, building the city first if it is not there yet.
+func _with_city(action: Callable) -> void:
+	if _world:
+		action.call()
+		return
 	_loading = _loading_screen()
 	_layer.add_child(_loading)
 	for i in 3:
@@ -46,7 +72,23 @@ func _ready() -> void:
 	for i in 2:
 		await get_tree().process_frame
 	_loading.queue_free()
-	show_menu()
+	if _stand_in:
+		_stand_in.queue_free()
+		_stand_in = null
+	action.call()
+
+
+func _build_sky() -> void:
+	air = Atmosphere.new()
+	air.process_mode = Node.PROCESS_MODE_PAUSABLE
+	add_child(air)
+	air.set_quality(Settings.quality)
+	_menu_camera = Camera3D.new()
+	_menu_camera.near = 0.5
+	_menu_camera.far = 4000.0
+	_menu_camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	add_child(_menu_camera)
+	Ink.on(_menu_camera)
 
 
 func _loading_screen() -> Control:
@@ -69,10 +111,9 @@ func _build_world() -> void:
 	world.name = "World"
 	world.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(world)
+	_world = world
 	city = City.new()
 	world.add_child(city)
-	air = Atmosphere.new()
-	world.add_child(air)
 	rig = CameraRig.new()
 	world.add_child(rig)
 	player = Player.new()
@@ -98,14 +139,9 @@ func _build_world() -> void:
 	world.add_child(life)
 	life.shop_requested.connect(_open_dresser.bind(Dresser.Kind.SHOP))
 	life.wardrobe_requested.connect(_open_dresser.bind(Dresser.Kind.WARDROBE))
+	life.rally_requested.connect(_open_rally)
 	life.shift_requested.connect(_open_shift)
 	life.fade_requested.connect(_through_dark)
-	_menu_camera = Camera3D.new()
-	_menu_camera.near = 0.5
-	_menu_camera.far = 4000.0
-	_menu_camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
-	add_child(_menu_camera)
-	Ink.on(_menu_camera)
 	Events.quality_changed.connect(_apply_quality)
 	_reset_positions()
 	_apply_quality(Settings.quality)
@@ -155,21 +191,46 @@ func show_menu() -> void:
 	if _hud:
 		_hud.queue_free()
 		_hud = null
-	player.controllable = false
-	rig.active = false
+	if _world:
+		player.controllable = false
+		rig.active = false
 	GameClock.running = false
 	GameClock.hour = 11.0
 	GameClock.set_weather("clear", true)
-	_tiny_planet()
+	if _world:
+		_tiny_planet()
+	else:
+		_sea_view()
 	_menu_camera.current = true
 	var menu := Menus.MainMenu.new()
-	menu.new_game.connect(_start_new)
-	menu.carry_on.connect(_continue)
+	menu.rally_first = _light
+	menu.new_game.connect(_with_city.bind(_start_new))
+	menu.carry_on.connect(_with_city.bind(_continue))
+	menu.rally.connect(_open_rally)
 	menu.open_settings.connect(func() -> void: _open_settings(func() -> void: pass))
 	_show(menu)
 
 
+## The menu's picture while there is no city: the rally's islands.
+func _sea_view() -> void:
+	if _stand_in == null:
+		_stand_in = RallyBackdrop.new()
+		_stand_in.position = Rally.FAR_FROM_TOWN
+		add_child(_stand_in)
+	var focus := Rally.FAR_FROM_TOWN + Vector3(60, 0, -40)
+	_menu_camera.position = focus + Vector3(-26, 9, 66)
+	_menu_camera.look_at(focus)
+	_menu_camera.fov = 40.0
+	_menu_camera.h_offset = 0.0
+	Planet.set_origin(focus)
+	Planet.set_radius(2600.0)
+	air.space = 0.0
+	air.fixed_sun = Rally.SUN
+	air.environment.fog_enabled = true
+
+
 func _tiny_planet() -> void:
+	_menu_camera.h_offset = _menu_offset()
 	Planet.set_origin(Vector3.ZERO)
 	Planet.set_radius(Planet.TINY_RADIUS)
 	air.space = 1.0
@@ -279,6 +340,7 @@ func _begin_play(first_time: bool) -> void:
 	_hand_over()
 	_autosave = AUTOSAVE_SECONDS
 	Events.game_started.emit()
+	_pay_prizes()
 	if first_time:
 		SaveSystem.save_game()
 		Events.toast_requested.emit("Welcome to Central City. The scooter outside your building is yours.", "info")
@@ -322,6 +384,64 @@ func _open_shift() -> void:
 		player.stand_up()
 		life.end_shift(pay))
 	_show(shift)
+
+
+# ---- the rally ------------------------------------------------------------------
+
+func _open_rally() -> void:
+	if state not in [State.MENU, State.PLAYING] or rally:
+		return
+	_from_city = state == State.PLAYING
+	state = State.RALLY
+	_show(null)
+	if _from_city:
+		_take_back()
+		_hud.visible = false
+		GameClock.running = false
+	if _world:
+		_world.visible = false
+		_world.process_mode = Node.PROCESS_MODE_DISABLED
+	if _stand_in:
+		_stand_in.queue_free()
+		_stand_in = null
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	air.holiday = true
+	air.space = 0.0
+	air.fixed_sun = Rally.SUN
+	air.environment.fog_enabled = true
+	air.set_quality(Settings.quality)
+	rally = Rally.new()
+	rally.process_mode = Node.PROCESS_MODE_PAUSABLE
+	rally.left.connect(_close_rally)
+	add_child(rally)
+
+
+func _close_rally() -> void:
+	rally.queue_free()
+	rally = null
+	air.holiday = false
+	if _world:
+		_world.visible = true
+		_world.process_mode = Node.PROCESS_MODE_PAUSABLE
+	if not _from_city:
+		show_menu()
+		return
+	state = State.PLAYING
+	air.fixed_sun = Vector3.ZERO
+	Planet.set_radius(Planet.PLAY_RADIUS)
+	rig.camera.current = true
+	rig.snap()
+	GameClock.running = true
+	_hud.visible = true
+	_hand_over()
+	_pay_prizes()
+
+
+func _pay_prizes() -> void:
+	var sum := RallyBook.collect()
+	if sum > 0:
+		Sfx.play("coins", -4.0)
+		Events.toast_requested.emit("%d sols of rally prize money." % sum, "good")
 
 
 func _pause() -> void:
@@ -368,7 +488,7 @@ func _menu_offset() -> float:
 
 
 func _process(delta: float) -> void:
-	if state in [State.MENU, State.CREATING]:
+	if state in [State.MENU, State.CREATING] and _world:
 		_orbit += delta * 0.05
 		var around := Vector3(sin(_orbit) * 285.0, 92.0, cos(_orbit) * 285.0)
 		_menu_camera.position = around + Vector3(0, -Planet.TINY_RADIUS, 0)
@@ -388,13 +508,15 @@ func _mix_sound() -> void:
 	var tune := in_city and state != State.OPENING and not radio.playing()
 	var at := player.global_position if player else Vector3.ZERO
 	var night := 1.0 if GameClock.is_night() else 0.0
-	Sfx.loop("music_menu", 0.0 if state in [State.PLAYING, State.PAUSED] else 0.85, "Music")
+	var racing := state == State.RALLY
+	Sfx.loop("music_rally", 0.5 if racing else 0.0, "Music")
+	Sfx.loop("music_menu", 0.0 if state in [State.PLAYING, State.PAUSED, State.RALLY] else 0.85, "Music")
 	Sfx.loop("music_day", 0.55 * (1.0 - night) if tune else 0.0, "Music")
 	Sfx.loop("music_night", 0.55 * night if tune else 0.0, "Music")
 	Sfx.loop("city", 0.5 * (1.0 - smoothstep(80.0, 150.0, at.length())) if in_city else 0.0)
 	Sfx.loop("birds", 0.4 * (1.0 - night) * (1.0 - GameClock.rain) if in_city else 0.0)
 	Sfx.loop("crickets", 0.35 * night * (1.0 - GameClock.rain) if in_city else 0.0)
-	Sfx.loop("sea", 0.75 * smoothstep(60.0, 125.0, at.z) if in_city else 0.0)
+	Sfx.loop("sea", 0.75 * smoothstep(60.0, 125.0, at.z) if in_city else (0.25 if racing else 0.0))
 	Sfx.loop("rain", 0.8 * GameClock.rain if in_city else 0.0)
 
 

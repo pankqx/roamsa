@@ -7,6 +7,10 @@ class MainMenu:
 	signal new_game
 	signal carry_on
 	signal open_settings
+	signal rally
+
+	## Phones: the rally is what plays best there, so it comes first.
+	var rally_first := false
 
 	func _ready() -> void:
 		theme = Ui.theme()
@@ -29,13 +33,19 @@ class MainMenu:
 		buttons.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		side.add_child(buttons)
 		var first: Button
-		if SaveSystem.has_save():
+		if rally_first:
+			first = Ui.button("Jugaad Rally", func() -> void: rally.emit(), true)
+			buttons.add_child(first)
+			buttons.add_child(Ui.button("City life (needs a keyboard)", func() -> void: (carry_on if SaveSystem.has_save() else new_game).emit()))
+		elif SaveSystem.has_save():
 			first = Ui.button("Continue", func() -> void: carry_on.emit(), true)
 			buttons.add_child(first)
 			buttons.add_child(Ui.button("New game", _ask_new))
 		else:
 			first = Ui.button("New game", func() -> void: new_game.emit(), true)
 			buttons.add_child(first)
+		if not rally_first:
+			buttons.add_child(Ui.button("Jugaad Rally", func() -> void: rally.emit()))
 		buttons.add_child(Ui.button("Settings", func() -> void: open_settings.emit()))
 		if not OS.has_feature("web"):
 			buttons.add_child(Ui.button("Exit", func() -> void: get_tree().quit()))

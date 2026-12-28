@@ -5,6 +5,7 @@ extends Node3D
 signal shop_requested
 signal wardrobe_requested
 signal shift_requested
+signal rally_requested
 signal fade_requested(action: Callable)
 
 const FLAT_DOOR := Vector3(-47.6, 7.99, -23.9)
@@ -14,6 +15,7 @@ const LOBBY_DOOR := Vector3(51.0, 0.4, -20.4)
 const DESK_CHAIR := Vector3(51.0, 44.35, -16.92)
 const OFFICE_OPENS := 8.0
 const OFFICE_CLOSES := 16.0
+const RALLY_GATE := Vector3(-34.0, 0.3, 101.0)
 const PUMPS := Vector3(-61.5, 0.14, 64.0)
 const DROPS := [
 	["Sun Gate", Vector3(9.0, 0.14, -92.0)], ["the pier", Vector3(-11.0, 0.17, 156.0)], ["Lotus Park pavilion", Vector3(-28.0, 0.16, 55.0)],
@@ -41,6 +43,7 @@ func _ready() -> void:
 	Interactable.make(self, Vector3(-44.1, 7.95, -22.0), "Sleep until morning", _sleep, 1.7)
 	Interactable.make(self, Vector3(-42.7, 7.95, -15.8), "Open the wardrobe", func(_p: Player) -> void: wardrobe_requested.emit(), 1.7)
 	_seat(Vector3(-51.0, 7.98, -19.35), 0.0, "Sit on the sofa", Vector3(-48.9, 7.99, -18.0))
+	Interactable.make(self, RALLY_GATE, "Enter the Jugaad Rally", func(_p: Player) -> void: rally_requested.emit(), 3.2)
 	# Zenith House: the lobby, two lifts, and Level 12
 	for x: float in [46.8, 55.2]:
 		Interactable.make(self, Vector3(x, 0.3, -25.6), "Take the lift to Level 12", func(p: Player) -> void: _travel(p, OFFICE_DOOR, PI), 1.8)

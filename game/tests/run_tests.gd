@@ -20,6 +20,7 @@ var _failed := 0
 func _ready() -> void:
 	OS.add_logger(_errors)
 	SaveSystem.path = "user://test_save.json"
+	RallyBook.path = "user://test_rally.json"
 	for method: Dictionary in get_method_list():
 		if String(method["name"]).begins_with("test_"):
 			_fresh()
@@ -308,6 +309,101 @@ func test_shift_rules_and_pay() -> void:
 	check(Shift.allowed({"yes": [{"roof": ["flat"]}], "no": [{"color": ["rose"]}]}, {"roof": "flat", "color": "teal", "floors": 2}), "a flat teal roof passes")
 	check(not Shift.allowed({"yes": [{"roof": ["flat"]}], "no": [{"color": ["rose"]}]}, {"roof": "flat", "color": "rose", "floors": 2}), "a flat rose roof does not")
 	check(Shift.pay_for(-5) == 0 and Shift.pay_for(9999) == Shift.pay_for(Shift.CARDS), "pay cannot leave its limits")
+
+
+# ---- jugaad rally ------------------------------------------------------------------
+
+func test_rally_levels_are_well_formed() -> void:
+	var ids := {}
+	var track := RallyTrack.new()
+	for level: Dictionary in Rally.levels():
+		var id := String(level["id"])
+		check(not ids.has(id), "rally level %s appears once" % id)
+		ids[id] = true
+		check(Catalog.rally["vehicles"].has(level["car"]), "%s uses a known vehicle" % id)
+		check(level.has("drive"), "%s has a drive that proves it can be finished. Run tests/rally_solve.tscn" % id)
+		for piece: Dictionary in level["pieces"]:
+			check(track.has_method("_make_" + String(piece["t"])), "%s: piece %s exists" % [id, piece["t"]])
+	track.free()
+
+
+func test_rally_levels_can_be_finished() -> void:
+	var lab := RallyLab.new()
+	add_child(lab)
+	await get_tree().physics_frame
+	for level: Dictionary in Rally.levels():
+		if not level.has("drive"):
+			continue
+		# The stored drive, and the same drive with a slightly clumsy foot, so that a tiny difference between computers does not matter.
+		var drives: Array = [level["drive"]]
+		for i in 11:
+			drives.append(RallyLab.shaky(level["drive"], 0.03))
+		var results: Array = await lab.run(level, drives, 60.0)
+		var finished := results.filter(func(r: Dictionary) -> bool: return r["done"]).size()
+		check(finished > 0, "%s can be finished, %d of %d got there" % [level["id"], finished, drives.size()])
+	lab.queue_free()
+	await get_tree().process_frame
+
+
+func test_rally_book_survives_bad_files() -> void:
+	RallyBook.path = "user://test_rally.json"
+	for text: String in ["", "not json", "[]", '{"best": 5, "skipped": [], "unpaid": "lots"}', '{"best": {"first_gear": -3, "made_up": 9}, "unpaid": 1e30}']:
+		var file := FileAccess.open(RallyBook.path, FileAccess.WRITE)
+		file.store_string(text)
+		file.close()
+		RallyBook.load_book()
+		check(RallyBook.count() == 0, "a bad rally file gives no finished levels: " + text)
+	DirAccess.remove_absolute(RallyBook.path)
+	RallyBook.load_book()
+	check(RallyBook.is_open(0) and not RallyBook.is_open(1), "only the first level is open at the start")
+	var first := String(Rally.levels()[0]["id"])
+	check(RallyBook.finished(first, 9.0) > 0 and RallyBook.finished(first, 8.0) == 0, "the prize is paid once")
+	check(is_equal_approx(RallyBook.best(first), 8.0) and RallyBook.is_open(1), "the best time stays and the next level opens")
+	RallyBook.load_book()
+	check(RallyBook.done(first), "progress is still there after a restart")
+	var before := Ledger.balance()
+	var paid := RallyBook.collect()
+	check(paid > 0 and Ledger.balance() == before + paid and RallyBook.collect() == 0, "prizes reach the ledger once")
+	DirAccess.remove_absolute(RallyBook.path)
+	RallyBook.load_book()
+
+
+func test_world_rally_from_the_city() -> void:
+	await _start_world()
+	RallyBook.path = "user://test_rally.json"
+	DirAccess.remove_absolute(RallyBook.path)
+	RallyBook.load_book()
+	await _put(CityLife.RALLY_GATE, 0.0)
+	var sols := Ledger.balance()
+	_main._open_rally()
+	await _wait(0.3)
+	var rally: Rally = _main.rally
+	check(rally != null and not _main._world.visible and not _main.player.controllable, "the rally opens and the city steps aside")
+	rally._hud._close_list()
+	rally.load_level(0)
+	for part: Array in Rally.levels()[0]["drive"]:
+		if rally.phase == Rally.Phase.WON:
+			break
+		rally.pedal = float(part[0]) if float(part[0]) != 0.0 else 0.0001
+		await _wait(minf(float(part[1]), 20.0))
+	rally.pedal = 1.0
+	for i in 20:
+		if rally.phase == Rally.Phase.WON:
+			break
+		await _wait(1.0)
+	check(rally.phase == Rally.Phase.WON, "level 1 can be won in the real game")
+	rally.next()
+	check(rally.level == 1 and rally.phase == Rally.Phase.READY, "then level 2 begins")
+	rally.car.fall_apart("crash")
+	check(rally.phase == Rally.Phase.FAILED, "a crash ends the run")
+	await _wait(Rally.RETRY_AFTER + 0.3)
+	check(rally.phase != Rally.Phase.FAILED and rally.tries == 2, "and the next try starts by itself")
+	rally.leave()
+	await _wait(0.3)
+	check(_main.rally == null and _main._world.visible and _main.player.controllable and _main.state == _main.State.PLAYING, "leaving brings the city back")
+	check(Ledger.balance() > sols, "with the prize money")
+	check(Engine.physics_ticks_per_second == 60, "and the normal pace of physics")
+	DirAccess.remove_absolute(RallyBook.path)
 
 
 func test_world_office_shift() -> void:

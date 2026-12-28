@@ -20,6 +20,8 @@ func _ready() -> void:
 	var minutes := float(args[0]) if args.size() > 0 else 5.0
 	seed(int(args[1]) if args.size() > 1 else 1)
 	SaveSystem.path = "user://monkey_test.json"
+	RallyBook.path = "user://rally_play_test.json"
+	RallyBook.load_book()
 	Settings.path = "user://monkey_settings.cfg"  # It will change the settings too. Leave the real ones alone.
 	main = (load("res://main.tscn") as PackedScene).instantiate()
 	get_parent().add_child.call_deferred(main)
