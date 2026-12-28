@@ -95,8 +95,9 @@ vec4 heap(vec3 d, float count, float floor_y, float seed, vec3 sun, float pixel)
 	float across = fract(sun_turn - turn + 0.5) - 0.5;
 	vec2 light = normalize(vec2(clamp(across * 9.0, -1.0, 1.0), 0.35 + clamp(sun.y, 0.0, 1.0)));
 	float w = pixel / unit * 1.2 + 0.004;
-	float dab = dabs(vec2(x, y) * vec2(3.2, 3.0) + seed);
-	float small = dabs(vec2(x, y) * vec2(6.5, 5.0) + seed + 30.0);
+	// Worked out only where there is a cloud to paint.
+	float dab = -1.0;
+	float small = 0.0;
 	vec3 peach = mix(cloud_light * vec3(0.96, 0.84, 0.74), cloud_shade, 0.18);
 	vec4 result = vec4(0.0);
 	for (int row = 0; row < 4; row++) {
@@ -115,6 +116,10 @@ vec4 heap(vec3 d, float count, float floor_y, float seed, vec3 sun, float pixel)
 			float middle = length(local);
 			if (middle > 1.12) {
 				continue;
+			}
+			if (dab < 0.0) {
+				dab = dabs(vec2(x, y) * vec2(3.2, 3.0) + seed);
+				small = strips(vec2(x, y) * vec2(6.5, 9.0) + dab * 2.0 + seed);
 			}
 			// The outline is made of dabs, not of circles.
 			float rim = middle + 0.11 * (dab - 0.5) + 0.07 * (small - 0.5) - 0.04;

@@ -17,11 +17,21 @@ float dabs(vec2 p) {
 	return hash12(vec2(floor(p.x), row + 0.5));
 }
 
+// The cheap kind: straight strokes in one direction, for small and distant things.
+float strips(vec2 p) {
+	p = vec2(p.x + p.y * 0.35, p.y - p.x * 0.25);
+	float row = floor(p.y);
+	return hash12(vec2(floor(p.x + hash12(vec2(row, 3.7)) * 9.0), row + 0.5));
+}
+
 // Dabs that keep about the same size on the screen, however far away the wall is. p is in metres.
 float brush(vec2 p, float distance_now) {
 	float level = log2(max(distance_now, 7.0) / 7.0);
 	float step_now = floor(level);
 	float size = 0.24 * exp2(step_now);
+	if (distance_now > 110.0) {
+		return mix(0.5, strips(p / size * vec2(1.0, 1.9)), 0.8);
+	}
 	float blend = level - step_now;
 	return mix(dabs(p / size), dabs(p / (size * 2.0) + 40.0), blend);
 }

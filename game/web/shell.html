@@ -29,6 +29,11 @@ $GODOT_HEAD_INCLUDE
 </div>
 <script src="$GODOT_URL"></script>
 <script>
+// On laptops with two graphics cards, ask for the strong one.
+const getContext = HTMLCanvasElement.prototype.getContext;
+HTMLCanvasElement.prototype.getContext = function (kind, options) {
+	return getContext.call(this, kind, /webgl/.test(kind) ? { ...options, powerPreference: 'high-performance' } : options);
+};
 const engine = new Engine($GODOT_CONFIG);
 const start = document.getElementById('start'), words = document.getElementById('words'), fill = document.getElementById('fill'), track = document.getElementById('track');
 
