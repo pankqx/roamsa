@@ -5,10 +5,10 @@ extends Node3D
 ## The daytime sky by the hour: top, horizon, light colour, light energy, cloud light, cloud shade.
 ## Blue from morning to afternoon. Please keep it that way: ROAMSA has no sunsets, and no orange or violet skies.
 const DAY := [
-	[6.0, "#58a8e8", "#d8f0f6", "#fff0d6", 0.66, "#ffffff", "#b4c4e2"],
-	[8.5, "#3f92de", "#c2e6f2", "#fff1d4", 0.69, "#ffffff", "#b0bfe0"],
-	[12.0, "#2f7fd2", "#aed8ee", "#fff2d8", 0.70, "#ffffff", "#b0b9de"],
-	[16.0, "#3686d6", "#b6def0", "#ffeecb", 0.71, "#ffffff", "#b0b9de"],
+	[6.0, "#58a8e8", "#d8f0f6", "#fff0d6", 0.60, "#ffffff", "#b4c4e2"],
+	[8.5, "#3f92de", "#c2e6f2", "#fff1d4", 0.62, "#ffffff", "#b0bfe0"],
+	[12.0, "#2f7fd2", "#aed8ee", "#fff2d8", 0.63, "#ffffff", "#b0b9de"],
+	[16.0, "#3686d6", "#b6def0", "#ffeecb", 0.64, "#ffffff", "#b0b9de"],
 ]
 const NIGHT := [0.0, "#1c1a5c", "#4a3f8f", "#a8b0ff", 0.46, "#5b4fa2", "#2c2870"]
 const MOON := Vector3(-0.42, 0.72, 0.55)

@@ -133,6 +133,7 @@ func _ball(piece: Dictionary, model: String, density: float) -> void:
 	var r := float(piece.get("r", 0.5))
 	var body := _loose(piece, Vector3(piece["x"], float(piece["y"]) + r, 0), PI * r * r * density)
 	body.angular_damp = 0.3
+	body.linear_velocity.x = float(piece.get("vx", 0.0))
 	var ball := SphereShape3D.new()
 	ball.radius = r
 	_shape(body, ball)

@@ -198,6 +198,7 @@ func show_levels() -> void:
 		return
 	_drop_card()
 	_pedals.let_go()
+	_hint.visible = false
 	_list = Control.new()
 	_root.add_child(Ui.full(_list))
 	var shade := ColorRect.new()
@@ -216,13 +217,14 @@ func show_levels() -> void:
 	stack.add_child(line)
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.custom_minimum_size.y = 430
+	var tall := _root.size.y > _root.size.x
+	scroll.custom_minimum_size.y = minf(106.0 * ceilf(Rally.levels().size() / (4.0 if tall else 8.0)) + 8.0, _root.size.y * 0.55)
 	stack.add_child(scroll)
 	var middle := CenterContainer.new()
 	middle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(middle)
 	var grid := GridContainer.new()
-	grid.columns = 8 if _root.size.x > _root.size.y else 4
+	grid.columns = 4 if tall else 8
 	for gap: String in ["h_separation", "v_separation"]:
 		grid.add_theme_constant_override(gap, 14)
 	middle.add_child(grid)
@@ -257,6 +259,7 @@ func _close_list() -> void:
 	if menu_open():
 		_list.queue_free()
 	_list = null
+	_hint.visible = true
 
 
 func _unhandled_input(event: InputEvent) -> void:

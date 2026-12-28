@@ -25,6 +25,7 @@ var tries := 0
 var pedal := 0.0
 
 var _hud: RallyHud
+var _backdrop: RallyBackdrop
 var _focus := Vector3.ZERO
 var _since := 0.0
 var _reach := 1.0
@@ -51,7 +52,8 @@ func _ready() -> void:
 	add_child(camera)
 	Ink.on(camera)
 	camera.current = true
-	add_child(RallyBackdrop.new())
+	_backdrop = RallyBackdrop.new()
+	add_child(_backdrop)
 	_hud = RallyHud.new()
 	_hud.rally = self
 	add_child(_hud)
@@ -69,6 +71,7 @@ func _exit_tree() -> void:
 func load_level(index: int) -> void:
 	level = index
 	tries = 0
+	_backdrop.arrange(level)
 	restart()
 	_focus = _aim()
 	_reach = 1.0
@@ -82,7 +85,10 @@ func restart() -> void:
 	PhysicsServer3D.area_set_param(get_viewport().find_world_3d().space, PhysicsServer3D.AREA_PARAM_GRAVITY, GRAVITY * float(data.get("gravity", 1.0)))
 	track = RallyTrack.create(data)
 	add_child(track)
-	car = RallyCar.create(vehicle(data), track.start())
+	var spec := vehicle(data).duplicate()
+	if spec.has("colors"):
+		spec["model"] = spec["colors"][level % (spec["colors"] as Array).size()]
+	car = RallyCar.create(spec, track.start())
 	car.broke.connect(_on_broke)
 	add_child(car)
 	phase = Phase.READY
@@ -155,7 +161,7 @@ func leave() -> void:
 
 
 func _aim() -> Vector3:
-	return car.place_now() + Vector3(4.2 + clampf(car.speed() * 0.22, -2.0, 3.5), 1.6, 0)
+	return car.place_now() + Vector3(float(levels()[level].get("lead", 4.2)) + clampf(car.speed() * 0.22, -2.0, 3.5), 1.6, 0)
 
 
 func _process(delta: float) -> void:

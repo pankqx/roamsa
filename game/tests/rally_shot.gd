@@ -44,6 +44,11 @@ func _ready() -> void:
 
 
 func _shoot(file: String) -> void:
+	# Frames in between are not drawn: this script runs with --fixed-fps, and there may be no graphics card.
+	RenderingServer.render_loop_enabled = true
+	for i in 3:
+		await get_tree().process_frame
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(file)
+	RenderingServer.render_loop_enabled = false
 	print("shot ", file, " draws ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " tris ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
