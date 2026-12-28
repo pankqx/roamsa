@@ -7,7 +7,10 @@ const START_AT := Vector3(-43.2, 0.25, -7.6)
 const START_YAW := -2.2
 const AUTOSAVE_SECONDS := 120.0
 
-var state := State.LOADING
+var state := State.LOADING:
+	set(value):
+		state = value
+		Settings.new_view()
 var city: City
 var air: Atmosphere
 var traffic: Traffic
@@ -242,7 +245,11 @@ func _tiny_planet() -> void:
 
 ## The menu shows the whole planet at once, bent far out of place. From up there nobody can see a door handle.
 func _set_margins(margin: float) -> void:
-	city.set_detail("none" if margin > 100.0 else Settings.quality)
+	var from_orbit := margin > 100.0
+	city.set_detail("none" if from_orbit else Settings.quality)
+	var too_small := from_orbit and Settings.quality == "low"
+	crowd.visible = not too_small
+	crowd.process_mode = Node.PROCESS_MODE_DISABLED if too_small else Node.PROCESS_MODE_INHERIT
 	city.set_bend_margin(margin)
 	traffic.set_bend_margin(margin)
 

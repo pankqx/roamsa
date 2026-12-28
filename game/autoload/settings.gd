@@ -107,6 +107,15 @@ func _judge(cost: float) -> void:
 		_sharpen(-1)
 
 
+## Another screen draws other things, so what was learned about speed starts again.
+func new_view() -> void:
+	_tried = 0.0
+	_hold = 0
+	_calm = 0
+	_frames = 0
+	_spent = 0.0
+
+
 func _sharpen(steps: int) -> void:
 	_step = clampi(_step + steps, 0, SHARPNESS.size() - 1)
 	get_viewport().scaling_3d_scale = SHARPNESS[_step]

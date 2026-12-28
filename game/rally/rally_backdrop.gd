@@ -58,7 +58,9 @@ func arrange(level: int) -> void:
 
 
 func _put(model: String, at: Vector3, turn: float, size: float, on: Node3D = self) -> Node3D:
-	var node := City.scene(model)
+	# Buildings out at sea are never seen up close, so the light version will do.
+	var light := model + "_far"
+	var node := City.scene(light if ResourceLoader.exists(City.MODELS % light) else model)
 	node.position = at
 	node.rotation.y = deg_to_rad(turn)
 	node.scale = Vector3.ONE * size

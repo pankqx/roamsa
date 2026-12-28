@@ -37,6 +37,7 @@ func _ready() -> void:
 	_add_lamp_glow(data["lamps"])
 	_add_moving_landmarks(data)
 	_add_interior_lights()
+	set_detail("medium")
 
 
 static func scene(model: String) -> Node3D:
@@ -81,7 +82,6 @@ func _add_light_version(full: MeshInstance3D, twin: Mesh) -> void:
 		_register(light)
 		if not shadow_only:
 			_swaps.append([full, light, full.get_aabb().size.length() * 0.5 * full.global_basis.get_scale().x])
-	set_detail("medium")
 
 
 ## How close a building has to be before all its details are drawn. "none" is for views of the whole planet.
@@ -91,6 +91,10 @@ func set_detail(profile: String) -> void:
 		var at := 0.1 if profile == "none" else reach + float(swap[2])
 		(swap[0] as MeshInstance3D).visibility_range_end = at
 		(swap[1] as MeshInstance3D).visibility_range_begin = at
+	# From orbit a flower pot is smaller than a pixel.
+	for item in _bendable:
+		if item is MultiMeshInstance3D:
+			item.visible = profile != "none" or item.get_aabb().size.y > 3.0
 
 
 func _register(item: GeometryInstance3D) -> void:
