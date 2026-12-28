@@ -28,6 +28,7 @@ var look := {}
 var _parts := {}
 var _materials := {}
 var _state := "ground"
+var _has_shadow := true
 var _blink_in := 2.0
 var _blink := 0.0
 var _mood := {"grin": 0.0, "brow_up": 0.0, "brow_down": 0.0, "ooh": 0.0, "talk": 0.0}
@@ -150,6 +151,15 @@ func set_fade(value: float) -> void:
 		material.set_shader_parameter("fade", value)
 	for part: MeshInstance3D in _parts.values():
 		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+
+
+## Far away nobody misses the shadow, and every piece of clothing would have to be drawn twice.
+func set_shadow(on: bool) -> void:
+	if on == _has_shadow:
+		return
+	_has_shadow = on
+	for part: MeshInstance3D in _parts.values():
+		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if on else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 func set_cull_margin(value: float) -> void:

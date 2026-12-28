@@ -156,11 +156,11 @@ func refresh() -> void:
 func set_quality(profile: String) -> void:
 	_simple = profile == "low"
 	var sizes := {"low": 1024, "medium": 2048, "high": 4096, "ultra": 8192}
-	var distances := {"low": 70.0, "medium": 130.0, "high": 170.0, "ultra": 240.0}
+	var distances := {"low": 48.0, "medium": 130.0, "high": 170.0, "ultra": 240.0}
 	RenderingServer.directional_shadow_atlas_set_size(sizes[profile], true)
 	sun.directional_shadow_max_distance = distances[profile]
 	var simple := profile in ["low", "medium"]
-	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if simple else DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL if _simple else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if simple else DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
 	sun.directional_shadow_split_1 = 0.20 if simple else 0.07
 	# Coarser shadow maps need more room between a surface and its own shadow.
 	sun.shadow_bias = 0.22 if simple else 0.10

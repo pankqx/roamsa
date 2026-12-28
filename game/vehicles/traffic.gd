@@ -89,6 +89,8 @@ func _make_car(model: String) -> Car:
 	for at: Array in kind[4]:
 		var wheel := MeshInstance3D.new()
 		wheel.mesh = _wheel_meshes[kind[3]]
+		wheel.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF  # it would fall inside the car's own shadow
+		wheel.visibility_range_end = 90.0
 		wheel.position = Vector3(at[0], at[1], at[2])
 		body.add_child(wheel)
 		car.wheels.append(wheel)

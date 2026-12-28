@@ -133,7 +133,9 @@ func set_detail(profile: String) -> void:
 	# From orbit a flower pot is smaller than a pixel.
 	for item in _bendable:
 		if item is MultiMeshInstance3D:
-			item.visible = profile != "none" or item.get_aabb().size.y > 3.0
+			var small := item.get_aabb().size.y < 3.0
+			item.visible = profile != "none" or not small
+			item.visibility_range_end = 110.0 if small and profile == "low" else 0.0
 
 
 func _register(item: GeometryInstance3D) -> void:

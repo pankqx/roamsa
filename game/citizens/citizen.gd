@@ -117,7 +117,7 @@ func _physics_process(delta: float) -> void:
 	var player := crowd.player
 	var distance := global_position.distance_to(player.global_position) if player else 0.0
 	visible = distance < GONE
-	var near := distance < FAR
+	var near := distance < (FAR if Settings.quality != "low" else FAR * 0.65)
 	if avatar.tree.active != near:
 		avatar.tree.active = near
 		avatar.set_process(near)
@@ -134,6 +134,7 @@ func _physics_process(delta: float) -> void:
 		_rest -= delta
 		if _rest <= 0.0:
 			_go_to(planned_place(GameClock.hour))
+	avatar.set_shadow(distance < (20.0 if Settings.quality == "low" else 60.0))
 	if near:
 		avatar.rotation.y = _heading
 		avatar.set_speed(_speed, delta)

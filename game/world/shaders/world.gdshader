@@ -82,7 +82,8 @@ void fragment() {
 	seen_from = length(VERTEX);
 
 	dab = brush(block, seen_from);
-	paint = laid_on(paint, dab);
+	// The ground is calmer than the walls, or it looks stained.
+	paint = laid_on(paint, facing.y > 0.6 ? mix(0.5, dab, 0.55) : dab);
 	if (seen_from < 26.0) {
 		// Up close you can see the bristles.
 		float bristle = value_noise(block * mat2(vec2(0.93, 0.36), vec2(-0.36, 0.93)) * vec2(3.0, 34.0));
@@ -123,7 +124,7 @@ void fragment() {
 		t.x += 0.5 * mod(floor(t.y), 2.0);
 		vec2 edge = abs(fract(t) - 0.5);
 		float joint = smoothstep(0.47 - w, 0.49, max(edge.x, edge.y)) * (1.0 - smoothstep(0.08, 0.35, w));
-		paint *= mix(0.93, 1.05, hash12(floor(t))) * (1.0 - 0.24 * joint);
+		paint *= mix(0.89, 0.98, hash12(floor(t))) * (1.0 - 0.20 * joint);
 		// Now and then a tile has a flower set into it.
 		vec2 inset = fract(t) - 0.5;
 		float bloom = 1.0 - smoothstep(-w, w, flower(inset, 0.30, 8.0));

@@ -35,10 +35,13 @@ func _ready() -> void:
 			add_child(bird.node)
 			var mesh := MeshInstance3D.new()
 			mesh.mesh = body
+			mesh.visibility_range_end = 60.0
 			bird.node.add_child(mesh)
 			for side: float in [-1.0, 1.0]:
 				var w := MeshInstance3D.new()
 				w.mesh = wing
+				w.visibility_range_end = 36.0
+				w.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				w.scale.x = side
 				w.position = Vector3(side * 0.05, 0.17, 0)
 				bird.node.add_child(w)
