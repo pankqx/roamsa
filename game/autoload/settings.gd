@@ -83,12 +83,12 @@ func _process(_delta: float) -> void:
 		_spent = 0.0
 
 
-## Under 48 pictures a second: fewer pixels. Steady for a while: try more, and wait longer each time that fails.
+## Under 55 pictures a second: fewer pixels. Steady for a while: try more, and wait longer each time that fails.
 func _judge(cost: float) -> void:
 	if _hold > 0:
 		_hold -= 1
 		return
-	if cost > 20.8:
+	if cost > 18.2:
 		_calm = 0
 		if _tried > 0.0 and cost > _tried * 0.94:
 			# The last step down did not help, so pixels are not the problem. Give them back and leave it for a minute.

@@ -637,8 +637,10 @@ common/physics_interpolation=true
 
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
+driver/depth_prepass/enable.web=false
 textures/vram_compression/import_etc2_astc=true
 lights_and_shadows/directional_shadow/soft_shadow_filter_quality=3
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality.web=1
 anti_aliasing/quality/msaa_3d=2
 limits/opengl/max_lights_per_object=12
 environment/defaults/default_clear_color=Color(0.075, 0.063, 0.2, 1)
