@@ -18,6 +18,14 @@ static func set_radius(value: float) -> void:
 	RenderingServer.global_shader_parameter_set("planet_radius", value)
 
 
+## True when the planet itself stands between the camera and something `height` metres tall and `reach` metres wide.
+static func hides(point: Vector3, height: float, reach: float, camera: Vector3) -> bool:
+	var core := Vector3(origin.x, -radius, origin.z)
+	var to_camera := camera - core
+	var angle: float = (Planet.wrap(Vector3(point.x, 0, point.z)) - core).angle_to(to_camera) - reach / radius
+	return angle > acos(minf(radius / to_camera.length(), 1.0)) + acos(radius / (radius + maxf(height, 0.0)))
+
+
 ## Where a point of the flat world is drawn. Use it to pin UI to things in the distance.
 static func wrap(point: Vector3) -> Vector3:
 	var offset := Vector2(point.x - origin.x, point.z - origin.z)

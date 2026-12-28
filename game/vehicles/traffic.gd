@@ -101,6 +101,14 @@ func _make_car(model: String) -> Car:
 func set_bend_margin(margin: float) -> void:
 	for item: GeometryInstance3D in find_children("*", "GeometryInstance3D", true, false):
 		item.extra_cull_margin = margin
+	hide_far_side(Vector3.INF)
+
+
+## Leave out the cars on the far side of the tiny planet. Vector3.INF shows them all.
+func hide_far_side(camera: Vector3) -> void:
+	for lane: Lane in _lanes:
+		for car in lane.cars:
+			car.body.visible = camera == Vector3.INF or not Planet.hides(car.body.global_position, 3.0, 3.0, camera)
 
 
 func _physics_process(delta: float) -> void:

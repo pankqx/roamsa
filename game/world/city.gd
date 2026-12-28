@@ -10,6 +10,7 @@ const LAMP_LIGHTS := 6
 var _lamps: PackedVector3Array = []
 var _lamp_lights: Array[OmniLight3D] = []
 var _bendable: Array[GeometryInstance3D] = []
+var _orbiting: Array = []  # [object, middle, top, half its width, whether it shows at all], while the menu looks at the planet
 var _swaps: Array = []  # [full model, light model, half its size]
 var _sunwheel: Node3D
 var _ferris: Node3D
@@ -57,6 +58,44 @@ static func mesh(model: String) -> Mesh:
 func set_bend_margin(margin: float) -> void:
 	for item in _bendable:
 		item.extra_cull_margin = margin
+
+
+## The menu looks at the whole planet from outside. Then every object gets a box where it is really drawn, bent round the globe,
+## so that it can be drawn in as little detail as its distance allows.
+func set_orbit(on: bool) -> void:
+	_orbiting.clear()
+	for item in _bendable:
+		item.custom_aabb = AABB()
+		if not on:
+			item.visible = true
+	if not on:
+		return
+	var movers: Array[Node] = [_sunwheel, _ferris]
+	movers.append_array(_cabins)
+	movers.append_array(_train)
+	movers.append_array(_kites)
+	for boat: Array in _boats:
+		movers.append(boat[0])
+	for item in _bendable:
+		if movers.any(func(mover: Node) -> bool: return mover and (mover == item or mover.is_ancestor_of(item))):
+			continue
+		var box := item.global_transform * item.get_aabb()
+		if maxf(box.size.x, box.size.z) > 150.0:
+			continue
+		var bent := AABB(Planet.wrap(box.get_center()), Vector3.ZERO)
+		for ix in 4:
+			for iz in 4:
+				for iy in 2:
+					bent = bent.expand(Planet.wrap(box.position + box.size * Vector3(ix / 3.0, iy, iz / 3.0)))
+		item.custom_aabb = item.global_transform.affine_inverse() * bent.grow(1.0)
+		item.extra_cull_margin = 0.0
+		_orbiting.append([item, box.get_center(), box.end.y, Vector2(box.size.x, box.size.z).length() * 0.5, item.visible])
+
+
+## Leave out what is on the far side of the globe.
+func hide_far_side(camera: Vector3) -> void:
+	for entry: Array in _orbiting:
+		(entry[0] as GeometryInstance3D).visible = entry[4] and not Planet.hides(entry[1], entry[2], entry[3], camera)
 
 
 func _place(model: String, at: Transform3D) -> Node3D:

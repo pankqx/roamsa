@@ -29,6 +29,7 @@ var _light := OS.has_feature("web_android") or OS.has_feature("web_ios") or OS.h
 var _stand_in: RallyBackdrop
 var _menu_camera: Camera3D
 var _orbit := 0.9
+var _look_again := 0.0
 var _layer: CanvasLayer
 var _hud: Hud
 var _screen: Control
@@ -245,11 +246,14 @@ func _tiny_planet() -> void:
 ## The menu shows the whole planet at once, bent far out of place. From up there nobody can see a door handle.
 func _set_margins(margin: float) -> void:
 	var from_orbit := margin > 100.0
+	city.set_orbit(false)
+	city.set_bend_margin(margin)
 	city.set_detail("none" if from_orbit else Settings.quality)
+	if from_orbit and state in [State.MENU, State.CREATING]:
+		city.set_orbit(true)
 	var too_small := from_orbit and Settings.quality == "low"
 	crowd.visible = not too_small
 	crowd.process_mode = Node.PROCESS_MODE_DISABLED if too_small else Node.PROCESS_MODE_INHERIT
-	city.set_bend_margin(margin)
 	traffic.set_bend_margin(margin)
 
 
@@ -297,6 +301,7 @@ func _play_opening() -> void:
 ## The planet unrolls into a street while the camera comes down to the player.
 func _fly_in(first_time: bool) -> void:
 	state = State.FLYING
+	_set_margins(900.0)
 	_show(null)
 	crowd.settle_all()
 	var from := _menu_camera.global_transform
@@ -510,6 +515,11 @@ func _process(delta: float) -> void:
 		_menu_camera.fov = 46.0
 		_menu_camera.h_offset = _menu_offset()
 		air.fixed_sun = _menu_sun()
+		_look_again -= delta
+		if _look_again <= 0.0:
+			_look_again = 0.2
+			city.hide_far_side(_menu_camera.position)
+			traffic.hide_far_side(_menu_camera.position)
 	_mix_sound()
 	if state == State.PLAYING:
 		_autosave -= delta
