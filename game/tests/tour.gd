@@ -19,6 +19,13 @@ const SHOTS := {
 	"park": [Vector3(-24, 2.6, 24), Vector3(-42, 4.4, 40), 16.9, "clear", 64.0],
 	"road": [Vector3(-31.5, 2.2, -7.4), Vector3(0, 3.6, -4), 16.49, "clear", 70.0],
 	"tiny": [Vector3(60, 60, 200), Vector3(0, -62, 0), 17.0, "clear", 50.0],
+	"shore": [Vector3(-20, 3.0, 140), Vector3(-190, 70, 510), 10.5, "clear", 60.0],
+	"terraces": [Vector3(0, 3.5, 160), Vector3(300, 50, 470), 12.5, "clear", 60.0],
+	"volcano": [Vector3(40, 3.0, 140), Vector3(470, 60, 230), 11.0, "clear", 58.0],
+	"desert": [Vector3(-40, 3.0, 140), Vector3(-390, 40, 240), 13.0, "clear", 58.0],
+	"glacier": [Vector3(0, 3.5, 160), Vector3(90, 60, 640), 9.0, "clear", 58.0],
+	"sea": [Vector3(0, 9.0, 165), Vector3(0, 20, 600), 10.0, "clear", 80.0],
+	"orbit": [Vector3(240, 420, 640), Vector3(0, 0, 60), 11.0, "clear", 56.0],
 }
 
 

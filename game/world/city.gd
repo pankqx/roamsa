@@ -22,6 +22,8 @@ var _train_at := 0.0
 var _boats: Array = []
 var _kites: Array[Node3D] = []
 var _now := 0.0
+## The rest of the planet, across the water.
+var wilds: Wilds
 
 
 func _ready() -> void:
@@ -38,6 +40,9 @@ func _ready() -> void:
 	_add_lamp_glow(data["lamps"])
 	_add_moving_landmarks(data)
 	_add_interior_lights()
+	wilds = Wilds.new()
+	wilds.name = "Wilds"
+	add_child(wilds)
 	set_detail("medium")
 
 
@@ -64,6 +69,9 @@ func set_bend_margin(margin: float) -> void:
 ## so that it can be drawn in as little detail as its distance allows.
 func set_orbit(on: bool) -> void:
 	_orbiting.clear()
+	# The far lands lie on the far side of the menu's tiny planet, where nobody can see them.
+	if wilds:
+		wilds.visible = not on
 	for item in _bendable:
 		item.custom_aabb = AABB()
 		if not on:
