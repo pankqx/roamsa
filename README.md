@@ -10,6 +10,7 @@
 |---|---|
 | ![Jugaad Rally](docs/images/rally.jpg) | ![The big wheel from the pier](docs/images/pier.jpg) |
 | ![Riding through the city](docs/images/scooter.jpg) | ![Trying on clothes at Loom & Lane](docs/images/shop.jpg) |
+| ![A rainbow over the city after the rain](docs/images/rainbow.jpg) | ![The lands across the sea, seen from the pier](docs/images/lands.jpg) |
 
 ROAMSA drops you into a city that has its own day. Shops open, trains loop overhead, people walk to work and
 drift home again. Nobody hands you a mission. You get a scooter, some coins and a street to explore.

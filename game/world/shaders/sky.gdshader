@@ -216,11 +216,13 @@ void fragment() {
 		vec4 near = d.y > -0.02 ? heap(d, 47.0, 0.105, 47.0, sun, pixel) : vec4(0.0);
 		if (near.a < 0.995) {
 			color = mix(sky_horizon, sky_top, pow(smoothstep(-0.02, 0.75, d.y), 0.62));
-			float toward_sun = max(dot(d, sun), 0.0);
+			// d was lifted by the sink, so it is no longer of unit length: measure the angle with a unit vector, or the glow spills.
+			float toward_sun = clamp(dot(normalize(d), sun), 0.0, 1.0);
 			float day = smoothstep(-0.18, 0.05, sun_direction.y);
-			color += sun_tint * (pow(toward_sun, 6.0) * 0.14 + pow(toward_sun, 40.0) * 0.16 + pow(toward_sun, 200.0) * 0.12) * day * (1.0 - space);
-			// Bright, but never brighter than paper, or the glow would swallow half the sky.
-			color = min(color, vec3(0.975, 0.965, 0.93));
+			// The air round the sun is washed pale, the way paper shows through thin paint. Never brighter than paper,
+			// or the glow would swallow half the sky.
+			float halo = (pow(toward_sun, 8.0) * 0.30 + pow(toward_sun, 60.0) * 0.35 + pow(toward_sun, 300.0) * 0.30) * day * (1.0 - space);
+			color = mix(color, mix(vec3(0.975, 0.955, 0.90), sun_tint, 0.25), clamp(halo, 0.0, 0.92));
 			// The air is thicker low down: a pale band of haze along the horizon.
 			color = mix(color, mix(sky_horizon, vec3(1.0, 0.97, 0.90), 0.35), (1.0 - smoothstep(-0.02, 0.10, d.y)) * 0.45 * day);
 			if (stars > 0.01) {
