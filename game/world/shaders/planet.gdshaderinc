@@ -63,5 +63,6 @@ vec3 toy_ambient(float normal_y, float night) {
 	float level = dot(sky_horizon, vec3(0.30, 0.42, 0.28));
 	vec3 from_sky = vec3(0.67, 0.78, 0.87) * level;
 	vec3 bounce = vec3(0.90, 0.81, 0.73) * level;
-	return mix(bounce, from_sky, smoothstep(-0.9, 0.5, normal_y)) * 0.98 + vec3(0.030, 0.070, 0.110) * night;
+	// Kept below the sun, so that lit planes stand clear of the shade and every shape reads as solid.
+	return mix(bounce, from_sky, smoothstep(-0.9, 0.5, normal_y)) * mix(0.80, 0.98, night) + vec3(0.030, 0.070, 0.110) * night;
 }

@@ -118,15 +118,20 @@ vec4 heap(vec3 d, float count, float floor_y, float seed, vec3 sun, float pixel)
 				continue;
 			}
 			if (dab < 0.0) {
-				dab = dabs(vec2(x, y) * vec2(3.2, 3.0) + seed);
-				small = strips(vec2(x, y) * vec2(6.5, 9.0) + dab * 2.0 + seed);
+				// Soft gouache: the paint is pushed about by the brush, but its edges stay round.
+				vec2 c = vec2(x, y);
+				dab = value_noise(c * vec2(4.2, 3.8) + seed) * 0.62 + value_noise(c * vec2(9.5, 8.5) + seed * 1.7) * 0.38;
+				small = value_noise(c * vec2(21.0, 18.0) + seed * 0.3);
 			}
 			// The outline is made of dabs, not of circles.
-			float rim = middle + 0.11 * (dab - 0.5) + 0.07 * (small - 0.5) - 0.04;
-			float edge = 1.0 - smoothstep(1.0 - w / radius, 1.0 + w / radius, rim);
-			float sunny = dot(local, light) * 0.72 + (dab - 0.5) * 0.62 + (small - 0.5) * 0.34 - 0.08 * float(row);
-			vec3 tone = mix(cloud_shade, peach, smoothstep(-0.20, -0.12, sunny));
-			tone = mix(tone, cloud_light, smoothstep(0.10, 0.18, sunny));
+			float rim = middle + 0.13 * (dab - 0.5) + 0.05 * (small - 0.5) - 0.04;
+			float soft = w / radius + 0.035;
+			float edge = 1.0 - smoothstep(1.0 - soft, 1.0 + soft * 0.6, rim);
+			float sunny = dot(local, light) * 0.80 + (dab - 0.5) * 0.55 + (small - 0.5) * 0.16 - 0.08 * float(row) + local.y * 0.18;
+			vec3 tone = mix(cloud_shade, peach, smoothstep(-0.26, -0.10, sunny));
+			tone = mix(tone, cloud_light, smoothstep(0.06, 0.22, sunny));
+			// A bright lining where the light grazes the rim.
+			tone = mix(tone, cloud_light * 1.06, smoothstep(0.80, 0.98, middle) * smoothstep(0.05, 0.5, dot(normalize(local + 0.0001), light)) * 0.6);
 			result += vec4(tone, 1.0) * edge * (1.0 - result.a);
 		}
 	}
@@ -197,7 +202,11 @@ void fragment() {
 			color = mix(sky_horizon, sky_top, pow(smoothstep(-0.02, 0.75, d.y), 0.62));
 			float toward_sun = max(dot(d, sun), 0.0);
 			float day = smoothstep(-0.18, 0.05, sun_direction.y);
-			color += sun_tint * (pow(toward_sun, 6.0) * 0.20 + pow(toward_sun, 40.0) * 0.20) * day * (1.0 - space);
+			color += sun_tint * (pow(toward_sun, 6.0) * 0.14 + pow(toward_sun, 40.0) * 0.16 + pow(toward_sun, 200.0) * 0.12) * day * (1.0 - space);
+			// Bright, but never brighter than paper, or the glow would swallow half the sky.
+			color = min(color, vec3(0.975, 0.965, 0.93));
+			// The air is thicker low down: a pale band of haze along the horizon.
+			color = mix(color, mix(sky_horizon, vec3(1.0, 0.97, 0.90), 0.35), (1.0 - smoothstep(-0.02, 0.10, d.y)) * 0.45 * day);
 			if (stars > 0.01) {
 				color = night_sky(color, d, pixel);
 			}

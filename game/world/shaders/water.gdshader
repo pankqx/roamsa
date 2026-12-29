@@ -62,8 +62,10 @@ void fragment() {
 	float stroke = hash12(vec2(floor(q.x), row));
 	// The ends of a stroke run dry.
 	float body = 1.0 - smoothstep(0.30, 0.50, abs(inside.x) + 0.20 * abs(inside.y) + 0.22 * (b - 0.5));
-	color *= mix(1.0, mix(0.84, 1.10, stroke), 0.8);
-	color = mix(color, mix(shallow, sky_horizon, 0.55) * mix(1.0, 0.30, night), smoothstep(0.72, 0.78, stroke) * body * 0.60);
+	// Far away the strokes melt into one calm sheen, instead of a mosaic.
+	float calm = 1.0 - smoothstep(50.0, 240.0, far) * 0.75;
+	color *= mix(1.0, mix(0.86, 1.08, stroke), 0.8 * calm);
+	color = mix(color, mix(shallow, sky_horizon, 0.55) * mix(1.0, 0.30, night), smoothstep(0.72, 0.78, stroke) * body * 0.60 * calm);
 	float glint = pow(max(dot(r, normalize(sun_direction + vec3(0.0, 0.02, 0.0))), 0.0), 14.0);
 	color = mix(color, vec3(0.99, 0.90, 0.74), smoothstep(0.70, 0.76, stroke * 0.55 + glint * 0.70) * body * smoothstep(-0.05, 0.05, sun_direction.y) * 0.85);
 	color *= paper(FRAGCOORD.xy);

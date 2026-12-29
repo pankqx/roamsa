@@ -5,10 +5,10 @@ extends Node3D
 ## The daytime sky by the hour: top, horizon, light colour, light energy, cloud light, cloud shade.
 ## Morning all day long: teal that fades to cream. Please keep it that way: ROAMSA has no sunsets, and no orange, pink or violet skies.
 const DAY := [
-	[6.0, "#8fbcc4", "#f4e6c8", "#fff0d6", 0.36, "#fbeeda", "#b3c2c4"],
-	[8.5, "#7fb2bd", "#f1e4c6", "#fff1da", 0.38, "#fbeeda", "#aebfc3"],
-	[12.0, "#74abb8", "#ece3c9", "#fff2de", 0.39, "#fbefdd", "#abbdc3"],
-	[16.0, "#7db0bb", "#f0e3c4", "#fff0d6", 0.38, "#fbeeda", "#aebfc3"],
+	[6.0, "#8fbcc4", "#f4e6c8", "#ffeed2", 0.50, "#fbeeda", "#b3c2c4"],
+	[8.5, "#7fb2bd", "#f1e4c6", "#fff0d6", 0.54, "#fbeeda", "#aebfc3"],
+	[12.0, "#74abb8", "#ece3c9", "#fff2dc", 0.56, "#fbefdd", "#abbdc3"],
+	[16.0, "#7db0bb", "#f0e3c4", "#ffefd4", 0.54, "#fbeeda", "#aebfc3"],
 ]
 const NIGHT := [0.0, "#16293f", "#3f5f78", "#a9c6dc", 0.46, "#4d6a84", "#22384f"]
 const MOON := Vector3(-0.42, 0.72, 0.55)
@@ -48,17 +48,24 @@ func _ready() -> void:
 	environment.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 	environment.fog_enabled = true
 	environment.fog_mode = Environment.FOG_MODE_DEPTH
-	environment.fog_depth_begin = 45.0
-	environment.fog_depth_end = 480.0
-	environment.fog_depth_curve = 1.1
-	environment.fog_density = 0.55
+	environment.fog_depth_begin = 28.0
+	environment.fog_depth_end = 520.0
+	environment.fog_depth_curve = 0.9
+	environment.fog_density = 0.60
 	environment.fog_sky_affect = 0.0
 	environment.glow_enabled = true
-	environment.glow_intensity = 0.55
+	environment.glow_intensity = 0.42
 	environment.glow_strength = 0.9
 	environment.glow_bloom = 0.0
-	environment.glow_hdr_threshold = 0.92
+	environment.glow_hdr_threshold = 1.0
 	environment.glow_blend_mode = Environment.GLOW_BLEND_MODE_SCREEN
+	# Lamps and the sun glow, but the glow stays close round them, so the sky is not washed out.
+	for level in 7:
+		environment.set_glow_level(level, [0.0, 0.6, 1.0, 0.8, 0.25, 0.0, 0.0][level])
+	# A little more body in the colour, like fresh gouache.
+	environment.adjustment_enabled = true
+	environment.adjustment_contrast = 1.06
+	environment.adjustment_saturation = 1.10
 	var world := WorldEnvironment.new()
 	world.environment = environment
 	add_child(world)
@@ -137,8 +144,9 @@ func refresh() -> void:
 	RenderingServer.global_shader_parameter_set("sky_top", _paint(top))
 	RenderingServer.global_shader_parameter_set("sky_horizon", _paint(horizon))
 	environment.background_color = horizon
-	environment.fog_light_color = horizon
-	environment.fog_density = lerpf(0.52, 0.82, GameClock.rain)
+	# Distance turns things paler and a little bluer, as on a painted poster.
+	environment.fog_light_color = horizon.lerp(top, 0.22)
+	environment.fog_density = lerpf(0.58, 0.84, GameClock.rain)
 	environment.ambient_light_color = horizon
 	_sky.set_shader_parameter("sun_tint", _paint(light))
 	_sky.set_shader_parameter("cloud_cover", 0.34 if holiday else GameClock.cloud_cover)
