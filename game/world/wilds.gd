@@ -8,6 +8,8 @@ extends Node3D
 
 ## Far things are drawn well below where their flat box says, because the world is round, so they must not be culled by that box.
 const BEND_MARGIN := 700.0
+const BEND_DROP := 300.0
+const BEND_IN := 80.0
 
 const LANDS := [
 	# name, centre x, centre z, radius, height, seed. All lie to the south, where the beach and the pier look out to sea.
@@ -23,7 +25,8 @@ const MESAS: Array[Vector4] = [Vector4(30, -10, 42, 1.0), Vector4(-40, 40, 30, 0
 
 var lands := {}
 var _blades: Array[Node3D] = []
-var _smoke: Array[MeshInstance3D] = []
+var _smoke: MultiMeshInstance3D
+var _berg_batch: MultiMeshInstance3D
 var _bergs: Array = []
 var _detail := 1.0
 var _now := 0.0
@@ -46,8 +49,22 @@ func _ready() -> void:
 		_build_land(land[0])
 	_add_icebergs()
 	for item: GeometryInstance3D in find_children("*", "GeometryInstance3D", true, false):
-		item.extra_cull_margin = BEND_MARGIN
 		item.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if item is MultiMeshInstance3D and item.get_parent() == self or item == _smoke:
+			item.extra_cull_margin = BEND_MARGIN  # they move, so their box would go stale
+		else:
+			item.custom_aabb = bent_box(item)
+
+
+## A box that holds a far thing both where it really is and where the curve of the planet draws it:
+## up to BEND_DROP lower, and up to BEND_IN closer to whoever is looking. Tighter than a margin all round,
+## so the lands behind the camera are not drawn.
+static func bent_box(item: GeometryInstance3D) -> AABB:
+	var box := item.get_aabb()
+	var scale := maxf(item.global_basis.get_scale().x, 0.001)
+	box.position -= Vector3(BEND_IN, BEND_DROP, BEND_IN) / scale
+	box.size += Vector3(BEND_IN * 2.0, BEND_DROP, BEND_IN * 2.0) / scale
+	return box
 
 
 ## Height of the land above the sea at a flat point, or a negative number under water.
@@ -230,10 +247,13 @@ func _dress(name: String) -> void:
 			var village := _facing_city(name, 0.62)
 			var rng := RandomNumberGenerator.new()
 			rng.seed = 41
+			var houses: Array = []
 			for i in 14:
 				var at := village + Vector3(rng.randf_range(-30, 30), 0, rng.randf_range(-24, 24))
-				if height_at(name, at) > 1.5 and height_at(name, at) < 14.0:
-					_put(name, Flora.get_mesh("hut"), at, rng.randf() * TAU, rng.randf_range(0.9, 1.2))
+				at.y = height_at(name, at)
+				if at.y > 1.5 and at.y < 14.0:
+					houses.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.9, 1.2)), at))
+			_add_batch(name, "hut", houses)
 			_put(name, Flora.get_mesh("shrine"), lands[name]["centre"] + Vector3(0, top * 0.92, 0), 0.4, 1.4)
 			for i in 4:
 				var at := _facing_city(name, 0.36, -1.2 + i * 0.5)
@@ -267,9 +287,13 @@ func _dress(name: String) -> void:
 			(lands[name]["node"] as Node3D).add_child(pool)
 			var rng := RandomNumberGenerator.new()
 			rng.seed = 77
+			var palms: Array = []
 			for i in 16:
 				var a := rng.randf() * TAU
-				_put(name, Flora.get_mesh("date_palm"), oasis + Vector3(cos(a), 0, sin(a)) * rng.randf_range(18, 30), rng.randf() * TAU, rng.randf_range(0.9, 1.3))
+				var at := oasis + Vector3(cos(a), 0, sin(a)) * rng.randf_range(18, 30)
+				at.y = height_at(name, at)
+				palms.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.9, 1.3)), at))
+			_add_batch(name, "date_palm", palms)
 		"jungle":
 			_plant(name, "jungle_tree", 700, func(h: float, slope: float) -> bool: return h > 2.0 and h < top * 0.55 and slope < 1.1, Vector2(0.9, 1.5))
 			_plant(name, "palm", 90, func(h: float, slope: float) -> bool: return h > 0.8 and h < 5.0 and slope < 0.5)
@@ -316,43 +340,54 @@ func _add_waterfall(name: String) -> void:
 ## Soft puffs that rise from the crater and fade, one after another. The volcano sleeps: it only breathes.
 func _add_smoke(name: String) -> void:
 	var s := Shapes.new()
-	s.ball(Vector3.ZERO, Vector3(1, 0.8, 1), Shapes.paint("#ece6dc"), Shapes.MATTE, 0.0, 9, 6, false)
-	var puff := s.commit()
+	s.ball(Vector3.ZERO, Vector3(1, 0.8, 1), Shapes.paint("#ece6dc"), Shapes.MATTE, 0.0, 9, 6)
+	var places: Array = []
 	for i in 9:
-		var item := MeshInstance3D.new()
-		item.mesh = puff
-		(lands[name]["node"] as Node3D).add_child(item)
-		_smoke.append(item)
+		places.append(Transform3D.IDENTITY)
+	_smoke = Shapes.batch(s.commit(), places)
+	_smoke.name = "Smoke"
+	(lands[name]["node"] as Node3D).add_child(_smoke)
 
 
 func _add_icebergs() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
 	var c: Vector3 = lands["glacier"]["centre"]
+	var places: Array = []
 	for i in 12:
 		var a := rng.randf() * TAU
 		var at := c + Vector3(cos(a), 0, sin(a)) * rng.randf_range(150, 300)
 		if at.z < 330.0:
 			continue
-		var item := MeshInstance3D.new()
-		item.mesh = Flora.get_mesh("iceberg")
-		item.transform = Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.6, 1.8)), at + Vector3(0, -1.5, 0))
-		add_child(item)
-		_bergs.append([item, at, rng.randf() * TAU])
+		var size := rng.randf_range(0.6, 1.8)
+		_bergs.append([at, rng.randf() * TAU, Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * size)])
+		places.append(Transform3D(_bergs[-1][2], at))
+	_berg_batch = Shapes.batch(Flora.get_mesh("iceberg"), places)
+	_berg_batch.name = "Icebergs"
+	add_child(_berg_batch)
+
+
+func _add_batch(name: String, mesh_name: String, places: Array) -> void:
+	if places.is_empty():
+		return
+	var node := Shapes.batch(Flora.get_mesh(mesh_name), places)
+	node.name = mesh_name.capitalize()
+	(lands[name]["node"] as Node3D).add_child(node)
 
 
 func _process(delta: float) -> void:
 	_now += delta
 	for blade in _blades:
 		blade.rotation.z += delta * (0.6 + lerpf(0.8, 1.9, GameClock.rain) * 0.6)
-	if not _smoke.is_empty():
+	if _smoke:
 		var crater: Vector3 = lands["jungle"]["centre"] + Vector3(0, lands["jungle"]["height"] * 0.78, 0)
-		for i in _smoke.size():
-			var age := fposmod(_now * 0.045 + float(i) / _smoke.size(), 1.0)
-			var drift: Vector3 = Vector3(sin(i * 1.7) * 6.0, 0, cos(i * 2.3) * 6.0) + Vector3(24.0, 0, 10.0) * age * (0.6 + lerpf(0.8, 1.9, GameClock.rain))
-			_smoke[i].position = crater + drift + Vector3(0, age * 70.0, 0)
-			_smoke[i].scale = Vector3.ONE * lerpf(8.0, 30.0, age) * sin(minf(age * 6.0, PI * 0.5)) * (1.0 - smoothstep(0.75, 1.0, age))
-	for berg: Array in _bergs:
-		var at: Vector3 = berg[1]
-		var phase: float = berg[2]
-		(berg[0] as Node3D).position = at + Vector3(sin(_now * 0.01 + phase) * 8.0, -1.5 + sin(_now * 0.4 + phase) * 0.25, cos(_now * 0.012 + phase) * 8.0)
+		var wind := lerpf(0.8, 1.9, GameClock.rain)
+		for i in 9:
+			var age := fposmod(_now * 0.045 + float(i) / 9.0, 1.0)
+			var drift: Vector3 = Vector3(sin(i * 1.7) * 6.0, 0, cos(i * 2.3) * 6.0) + Vector3(24.0, 0, 10.0) * age * (0.6 + wind)
+			var size := lerpf(8.0, 30.0, age) * sin(minf(age * 6.0, PI * 0.5)) * (1.0 - smoothstep(0.75, 1.0, age)) + 0.001
+			_smoke.multimesh.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * size), crater + drift + Vector3(0, age * 70.0, 0)))
+	for i in _bergs.size():
+		var at: Vector3 = _bergs[i][0]
+		var phase: float = _bergs[i][1]
+		_berg_batch.multimesh.set_instance_transform(i, Transform3D(_bergs[i][2], at + Vector3(sin(_now * 0.01 + phase) * 8.0, -1.5 + sin(_now * 0.4 + phase) * 0.25, cos(_now * 0.012 + phase) * 8.0)))
