@@ -1,6 +1,6 @@
 # Development status
 
-*Updated 28 December 2026 · version 0.2.0 · milestone [M1 Central City](docs/ROADMAP.md)*
+*Updated 29 December 2026 · version 0.3.0 · milestone [M1 Central City](docs/ROADMAP.md)*
 
 "Done" here means someone ran it and it worked. How it was checked is written next to it.
 
@@ -8,7 +8,9 @@
 
 | Part | What there is | Checked by |
 |---|---|---|
-| Look | Painted travel poster: brush dabs, morning sky, no outlines, flat menus | Photographed, seen in the browser |
+| Look | Painted travel poster: brush dabs, morning sky, no outlines, flat menus. Deeper light and cool shade, haze with distance, soft round clouds, worn roads, a rainbow after rain | Photographed, seen in the browser |
+| The planet | Five lands across the sea: desert mesas, a snowy peak with a waterfall, a glacier with icebergs, rice terraces with wind turbines, a sleeping volcano | Automatic tests, photographed |
+| Animals | Cows, goats, street dogs that may follow you, butterflies, gulls, dolphins, a whale, eagles, parrots, balloons, aeroplanes | Automatic tests, photographed |
 | Jugaad Rally | 24 two-pedal physics levels, four vehicles, touch pedals, prizes | A solver finishes every level, tests replay it in the real game, played by touch in a browser |
 | Start | Tiny-planet menu, five-shot opening film, fall from space, settings, continue | Played, photographed |
 | Character | Three face shapes, 9 skins, 9 hairstyles, 4 beards, colours, 42 clothes and extras | Played, automatic tests |
@@ -34,6 +36,8 @@ The last full run: 1,518 checks passed, none failed. On 27 December a random-inp
 - **The browser version has not been played for long.** The first visit downloads about 40 MB.
 - **Phones have not been tried.** The phone layout was tested in a browser that pretends to be one.
 - **Gamepad controls are mapped but not tried** with a real gamepad.
+- **The new lands cannot be visited yet.** A boat to reach them is the next big step.
+- **The new lands and animals are not measured in a browser yet.**
 - No touch controls in the city (the rally has them), no key remapping, English only.
 
 ## Known bugs

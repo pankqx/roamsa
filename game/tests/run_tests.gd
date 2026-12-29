@@ -297,6 +297,53 @@ func test_there_is_no_evening() -> void:
 		check(horizon.s < 0.25 and horizon.v > 0.88 and horizon.r - horizon.g < 0.08, "and pale cream below, never orange or pink")
 
 
+func test_the_planet_beyond_the_city() -> void:
+	var wilds := Wilds.new(0.5)
+	add_child(wilds)
+	for land: Array in Wilds.LANDS:
+		var name: String = land[0]
+		var centre := Vector3(land[1], 0, land[2])
+		check(wilds.height_at(name, centre) > 20.0, "%s rises out of the sea" % name)
+		check(wilds.height_at(name, centre + Vector3(land[3] * 1.05, 0, 0)) < 0.0, "and its shore ends before its edge")
+		check(centre.z > 140.0, "%s lies out to sea, where the beach looks" % name)
+		check(centre.distance_to(Rally.FAR_FROM_TOWN) > 2000.0, "and well away from the rally")
+		var ground := (wilds.lands[name]["node"] as Node3D).get_node("Ground") as MeshInstance3D
+		check(ground and ground.mesh.get_surface_count() == 1, "%s has its ground" % name)
+		for other: Array in Wilds.LANDS:
+			if other != land:
+				check(centre.distance_to(Vector3(other[1], 0, other[2])) > 0.6 * (land[3] + other[3]), "%s and %s keep apart" % [name, other[0]])
+	for spot: Vector3 in [Vector3(0, 0, 162), Vector3(-75, 0, 102), Vector3(75, 0, 102), Vector3(0, 0, 220)]:
+		var dry := false
+		for land: Array in Wilds.LANDS:
+			dry = dry or wilds.height_at(land[0], spot) > -1.0
+		check(not dry, "the sea off the beach stays open at %s" % spot)
+	wilds.queue_free()
+
+
+func test_animals_keep_to_their_places() -> void:
+	var animals := Wildlife.new()
+	add_child(animals)
+	for i in 600:
+		animals._physics_process(1.0 / 30.0)
+		animals._process(1.0 / 30.0)
+	var grazers := 0
+	for w: Wildlife.Walker in animals._walkers:
+		check(is_finite(w.at.x) and is_finite(w.at.z), "a %s stays somewhere real" % w.kind)
+		if w.kind == "dog":
+			var nearest := 1e9
+			for node: Vector3 in animals._nodes:
+				nearest = minf(nearest, Vector2(node.x - w.at.x, node.z - w.at.z).length())
+			check(nearest < 12.0, "a dog keeps to the streets, %.1f m from one" % nearest)
+		else:
+			grazers += 1
+			check(Vector2(w.at.x - w.home.x, w.at.z - w.home.z).length() < w.roam + 3.0, "a %s stays in its field" % w.kind)
+	check(grazers >= 8, "there are cows and goats, %d of them" % grazers)
+	var kinds: Array = animals._kinds.keys()
+	for wanted: String in ["cow", "dog", "goat", "gull", "butterfly", "eagle", "parrot"]:
+		check(wanted in kinds, "%s are drawn" % wanted)
+	animals.queue_free()
+
+
 func test_shift_rules_and_pay() -> void:
 	check(Catalog.shift_rules.size() >= 4, "there are shift rules to choose from")
 	var every: Array = []

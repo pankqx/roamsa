@@ -40,7 +40,7 @@ func _ready() -> void:
 	_add_lamp_glow(data["lamps"])
 	_add_moving_landmarks(data)
 	_add_interior_lights()
-	wilds = Wilds.new()
+	wilds = Wilds.new(0.6 if Settings.quality == "low" else 1.0)
 	wilds.name = "Wilds"
 	add_child(wilds)
 	set_detail("medium")

@@ -14,6 +14,8 @@
 ROAMSA drops you into a city that has its own day. Shops open, trains loop overhead, people walk to work and
 drift home again. Nobody hands you a mission. You get a scooter, some coins and a street to explore.
 
+**New:** the planet around the city has come alive. Five lands rise across the sea, from desert mesas to a snowy peak and a sleeping volcano, and the streets have cows, dogs, goats and butterflies, with gulls, dolphins, a whale, balloons and planes around them.
+
 **In it today:** Jugaad Rally, 24 short driving levels with two pedals, tipping bridges, drums and one very large laddoo. And the city: a cinematic opening, a character creator, 55 hairstyles, beards and clothes, a clothes shop, a flat, an office job on
 Level 12, parcel deliveries, a scooter and cars you can drift, three radio stations, traffic, trains, a big wheel, rain, and people who have
 somewhere to be. Every picture on this page was taken in the game.

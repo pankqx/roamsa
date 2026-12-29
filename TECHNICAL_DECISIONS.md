@@ -136,3 +136,17 @@ The first browser version drew the menu 16 times a second on the owner's laptop,
 computed where there were none, outlines drawn twice, a depth pass that drew everything twice, and the far side of the planet. Now it is about 40 and 57, and the city about 33.
 
 In a browser every separate drawing costs processor time, so the lowest quality hides small things sooner, and the sharpness of the 3D picture follows the speed of the computer.
+
+## 16. The rest of the planet is made while it loads
+
+*29 December 2026 · Accepted*
+
+**Context.** The owner wants ROAMSA to feel like a living planet, with mountains, forests, deserts, ice and animals, not one island in an empty sea.
+
+**Decision.** The lands across the sea, their plants and the animals are built in GDScript while the game loads, with a small modelling kit that writes
+the same vertex paint as the Blender scripts. Animals are MultiMeshes, one drawing per kind, and the world shader swings their legs and beats their wings.
+Far things get a very wide cull margin, because the curve of the planet draws them far below their flat box.
+
+**Cost.** A second way of making models next to `tools/blender/`. Loading takes a little longer, a little more on Low. The lands cannot be visited yet.
+In the Compatibility renderer a MultiMesh with custom data must also use instance colours, or its vertex colours read wrongly.
+

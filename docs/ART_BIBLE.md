@@ -68,6 +68,10 @@ All world geometry shares **one material**. Vertex colour is the paint, and `UV.
 | 9 | Paving | Joints and scattered flowers |
 | 10 | Grass | Long soft strokes |
 | 11 | Sand | |
+| 12 | Leg | Swings from the hip when the animal walks. `UV.y` is the hip height plus 10 times the leg (1 front left, 2 front right, 3 back left, 4 back right) |
+| 13 | Wing | Beats about the body. `UV.y` is the side, -1 or 1 |
+
+Legs and wings move only in a MultiMesh with custom data: `x` is where the animal is in its step or wing beat, `y` how fast it walks, `z` how hard it flaps.
 
 Vertex alpha is baked occlusion. This is why a whole street draws in a few hundred calls. Please do not add a new material without a reason in
 [TECHNICAL_DECISIONS.md](../TECHNICAL_DECISIONS.md).
@@ -86,6 +90,22 @@ around and along the garment, which is what lets a print follow the cloth.
 | Street prop | 2,000 |
 
 These describe what is in the game now. Less is better. Every building also has a light twin, `<name>_far`, of 1,500 to 15,000 triangles, built by the same script.
+
+## The rest of the planet
+
+Five lands lie across the sea to the south, where the beach and the pier look out: desert mesas with an oasis, a snowy peak with a pine forest
+and a waterfall, a glacier with icebergs, rice terraces with a village and wind turbines, and a sleeping volcano in a jungle. Because the
+world is round, only their tall parts show over the horizon from the street. Climb the office or ride the big wheel to see more.
+
+They are not modelled in Blender. `world/wilds.gd` builds them while the game loads, from a height function per land, and paints each
+piece of ground by how high and how steep it is. Plants and small buildings come from `world/flora.gd`, animals, balloons and aeroplanes from
+`world/fauna.gd`, all with the small kit in `world/shapes.gd`, in the same paint kinds as everything else. `world/wildlife.gd` moves the animals.
+
+To look at one of them:
+
+```bash
+godot --path game res://tests/zoo.tscn -- out.png cow dog goat
+```
 
 ## Building models
 
