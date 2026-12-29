@@ -135,6 +135,10 @@ func _build_world() -> void:
 	var birds := Birds.new()
 	birds.player = player
 	world.add_child(birds)
+	var animals := Wildlife.new()
+	animals.name = "Wildlife"
+	animals.player = player
+	world.add_child(animals)
 	radio = Radio.new()
 	world.add_child(radio)
 	life.city = city

@@ -30,6 +30,26 @@ void vertex() {
 	} else if (kind == 6) {
 		float t = TIME * (2.2 + wind);
 		p += NORMAL * sin(t + p.x * 2.6 + p.y * 1.7 + p.z * 2.1) * 0.07 * param * wind;
+	} else if (kind == 12 || kind == 13) {
+		// Animals, drawn as MultiMeshes. INSTANCE_CUSTOM: x is where in its step or wing beat it is, y how fast it walks, z how hard it flaps.
+		vec3 origin = MODEL_MATRIX[3].xyz;
+		float size = length(MODEL_MATRIX[1].xyz);
+		if (kind == 12) {
+			// A leg swings from its hip. Diagonal legs move together, as in a walk.
+			float group = floor(param / 10.0 + 0.001);
+			float hip = origin.y + (param - group * 10.0) * size;
+			float pair = (group == 2.0 || group == 3.0) ? PI : 0.0;
+			float a = sin(INSTANCE_CUSTOM.x * TAU + pair) * 0.55 * clamp(INSTANCE_CUSTOM.y, 0.0, 1.0);
+			float down = p.y - hip;
+			vec3 ahead = normalize(MODEL_MATRIX[2].xyz);
+			p = vec3(p.x, hip + down * cos(a), p.z) - ahead * down * sin(a);
+		} else {
+			// A wing beats about the body's long axis.
+			vec3 side = normalize(MODEL_MATRIX[0].xyz);
+			float out_from = dot(p - origin, side) * sign(param);
+			float a = sin(INSTANCE_CUSTOM.x * TAU) * 0.85 * INSTANCE_CUSTOM.z;
+			p += vec3(0.0, out_from * sin(a), 0.0) - side * sign(param) * out_from * (1.0 - cos(a));
+		}
 	}
 	flat_pos = p;
 	if (kind == 8) {

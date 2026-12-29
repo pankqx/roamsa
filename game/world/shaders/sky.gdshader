@@ -12,6 +12,7 @@ uniform float stars = 0.0;
 uniform float space = 0.0;
 uniform float sink = 0.0;  // how far below eye level the sea meets the sky, because the world is round
 uniform vec3 moon_direction = vec3(-0.35, 0.6, -0.55);
+uniform float rainbow = 0.0; // after rain, while the streets are still wet and the sun is out
 
 varying vec3 dir;
 
@@ -180,6 +181,21 @@ vec3 rangoli(vec3 color, vec3 d, vec3 sun, float day, float pixel) {
 	return mix(color, pattern, shape * day * mix(1.0, 0.25, smoothstep(0.7, 1.0, cloud_cover)));
 }
 
+// A rainbow opposite the sun, printed in five flat stripes of the poster's own colours, faint where it meets the sea.
+vec3 bow(vec3 color, vec3 d, vec3 sun, float pixel) {
+	// The real bow sits low when the sun is high. Posters lift it, and so do we.
+	vec3 centre = normalize(vec3(-sun.x, -sun.y * 0.2, -sun.z));
+	float r = acos(clamp(dot(d, centre), -1.0, 1.0));
+	float band = (r - 0.705) / 0.05;
+	if (band < -0.1 || band > 1.1) {
+		return color;
+	}
+	float e = pixel / 0.05 * 1.5;
+	vec3 stripe = band < 0.2 ? vec3(0.42, 0.60, 0.67) : band < 0.4 ? vec3(0.47, 0.56, 0.32) : band < 0.6 ? vec3(0.93, 0.78, 0.48) : band < 0.8 ? vec3(0.86, 0.56, 0.36) : vec3(0.74, 0.32, 0.23);
+	float inside = smoothstep(-e, e, band) * (1.0 - smoothstep(1.0 - e, 1.0 + e, band));
+	return mix(color, stripe, inside * rainbow * 0.42 * smoothstep(-0.02, 0.22, d.y));
+}
+
 // High above the city, where the menu's little planet floats: open blue, with clouds far below.
 vec3 high_sky(vec3 d, vec3 sun, float pixel) {
 	vec3 color = mix(sky_horizon, sky_top, smoothstep(-0.70, 0.30, d.y));
@@ -215,6 +231,9 @@ void fragment() {
 			}
 			if (d.y > 0.05) {
 				color = strokes(color, d, pixel);
+			}
+			if (rainbow > 0.01) {
+				color = bow(color, d, sun, pixel);
 			}
 			if (d.y > -0.02) {
 				vec4 far = heap(d, 88.0, 0.030, 11.0, sun, pixel);

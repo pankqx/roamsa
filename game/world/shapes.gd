@@ -164,6 +164,8 @@ static func batch(mesh: Mesh, places: Array, custom := false) -> MultiMeshInstan
 	var many := MultiMesh.new()
 	many.transform_format = MultiMesh.TRANSFORM_3D
 	many.use_custom_data = custom
+	# The Compatibility renderer reads vertex colours wrongly when a MultiMesh has custom data but no instance colours.
+	many.use_colors = custom
 	many.mesh = mesh
 	many.instance_count = places.size()
 	for i in places.size():

@@ -25,6 +25,12 @@ const SHOTS := {
 	"desert": [Vector3(-40, 3.0, 140), Vector3(-390, 40, 240), 13.0, "clear", 58.0],
 	"glacier": [Vector3(0, 3.5, 160), Vector3(90, 60, 640), 9.0, "clear", 58.0],
 	"sea": [Vector3(0, 9.0, 165), Vector3(0, 20, 600), 10.0, "clear", 80.0],
+	"cows": [Vector3(-26, 1.8, 54), Vector3(-38, 0.8, 44), 10.0, "clear", 60.0],
+	"herd": [Vector3(-33, 1.5, 51), Vector3(-39, 0.8, 43), 10.0, "clear", 55.0],
+	"goats": [Vector3(-36, 1.4, -34), Vector3(-41, 0.5, -40), 10.0, "clear", 60.0],
+	"pier": [Vector3(4, 4.0, 170), Vector3(20, 2, 215), 10.0, "clear", 64.0],
+	"rainbow": [Vector3(0, 9.0, 150), Vector3(-140, 40, -20), 9.0, "clear", 80.0],
+	"balloons": [Vector3(0, 2.5, 104), Vector3(-80, 60, 300), 10.0, "clear", 70.0],
 	"orbit": [Vector3(240, 420, 640), Vector3(0, 0, 60), 11.0, "clear", 56.0],
 }
 
@@ -34,6 +40,7 @@ func _ready() -> void:
 	var wanted: Array = args.slice(1) if args.size() > 1 else SHOTS.keys()
 	var city := City.new()
 	add_child(city)
+	add_child(Wildlife.new())
 	var air := Atmosphere.new()
 	add_child(air)
 	var profile := OS.get_environment("QUALITY") if OS.has_environment("QUALITY") else "high"
@@ -51,6 +58,7 @@ func _ready() -> void:
 		camera.fov = info[4]
 		GameClock.hour = info[2]
 		GameClock.set_weather(info[3], true)
+		GameClock.wetness = 0.9 if shot == "rainbow" else GameClock.wetness
 		Planet.set_origin(info[0])
 		Planet.set_radius(Planet.PLAY_RADIUS)
 		air.space = 0.0

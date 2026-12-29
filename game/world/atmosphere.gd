@@ -154,6 +154,9 @@ func refresh() -> void:
 	_sky.set_shader_parameter("cloud_shade", _paint((paint.call(6) as Color).lerp(top, gloom * 0.5)))
 	_sky.set_shader_parameter("stars", (1.0 - smoothstep(-0.22, 0.0, direction.y)) * (1.0 - gloom))
 	_sky.set_shader_parameter("space", space)
+	# After the rain, while the streets still shine and the sun is out again.
+	var bow := (1.0 - dark) * smoothstep(0.15, 0.6, GameClock.wetness) * (1.0 - smoothstep(0.05, 0.3, GameClock.rain)) * (0.0 if holiday else 1.0)
+	_sky.set_shader_parameter("rainbow", bow * (1.0 - space))
 	if camera:
 		_sky.set_shader_parameter("sink", minf(sqrt(2.0 * maxf(camera.global_position.y + 6.0, 1.0) / Planet.radius), 0.4))
 	_sky.set_shader_parameter("moon_direction", MOON if by_moon else Vector3(0.5, 0.45, -0.7))
